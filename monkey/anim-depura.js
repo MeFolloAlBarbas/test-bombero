@@ -1,6 +1,7 @@
 // Depuración del agua residual por etapas. Manual de Agua fría, 4.1 «Agua regenerada y usos».
-import {ease,mez} from './anim-ascenso.js?v=1';
+import {ease,mez,flujo} from './anim-ascenso.js?v=1';
 export const titulo='Depurar el agua residual';
+export const fluye='00101';
 export const pasos=[['1. Pretratamiento','Los tamices retienen los sólidos grandes y medianos. Aquí también se quitan las {a:grasas}.'],['2. Tratamiento primario','El agua se decanta: la {c:materia en suspensión} cae al fondo.'],['3. Tratamiento secundario','Las {r:bacterias} de los fangos activados se comen la {a:materia orgánica disuelta}.'],['Segunda decantación','Las {r:bacterias} caen al fondo y se retiran. Ya es {z:agua depurada}: puede ir al río.'],['4. Tratamiento terciario','Solo en las regeneradoras. Da {z:agua regenerada} para riego y baldeo, no para beber.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',R='#f08fa8',B='#dfe7e5',AN=260;
 // cam: qué depósito se ve. pri, sec, dec, ter: cuánto ha avanzado cada tratamiento
@@ -22,9 +23,9 @@ export const dibuja=t=>{const e=est(t),cuba=(i,c,dec)=>{const x=i*AN;return `<pa
   for(let i=0;i<54;i++){const x0=44+az(i)*172,y0=66+az(i+60)*62,x1=130+(x0-130)*.52,k=ease(e.pri*1.35-az(i+7)*.35);q+=bo(AN+x0+(x1-x0)*k,y0+(fon(x1,i%4)-y0)*k,2.1,C);}
   // 3. Cada bacteria alcanza su bocado, lo absorbe y engorda
   let s='';for(let i=0;i<20;i++){const x=52+(i%7)*24+az(i)*8,y=78+Math.floor(i/7)*27+az(i+5)*10,a=az(i+11)*6.300,k=ease(e.sec*1.4-az(i+3)*.4),D=15*(1-k);s+=bo(2*AN+x+Math.cos(a)*D,y+Math.sin(a)*D,2.4*(1-k*.99),A)+`<ellipse cx="${n(2*AN+x)}" cy="${n(y)}" rx="${n(3.600+2*k)}" ry="${n(2.400+1.300*k)}" fill="${R}" transform="rotate(${n(a*57+40*k)} ${n(2*AN+x)} ${n(y)})"/>`;}
-  let bu='';for(let i=0;i<16;i++){const y=152-((az(i)+e.sec*1.6)%1)*88;bu+=`<circle cx="${n(2*AN+48+i*11)}" cy="${n(y)}" r="1.600" fill="none" stroke="#e9f4ff" stroke-opacity=".5"/>`;}
+  let bu='';for(let i=0;i<16;i++){const y=152-((az(i)+e.sec*1.6+flujo.n*.6)%1)*88;bu+=`<circle cx="${n(2*AN+48+i*11)}" cy="${n(y)}" r="1.600" fill="none" stroke="#e9f4ff" stroke-opacity=".5"/>`;}
   let u='';for(let i=0;i<34;i++){const x0=46+az(i+20)*168,y0=68+az(i+31)*58,x1=130+(x0-130)*.5,k=ease(e.dec*1.35-az(i+17)*.35);u+=`<ellipse cx="${n(3*AN+x0+(x1-x0)*k)}" cy="${n(y0+(fon(x1,i%4)-y0)*k)}" rx="4.400" ry="2.800" fill="${R}"/>`;}
-  const act=Math.round(t),W=4*AN,rie=e.ter,got=Array.from({length:14},(_,i)=>{const k=(az(i)+rie*2)%1;return bo(W+191+k*38,122-46*k+(66*k*k)+az(i+4)*8,1.7,Z,rie*(1-k*.3));}).join('');
+  const act=Math.round(t),W=4*AN,rie=e.ter,got=Array.from({length:14},(_,i)=>{const k=(az(i)+rie*2+flujo.n)%1;return bo(W+191+k*38,122-46*k+(66*k*k)+az(i+4)*8,1.7,Z,rie*(1-k*.3));}).join('');
   return `<svg viewBox="0 0 260 200" role="img" aria-label="Etapas de una depuradora" font-family="Barlow,sans-serif" font-size="12" font-weight="500"><g transform="translate(${n(-e.cam)} 0)">
   ${tubo(0,c0)}${tubo(1,c0)}${tubo(2,c1)}${tubo(3,c2)}${tubo(4,c3)}
   ${cuba(0,c0)}${p}${reja(100,13,4)}${reja(158,6,2)}${tx(100,40,B,'Tamiz grueso')}${tx(182,40,B,'Tamiz fino')}${tx(206,80,A,'Grasas')}${tx(66,176,B,'Sólidos')}

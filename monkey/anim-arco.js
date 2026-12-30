@@ -1,5 +1,7 @@
 // Arco eléctrico al abrir un interruptor de potencia y cómo se apaga. Manual de Infraestructuras eléctricas, «¿Cómo funciona un interruptor de potencia?».
+import {flujo} from './anim-ascenso.js?v=1';
 export const titulo='El arco eléctrico al abrir';
+export const fluye='11111';
 export const pasos=[['Cerrado','Los dos {c:contactos} se tocan. La corriente pasa.'],['Se separan y salta el arco','La corriente no se corta: cruza el hueco. Eso es el {a:arco}.'],['El gas también conduce','El {a:arco} lo calienta a miles de grados. El {z:gas} se ioniza y deja pasar la corriente.'],['El gas sopla el arco','El calor da presión y mueve el {z:gas}: se lleva los {a:iones} y enfría el {a:arco}.'],['Arco apagado','El {a:arco} se rompe. Ahora sí: ya no pasa corriente.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',G1='#46555a',G2='#6d7c81',G3='#aebbb9',G4='#dfe7e5',F='#0b100f';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -18,7 +20,7 @@ const svg=(que,s)=>`<svg viewBox="-130 -100 260 200" role="img" aria-label="${qu
 export const est=t=>{const hueco=26*ease((t-.1)/.9)+16*ease(t-1)+10*ease(t-3),corta=ease((t-3.25)/.4);return{hueco,ion:ease((t-1.1)/.7)*(1-ease((t-2.5)/1.1)),sop:ease((t-2.1)/.4)*(1-ease((t-3.7)/.3)),arco:hueco<.3?0:Math.min(1,hueco/6)*(1+.35*ease(t-1)-.65*ease((t-2.2)/.8))*(1-corta),pasa:1-corta};};
 const Y=-22,CX=12;
 const chorro=q=>[[CX+q*37,84],[CX+q*37,44],[CX+q*26,20],[CX+q*9,8],[CX+q*10,-10],[CX+q*24,-28],[CX+q*37,-50],[CX+q*37,-84]];
-export const dibuja=t=>{const e=est(t),y2=Y+e.hueco,f=t*26,rayo=(k,w,c,o)=>{const n=7,L=[];for(let i=0;i<=n;i++){const u=i/n,b=Math.sin(u*Math.PI)*(3+k*2.6);L.push([CX+b*Math.sin(f*.9+i*2.3+k*2.1),mz(Y-1,y2+1,u)]);}return lin(L,c,w,o);};
+export const dibuja=t=>{const e=est(t),y2=Y+e.hueco,f=(t+flujo.n)*26,rayo=(k,w,c,o)=>{const n=7,L=[];for(let i=0;i<=n;i++){const u=i/n,b=Math.sin(u*Math.PI)*(3+k*2.6);L.push([CX+b*Math.sin(f*.9+i*2.3+k*2.1),mz(Y-1,y2+1,u)]);}return lin(L,c,w,o);};
   // Gas quieto: puntos repartidos por la cámara, fuera de los contactos
   let gas='';for(let i=0;i<54;i++){const q=i%2?1:-1,x=CX+q*(17+(i*7.3)%28),y=-82+(i*29.7)%166;gas+=`<circle cx="${n1(x+Math.sin(f*.12+i)*1.4)}" cy="${n1(y+Math.cos(f*.1+i*2)*1.4)}" r="1.900"/>`;}
   // Iones: gas que el arco ha vuelto conductor; el soplo se los lleva hacia arriba

@@ -206,6 +206,33 @@
    ],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.6",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Normas nuevas: palabra clave en color, NO y SIN en mayúsculas, números en cifra y listas en vertical (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 149
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1197216258244709",
+    "1327979037635375",
+    "1676890910689901",
+    "2468784464335089",
+    "2470694237449174",
+    "3388097083639597",
+    "3423323896876562",
+    "3912079556562400",
+    "4108301730389055",
+    "4339893353700554",
+    "921470779471515"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

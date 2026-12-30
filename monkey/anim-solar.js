@@ -1,5 +1,7 @@
 // Agua caliente individual con apoyo solar: los 3 circuitos. Manual de ACS, apartado de producción individual con apoyo solar.
+import {flujo} from './anim-ascenso.js?v=1';
 export const titulo='Agua caliente con apoyo solar';
+export const fluye='01111';
 export const pasos=[['Tres circuitos','Sol, depósito y grifo. El {c:fluido del captador} y el agua de casa nunca se mezclan.'],['1. Primario solar','El {c:fluido} se calienta en el {a:captador}, entra por arriba al intercambiador, cede calor y vuelve.'],['2. Se carga el depósito','Otra bomba pasa el agua por el intercambiador, y el depósito la guarda {r:caliente}.'],['3. Se abre el grifo','La válvula mezcladora da prioridad al agua {r:caliente} del depósito. La {z:fría} entra si hace falta.'],['La caldera pone lo que falta','El agua ya llega {r:caliente} del sol: la caldera gasta menos gas.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',R='#f08fa8',G3='#aebbb9',G4='#dfe7e5',F='#0b100f';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -19,7 +21,7 @@ const svg=(que,s)=>`<svg viewBox="-130 -100 260 200" role="img" aria-label="${qu
 // pri, sec, con: cuánto circula cada circuito · cal: parte del depósito que ya está caliente · fue: llama de la caldera
 export const est=t=>({ini:1-ease(t*3),pri:ease(t*3)*(1-ease((t-2.1)/.4)*.6),sec:ease((t-1)*3)*(1-ease((t-2.1)/.4)*.6),con:ease((t-2.1)/.3),cal:ease((t-1.15)/.85),fue:ease((t-3.1)/.4)});
 const PRI=[[-104,-54],[-94,-80],[-82,-80],[-90,-54],[-78,-54],[-68,-80],[-56,-80],[-62,-60],[-50,-60],[-50,-34],[-86,-34],[-86,56],[-118,56],[-118,-54],[-104,-54]],SEF=[[-34,32],[-50,32],[-50,66],[-70,66],[-70,20]],SEC=[[-70,20],[-70,-18],[-34,-18]],SOL=[[6,-22],[26,-22],[26,38],[54,38]],FRI=[[62,96],[62,46]],MEZ=[[62,30],[62,-14],[62,-30],[84,-30],[84,38],[108,38],[108,52]];
-export const dibuja=t=>{const e=est(t),f=t*14,tubo=(L,c,o)=>lin(L,F,10)+lin(L,c,7,.2+.25*o),i=e.ini,bo=(x,y,o)=>`<circle cx="${x}" cy="${y}" r="7.500" fill="${F}" stroke="${G4}" stroke-width="1.400"/><path transform="translate(${x} ${y}) rotate(${n1(f*180/7*o)})" d="M0 -4.500L4 3H-4Z" fill="${G4}"/>`,nivel=mz(-34,40,e.cal);
+export const dibuja=t=>{const e=est(t),f=(t+flujo.n)*14,tubo=(L,c,o)=>lin(L,F,10)+lin(L,c,7,.2+.25*o),i=e.ini,bo=(x,y,o)=>`<circle cx="${x}" cy="${y}" r="7.500" fill="${F}" stroke="${G4}" stroke-width="1.400"/><path transform="translate(${x} ${y}) rotate(${n1(f*180/7*o)})" d="M0 -4.500L4 3H-4Z" fill="${G4}"/>`,nivel=mz(-34,40,e.cal);
   return svg('Producción individual de agua caliente con apoyo solar',`<circle cx="-117" cy="-86" r="7" fill="${A}"/>${[0,1,2].map(k=>lin([[-107+k*2,-90+k*5],[-101+k*2,-88+k*4]],A,1.8)).join('')}
   <path d="M-108 -48L-94 -88H-44L-58 -48Z" fill="#2a3338" stroke="${A}" stroke-width="1.600" stroke-linejoin="round"/>${lin(PRI,F,8)}${lin(PRI,C,5,.35+.25*Math.max(i,e.pri))}${tubo(SEF,Z,Math.max(i,e.sec))}${tubo(SEC,R,Math.max(i,e.sec))}
   <rect x="-94" y="-6" width="32" height="50" rx="3" fill="${F}" fill-opacity=".7" stroke="${G3}" stroke-width="1.300"/>${lin([[-78,-5],[-78,43]],G3,1.6)}

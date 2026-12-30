@@ -4,6 +4,8 @@ const PROYECTO = 'test-bombero-7268b';
 const CLAVES = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 export const FIRESTORE = `https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents/`;
 const RECUERDO = 3 * 36e5;   // cada cuánto se vuelve a mirar en Firebase quién es y si está expulsado
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const nuevoCodigo = () => [...crypto.getRandomValues(new Uint8Array(7))].map(x => ABC[x % 32]).join('');   // el de los enlaces de equipo y de racha
 export class Fallo extends Error { constructor(estado, texto) { super(texto); this.estado = estado; } }
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const objeto = s => JSON.parse(new TextDecoder().decode(b64(s)));

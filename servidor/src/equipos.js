@@ -2,8 +2,7 @@
 // GET /equipo?yo= → {modo, equipo} · POST /equipo/modo {n}: 1, 2 o 3 · GET /equipo/ver?c=CÓDIGO: quién hay en él, también sin cuenta (el enlace que se comparte) · POST /equipo/crear · /unirse {c} · /salir
 // · /buscar {si, otro}: «Busco dúo» o «Nos falta 1». Junta a los que buscan; otro: el dúo hecho así que se deja para buscar a otra persona. Los avisos al móvil los manda functions/index.js: aquí solo se dice a quién (`avisos`).
 import '../../dia.js';
-import { Fallo, quien } from './persona.js';
-import { nuevoCodigo } from './invitar.js';
+import { Fallo, quien, nuevoCodigo } from './persona.js';
 const Dia = globalThis.Dia, codigoOk = c => typeof c === 'string' && /^[A-Z2-9]{7}$/.test(c);
 const CUANTOS = c => `(SELECT COUNT(*) FROM open_equipos WHERE codigo = ${c})`, TOPE = c => `MAX(COALESCE((SELECT o.n FROM open_equipos e JOIN open_modo o ON o.pid = e.pid WHERE e.codigo = ${c} AND o.n > 1 ORDER BY e.t LIMIT 1), 3), ${CUANTOS(c)})`;
 const NOMBRE = "COALESCE((SELECT nombre FROM com_gente WHERE pid = m.pid ORDER BY t DESC LIMIT 1), 'Sin nombre')";

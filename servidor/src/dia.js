@@ -20,7 +20,7 @@ export async function tirada(pid, dia) {
 // te[2]: el texto del temario de las de bienvenida se abre siempre, como en la demo.
 const abreTexto = q => { if (q.te && (q.id === GANCHO || BIENVENIDA.includes(q.id))) q.te[2] = 1; return q; };
 const sol = q => abreTexto(q) && Object.fromEntries(SOLUCION.filter(k => k in q).map(k => [k, q[k]]));
-// Cuándo se dio una respuesta de antes: la hora que diga el dispositivo, si es de ese día. Con otra se falseaban las invitaciones.
+// Cuándo se dio una respuesta de antes: la hora que diga el dispositivo, si es de ese día. No vale otra.
 const cuando = (t, dia) => { const de = Date.parse(dia + 'T00:00:00Z') - 2 * 36e5; return Number.isFinite(t) && t >= de && t < de + 864e5 ? t : de + 14 * 36e5; };
 const entrada = r => ({ id: r.id, a: r.a, t: r.t, ...(r.wa != null && { wa: r.wa }), ...(r.esc && { esc: 1 }), ...(r.sab && { sab: r.sab }) });
 
@@ -29,8 +29,8 @@ const entrada = r => ({ id: r.id, a: r.a, t: r.t, ...(r.wa != null && { wa: r.wa
 let sueltas = { clave: '' };
 async function sinCuentaHoy(db, fecha, hora) {
   const clave = fecha + '|' + hora; if (sueltas.clave === clave && sueltas.db === db) return sueltas.x;
-  // En domingo no hay preguntas para todos, pero quien es nuevo tiene las suyas (Pedro, 27/12).
-  const hay = globalThis.Dia.dow(fecha) === 0 || await db.prepare('SELECT 1 AS si FROM plan WHERE fecha = ?1').bind(fecha).first(), ids = BIENVENIDA.map((id, i) => (globalThis.Dia.abre(globalThis.Dia.HORAS[i]) <= hora ? id : null)), ya = ids.filter(x => x != null);
+  // En domingo y los dos días del Open no hay preguntas para todos, pero quien es nuevo tiene las suyas (Pedro, 27/12).
+  const hay = globalThis.Dia.descanso(fecha) || await db.prepare('SELECT 1 AS si FROM plan WHERE fecha = ?1').bind(fecha).first(), ids = BIENVENIDA.map((id, i) => (globalThis.Dia.abre(globalThis.Dia.HORAS[i]) <= hora ? id : null)), ya = ids.filter(x => x != null);
   const banco = hay && ya.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ya)).all()).results.map(x => abreTexto(JSON.parse(x.j))) : [];
   sueltas = { clave, db, x: { hoy: fecha, nuevo: hay ? { dia: fecha, ids, banco } : null } }; return sueltas.x;
 }
@@ -142,7 +142,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
         // b.dia y b.resp ({hora: opción o null}): lo que respondió sin cuenta (24/12). De hoy, cuenta como si la tuviera. De otro día no cuenta, y ya no le
         // vuelven a salir las de bienvenida: las conoce.
         const d = await db.prepare('SELECT MIN(fecha) AS f FROM plan WHERE fecha >= ?1').bind(fecha).first(), antes = typeof b.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.dia) && b.dia < fecha;
-        const primero = Dia.dow(fecha) === 0 ? fecha : d?.f;   // en domingo, también hoy
+        const primero = Dia.descanso(fecha) ? fecha : d?.f;   // en domingo y los dos días del Open, también hoy
         const R = b.dia === fecha && primero === fecha && b.resp && typeof b.resp === 'object' ? b.resp : {}, ops = [];
         if (antes || primero) ops.push(db.prepare('INSERT INTO dia_nuevo (pid, dia) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET dia = excluded.dia').bind(pid, antes ? '0' : primero));
         Dia.HORAS.forEach((h, i) => { const o = R[h]; if (Object.hasOwn(R, h) && Dia.abre(h) <= hora && (o === null || [0, 1, 2].includes(o))) ops.push(db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, esc, t) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6) ON CONFLICT DO NOTHING').bind(pid, fecha, h, BIENVENIDA[i], o, ahora)); });
@@ -153,7 +153,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
     }
 
     if (ruta === '/tirada') {
-      if (Dia.dow(fecha) === 0 || hora < 8) throw new Fallo(403, 'Aún no se puede tirar.');
+      if (Dia.descanso(fecha) || hora < 8) throw new Fallo(403, 'Aún no se puede tirar.');
       const r = await tirada(pid, fecha);
       await db.prepare('INSERT INTO dia_tir (pid, dia, r) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(pid, fecha, r).run();
       return responder({ dia: fecha, r });

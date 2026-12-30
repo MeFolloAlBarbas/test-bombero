@@ -1,5 +1,7 @@
 // De dónde toma el aire y por dónde salen los humos. Manual de ACS, 3.2.3: calderas de combustibles gaseosos.
+import {flujo} from './anim-ascenso.js?v=1';
 export const titulo='Calderas: aire y humos';
+export const fluye='11111';
 export const pasos=[['La diferencia está en el aire','Mira de dónde toma cada una el {z:aire} y por dónde salen los {c:humos}.'],['Atmosférica','Toma el {z:aire} de la habitación. Los {c:humos} salen solos: es el tiro natural.'],['Tiro forzado','También gasta {z:aire} de la habitación, pero un ventilador empuja los {c:humos} fuera.'],['Estanca','Cámara cerrada. El {z:aire} baja de la calle por el tubo de fuera; los {c:humos} suben por el de dentro.'],['Cuáles pueden intoxicar','Las dos primeras: no están aisladas de la habitación, y puede quedar monóxido de carbono (CO).']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',G1='#46555a',G2='#6d7c81',G3='#aebbb9',G4='#dfe7e5',F='#0b100f',ROJO='#ff6b5a';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
@@ -19,7 +21,7 @@ const svg=(que,s)=>`<svg viewBox="-130 -100 260 200" role="img" aria-label="${qu
 // ver: cuánto se ve cada caldera · va: cuánto circula en cada una · co: monóxido de carbono en la habitación
 export const est=t=>{const p=i=>ease((t-i+1)*3)*(1-ease((t-i)*3)),co=ease((t-3.2)/.7),ini=1-ease(t*3);return{ver:[1,2,3].map(i=>Math.max(.3,ini,p(i),i<3?co:0)),va:[1,2,3].map(i=>Math.max(p(i),i<3?co:0)),co};};
 const X=[-88,-10,68],TECHO=-58;
-export const dibuja=t=>{const e=est(t),f=t*13,ini=1-ease(t*3);
+export const dibuja=t=>{const e=est(t),f=(t+flujo.n)*13,ini=1-ease(t*3);
   const caja=(i)=>{const x=X[i],o=e.ver[i],v=e.va[i],es=i===2,H=[[x,34],[x,-20],[x,-99]],D=q=>es?[[x+q*10,-99],[x+q*10,-26],[x+q*23,-16],[x+q*23,52],[x+q*13,54],[x+q*8,46]]:[[x+q*37,-10],[x+q*37,54],[x+q*31,67],[x+q*14,67],[x+q*8,48]],hum=lin([[x,30],[x,-99]],C,8,.12+.2*v),fan=y=>`<circle cx="${x}" cy="${y}" r="9" fill="${F}" stroke="${G4}" stroke-width="1.500"/><g transform="translate(${x} ${y}) rotate(${n1(f*180/6.5*v)})">${[0,120,240].map(g=>`<ellipse cx="0" cy="-4.200" rx="2.300" ry="3.800" fill="${G4}" transform="rotate(${g})"/>`).join('')}</g>`;
     const ductos=es?`<path d="M${x-14} -100V-27H${x-29}V62H${x+29}V-27H${x+14}V-100" fill="#1b2a35" stroke="${G4}" stroke-width="2.200" stroke-linejoin="round"/><path d="M${x-6} -100V-12L${x-17} 0V20M${x+6} -100V-12L${x+17} 0V20" fill="none" stroke="${G3}" stroke-width="1.700" stroke-linejoin="round"/>`
       :`<path d="M${x-29} 62V-22H${x+29}V62" fill="#1d2829" stroke="${G4}" stroke-width="2.200" stroke-linejoin="round"/>`+(i?`<path d="M${x-7} -100V-22M${x+7} -100V-22" stroke="${G4}" stroke-width="2"/><rect x="${x-6}" y="-24" width="12" height="4" fill="#1d2829"/><path d="M${x-7} -22L${x-18} 0V20M${x+7} -22L${x+18} 0V20" fill="none" stroke="${G3}" stroke-width="1.700"/>`

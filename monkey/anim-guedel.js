@@ -1,6 +1,7 @@
 // Colocar la cánula de Guedel. Manual de Soporte vital básico: curvatura hacia el paladar, giro de 90º a mitad de camino y hasta el final.
-import {ease,mez} from './anim-ascenso.js?v=1';
+import {ease,mez,flujo} from './anim-ascenso.js?v=1';
 export const titulo='Cánula de Guedel';
+export const fluye='0001';
 export const pasos=[['La lengua tapa el paso','En una persona inconsciente boca arriba, la {r:lengua} cae hacia atrás y corta el aire.'],['Entra hacia el paladar','Mete la {z:cánula} con la curvatura hacia el {a:paladar}, hasta la mitad.'],['A mitad, gírala 90º','Con media {z:cánula} dentro de la boca, gírala 90º.'],['Sigue hasta el final','Queda con la curva hacia la vía aérea y la {r:lengua} ya no cae: pasa el {c:aire}.']];
 const A='#f4d35e',Z='#9fc3e8',C='#eda46a',R='#f08fa8',G='#aebbb9',LAR=96;
 // La cánula: x, y de la boquilla, inclinación y giro sobre sí misma. aire: cuánto paso hay
@@ -8,7 +9,7 @@ export const est=t=>{const a=ease(t),b=ease((t-1.1)/.8),c=ease((t-2.2)/.75);retu
 const can=e=>{const co=Math.cos(e.giro*Math.PI/180),q=e.inc*Math.PI/180;return Array.from({length:25},(_,i)=>{const s=LAR*i/24,h=-20*co*(Math.max(0,s-24)/(LAR-24))**2,y=s-Math.abs(co)*4*(i/24)**2;return[e.pos[0]+h*Math.cos(q)-y*Math.sin(q),e.pos[1]+h*Math.sin(q)+y*Math.cos(q)];});};
 export const dibuja=t=>{const e=est(t),P=can(e),d='M'+P.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L'),l=e.len,pt=(x,y,X,Y)=>`${(x+(X-x)*l).toFixed(1)} ${(y+(Y-y)*l).toFixed(1)}`;
   const len=`M62 -34C50 -48 ${pt(36,-44,36,-44)} ${pt(28,-30,33,-30)}C${pt(20,-14,34,-10)} ${pt(14,16,42,6)} ${pt(22,40,60,14)}C${pt(32,50,66,20)} ${pt(52,40,68,20)} 72 16C82 0 78 -22 62 -34Z`;
-  const V=[P[0],P[6],P[12],P[18],P[24],[80,36],[126,36]],air=e.aire>.02?Array.from({length:11},(_,i)=>{const u=(i/11+t*1.3)%1*6,j=Math.min(5,Math.floor(u)),k=u-j;return `<circle cx="${(V[j][0]+(V[j+1][0]-V[j][0])*k).toFixed(1)}" cy="${(V[j][1]+(V[j+1][1]-V[j][1])*k).toFixed(1)}" r="2.500" fill="${C}" opacity="${e.aire}"/>`;}).join(''):'';
+  const V=[P[0],P[6],P[12],P[18],P[24],[80,36],[126,36]],air=e.aire>.02?Array.from({length:11},(_,i)=>{const u=(i/11+(t+flujo.n)*1.3)%1*6,j=Math.min(5,Math.floor(u)),k=u-j;return `<circle cx="${(V[j][0]+(V[j+1][0]-V[j][0])*k).toFixed(1)}" cy="${(V[j][1]+(V[j+1][1]-V[j][1])*k).toFixed(1)}" r="2.500" fill="${C}" opacity="${e.aire}"/>`;}).join(''):'';
   const [bx,by]=P[0],c=Math.cos(e.inc*Math.PI/180);
   return `<svg viewBox="-128 -98 256 197" role="img" aria-label="Corte de la cabeza al colocar la cánula" font-family="Barlow,sans-serif" font-size="12" font-weight="500">
   <path d="M128 -6C112 -8 96 -14 86 -26C82 -40 74 -52 58 -54C48 -58 40 -58 36 -52L30 -40L4 -44L0 -54C-6 -58 -14 -56 -18 -60C-22 -74 -30 -84 -40 -82C-46 -78 -50 -62 -60 -56C-84 -54 -108 -40 -118 -12C-128 24 -116 62 -84 76C-52 86 -20 78 6 74C40 68 80 72 128 74Z" fill="#46555a"/>
