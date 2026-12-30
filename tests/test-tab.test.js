@@ -253,7 +253,10 @@ test('Hoy de la Comunidad de Madrid: solo el dueño; las 12 elegidas el primer d
   // Al día siguiente, el sorteo: 12 temas distintos, ninguna de las elegidas, igual al volver, y Test no las da ese día.
   const MAR=LUN+D+9*36e5,c=await G(9,MAR),ids=c.ids;assert.equal(new Set(ids.map(id=>Math.floor(id/1000))).size,12);assert.ok(!ids.some(id=>B.includes(id)));assert.deepEqual((await G(9,MAR)).ids,ids);assert.deepEqual(c.e,{});
   const e=await pide(9,'/empezar',{tipo:'sim',opo:'bcm'},MAR+36e5/2);assert.ok(!e.preguntas.some(q=>ids.includes(q.id)));
-  const MIE=MAR+D;assert.ok(!(await G(9,MIE)).ids.some(id=>ids.includes(id)),'no repite');
+  // Con palabras clave marcadas, el sorteo coge antes esas, y no viajan hasta responder.
+  const ya=new Set(sq.prepare('SELECT ids FROM bcm_plan').all().flatMap(x=>JSON.parse(x.ids))),demo=new Set(Object.values((await import('../servidor/src/demo.js')).TEMA_BCM).flat()),libres=T.map(t=>sq.prepare('SELECT ids FROM indice WHERE t=?').all(t).flatMap(x=>JSON.parse(x.ids)).filter(id=>!ya.has(id)&&!B.includes(id)&&!demo.has(id)).at(-1)).filter(Boolean);
+  for(const id of libres)sq.prepare("UPDATE preguntas SET j=json_set(j,'$.cv',json('[\"P\"]')) WHERE id=?").run(id);
+  const MIE=MAR+D,m=await G(9,MIE);assert.ok(!m.ids.some(id=>ids.includes(id)),'no repite');assert.ok(m.ids.every(id=>libres.includes(id)),'las marcadas, antes');assert.ok(m.banco.length===12&&!m.banco.some(q=>'cv' in q));
   assert.deepEqual((await G(9,LUN-D)).ids,[],'el domingo no hay');
   // Nota de la semana, tirada y comodines (25/12). El lunes hizo 10 bien, 1 mal y 1 en blanco; el martes, abiertas las 12.
   const R=async(ruta,t,d={},n=9)=>srv.fetch(new Request('https://x/dia'+ruta,{method:'POST',headers:await cab(n,t),body:JSON.stringify({yo:'p'+n,opo:'bcm',...d})}),env,{},()=>t).then(r2),m1=await G(9,MAR);
