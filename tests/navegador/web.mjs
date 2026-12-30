@@ -47,6 +47,7 @@ const TST={acceso:false,du:{},hoy:null,dia:()=>Math.round(Date.parse(TST.fecha()
     return {id:TST.tandas.length,av:Object.fromEntries([...new Set(ids.map(id=>TEMAS[Math.floor((id-1)/100)]))].map(t=>[t,[12,40]])),preguntas:ids.map(id=>({id,cl:1,votos:[8,12,5],t:TEMAS[Math.floor((id-1)/100)],q:`¿Pregunta de test ${id}, escrita con la largura normal de una pregunta del examen?`,o:['Buena','Mala uno','Mala dos, algo más larga'],c:0,que:'Se para <mark>cada 2 minutos</mark> para <mark class="k">evaluar el ritmo</mark>.',porque:'Porque sí.',ojo:'Ojo.',rec:'Recuerda.',f:'Manual'}))};}
   const t=TST.tandas[b.id-1];t.fin=corregir(b.a,b.a.map(()=>0));const {P,cerrados}=duTanda(TST.du,t.ids,b.a,b.a.map(()=>0),TST.dia(),id=>id%5000);TST.pon(P);return {dia:'2026-12-16',puntuan:t.fin.ok,respondidas:t.fin.ok+t.fin.ko,...(cerrados.length&&{cerrados:cerrados.map(k=>'Apartado '+k)})};}};
 // Mazos (18/12): solo la demo, hecha con mazo.apkg por el mismo script que el despliegue. Quien no tiene los mazos ve la demo y nada más.
+const {marca}=await import('../../servidor/src/marca.js'),MARCA='\u200c\u200d\u2060\u200c'.repeat(4);   // como las sirve el servidor: con la marca de la cuenta
 const {generar}=await import('../../scripts/mazos-servidor.mjs'),{analyzeAnkiFile}=await import('../../monkey/anki-import.js'),PUB=fs.mkdtempSync(path.join((await import('node:os')).tmpdir(),'demo-'));
 {const n=(await analyzeAnkiFile(new File([fs.readFileSync(MAZO)],'mazo.apkg'))).cards;fs.copyFileSync(MAZO,path.join(PUB,'Mazo α.apkg'));
   await generar(PUB,path.join(PUB,'pub'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length,id:'1796064099501'}],demo:{ids:n.slice(0,5).map(c=>c.sourceCardId)}});
@@ -54,7 +55,7 @@ const {generar}=await import('../../scripts/mazos-servidor.mjs'),{analyzeAnkiFil
   await generar(PUB,path.join(PUB,'pub3'),{elegidos:[],indice:[{nombre:'Mazo α.apkg',mazo:'Mazo α',tipo:'principal',tarjetas:n.length,id:'1796064099501'}],demo:{ids:n.slice(0,7).map(c=>c.sourceCardId)}});}   // el mismo mazo que «pub», con dos tarjetas más
 const MZ={dir:'pub',demo:JSON.parse(fs.readFileSync(path.join(PUB,'pub/demo.json'))),lee:f=>fs.readFileSync(path.join(PUB,MZ.dir,f)),pide(ruta,b){const sk=MZ.demo.sk;
   if(MZ.caido)return {status:500,json:{error:'caído'}};if(ruta==='')return {json:MZ.acceso?{acceso:true,todo:MZ.todo,mazos:[{...MZ.demo,demo:undefined}]}:{acceso:false,mazos:[],demo:MZ.demo}};if(ruta.startsWith('/lista'))return {json:JSON.parse(MZ.lee(sk+'/lista.json'))};
-  if(ruta==='/tarjetas'){const d=JSON.parse(MZ.lee(sk+'/bloques.json')),t={};for(const id of b.ids)if(id in d)t[id]=JSON.parse(MZ.lee(`${sk}/b${d[id]}.json`))[id];
+  if(ruta==='/tarjetas'){const d=JSON.parse(MZ.lee(sk+'/bloques.json')),t={};for(const id of b.ids)if(id in d)t[id]=marca(JSON.parse(MZ.lee(`${sk}/b${d[id]}.json`))[id],MARCA);
     const f=[...new Set(Object.values(t).flatMap(c=>(c.m||[]).map(m=>m.s)))];return {json:{tarjetas:t,paquetes:f.length?[{l:f,e:Date.now()+9e5,f:'0'.repeat(64)}]:[]}};}
   if(ruta==='/paquete')return {body:Buffer.concat(b.faltan.map(i=>MZ.lee('m/'+b.l[i]))),contentType:'application/octet-stream'};return {status:404,json:{}};}};
 // La nube de Monkey (servidor/src/monkey.js, probado en tests/monkey-nube.test.js), en pequeño: todos los envíos de cada persona, sin foto.
