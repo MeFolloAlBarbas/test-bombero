@@ -82,7 +82,7 @@ export function abrirGuia(root, { config = {}, max = 16, temas = null, plan = nu
     const de = sitio(ms / DIA, L) * 100, tenia = ms; responde(n); marca(de);
     const lleno = Math.round(ms / DIA) >= max;
     dice(n === 'again' ? 'Si la fallas, vuelve hoy mismo' : n === 'hard' ? 'Si dudas, vuelve antes' : lleno ? 'Esta ya la tienes' : 'Cuanto mejor la sabes, más tarda en volver',
-      n === 'again' ? (tenia >= 2 * DIA ? 'Pero no empiezas de cero: al acertarla recupera parte de lo que llevaba.' : 'Hasta que te salga.') : lleno ? `Aun así la verás cada ${max} días de estudio, como mucho, para que no se te olvide.` : n === 'hard' ? 'Con «Bien» habría tardado más.' : 'Así repasas lo que te cuesta y no lo que ya sabes.');
+      n === 'again' ? (tenia >= 2 * DIA ? 'Pero no empiezas de cero: al acertarla recupera parte de lo que llevaba.' : 'Hasta que te salga.') : lleno ? `Aun así la verás cada ${max} días de estudio, como mucho, para que no se te olvide. Ese máximo se cambia en «Plan».` : n === 'hard' ? 'Con «Bien» habría tardado más.' : 'Así repasas lo que te cuesta y no lo que ya sabes.');
     q('.mk-g-notas').innerHTML = botones(); q(`.mk-g-notas [data-n=${n}]`).focus({ preventScroll: true });
   }
   function estudia(b) {

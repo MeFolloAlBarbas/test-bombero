@@ -65,7 +65,7 @@ jobs:
         with:
           node-version: 22
       - name: Navegador
-        run: npm install --no-save --no-package-lock playwright@1.63.0
+        run: npm install --no-save --no-package-lock playwright@1.63.0 esbuild@0.28.2 && node scripts/comprimir.mjs . "$RUNNER_TEMP/web"
       - name: Usar la web como una persona
-        env: { PARTE: '${{ matrix.parte }}', CANAL: chrome }
+        env: { PARTE: '${{ matrix.parte }}', CANAL: chrome, WEB: '${{ runner.temp }}/web' }
         run: node tests/navegador/web.mjs
