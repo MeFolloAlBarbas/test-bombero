@@ -17,7 +17,7 @@ export const TEXTO_LIMITE = '2027-01-02';   // desde este día, y solo si ya se 
 const seVende = env => /^[sr]k_live_/.test(env.STRIPE_SECRET || '');   // la clave de Stripe es la real: así el límite empieza solo al abrir los cobros
 const DEMO = new Set(Object.values(TEMA).flat()), DEMO_BCM = new Set(Object.values(TEMA_BCM).flat());
 const ABIERTAS = new Set([...DEMO, ...BIENVENIDA, GANCHO]), ABIERTAS_BCM = new Set([...DEMO_BCM, ...BIENVENIDA_BCM]);   // su texto del temario se abre siempre, también sin cuenta
-const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl'];
+const NO_VIAJAN = ['src', 'dt', 'tq', 'ta', 'o4', 'int', 'ex', 'dib', 'ded', 'apl', 'de'];
 const limpia = q => { q.t = temaDe(q.t, q.src?.m); for (const k of NO_VIAJAN) delete q[k]; return q; };
 const dias = fecha => Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5);
 
@@ -41,7 +41,7 @@ export async function porTemaDe(env, fecha, ahora) {
     }
   }
   for (const x of apartados.results) for (const L of JSON.parse(x.j)) for (const id of L) ap.set(id, L);
-  const nivel = new Map(niveles.results.flatMap(x => JSON.parse(x.j).map(id => [id, x.k])));   // clave o detalle; las demás, normales
+  const nivel = new Map(niveles.results.flatMap(x => JSON.parse(x.j).map(id => [id, x.k])));   // clave, detalle u otra (el mismo dato, preguntado de otra manera); las demás, normales
   return indice = { clave, db: env.DB, nivel, porTema, tema, libre, vale, ap, dado: new Set([...porTema.values()].flat()) };   // dado: las que Test puede dar
 }
 
@@ -87,13 +87,13 @@ async function demo(env, b, fecha, ahora) {
 async function texto(env, y, id, fecha, ahora) {
   const db = env.DB; if (!Number.isInteger(id)) throw new Fallo(400, 'Falta la pregunta.');
   // El texto lleva la respuesta: el de una pregunta de Hoy, solo tras responderla; el de una que aún no ha salido, nunca.
-  const com = id >= 900000 && id < 1e6, T = com ? 'bcm_' : '';   // de un millón en adelante, el de una tarjeta de Monkey
+  const com = id >= 900000 && id < 1e6, T = com ? 'bcm_' : '';   // de un millón en adelante, el de una tarjeta de Monkey; si es de la Comunidad, el texto acaba en «bcm»
   if (await db.prepare(`SELECT 1 AS si FROM ${T}plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2`).bind(fecha, id).first()
     && !await db.prepare(`SELECT 1 AS si FROM ${T}dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2`).bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
   if ((await enOpen(env, fecha, ahora)).has(id)) throw new Fallo(403, 'Es una pregunta del Open de hoy: se puede ver a las 21:00.');
   const r = await db.prepare('SELECT j FROM textos WHERE id = ?1').bind(id).first(); if (!r) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
   if (ABIERTAS.has(id)) return { texto: JSON.parse(r.j) };
-  const bcm = com ? 'bcm-' : '', test = await acceso(db, y, bcm + 'test', ahora);
+  const x = JSON.parse(r.j), bcm = com || x[5] === 'bcm' ? 'bcm-' : '', test = await acceso(db, y, bcm + 'test', ahora);
   if (bcm && !test.dueno && !bcmAbierta(env)) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
   if (ABIERTAS_BCM.has(id)) return { texto: JSON.parse(r.j) };
   const todas = fecha < TEXTO_LIMITE || !seVende(env) || test.puede || (await acceso(db, y, bcm + 'mazos', ahora)).puede;
@@ -101,7 +101,7 @@ async function texto(env, y, id, fecha, ahora) {
   const ok = await db.prepare(`INSERT INTO textos_vistos (pid, dia, id, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + (dia <> excluded.dia OR id <> excluded.id), dia = excluded.dia, id = excluded.id
     WHERE dia <> excluded.dia OR id = excluded.id OR n < ?4 RETURNING n`).bind(y.pid, fecha, id, todas ? TOPE_TEXTOS : 1).first();
   if (!ok && todas) throw new Fallo(429, 'Has llegado al máximo de hoy. Mañana puedes seguir.');
-  const x = JSON.parse(r.j); if (ok) return { texto: x };
+  if (ok) return { texto: x.slice(0, 5) };
   return { gastado: [x[0], x[1], x[2], (x[3].match(/\{[^}]*\}/g) || []).join(' […] ').replace(/~/g, '')] };
 }
 

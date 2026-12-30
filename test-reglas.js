@@ -68,18 +68,19 @@ const baraja = (a, azar) => { a = a.slice(); for (let i = a.length; i-- > 1;) { 
 // recientes: lo que ya le ha salido hoy o en la última tanda, contestado o no, de lo más antiguo a lo último. Va detrás de todo (22/12/2026).
 // vistas: {id: [1 si la última vez la acertó, día de la última vez, último día en que la acertó]}
 // menor: las nuevas de detalle (Pedro, 25/12): esperan a que no queden nuevas importantes y entonces van alternadas con las falladas.
-export function cola(ids, vistas, azar, recientes = [], repaso = new Set(), menor = () => false, clave = () => false) {
-  const nuevas = [], otra = [], poco = [], mal = [], bien = [], orden = new Map(recientes.map((id, i) => [id, i])), ya = ids.filter(id => orden.has(id)).sort((a, b) => orden.get(a) - orden.get(b));
-  for (const id of baraja(ids.filter(id => !orden.has(id)), azar)) { const v = vistas[id]; (v ? (v[0] ? bien : mal) : repaso.has(id) ? otra : menor(id) ? poco : nuevas).push(id); }
+// tarde: el mismo dato de otra pregunta, preguntado de otra manera (Pedro, 30/12: «que no exista la sensación de preguntas repetidas»). Sale al acabarse todas las nuevas y antes que ninguna repetida.
+export function cola(ids, vistas, azar, recientes = [], repaso = new Set(), menor = () => false, clave = () => false, tarde = () => false) {
+  const nuevas = [], otra = [], poco = [], luego = [], mal = [], bien = [], orden = new Map(recientes.map((id, i) => [id, i])), ya = ids.filter(id => orden.has(id)).sort((a, b) => orden.get(a) - orden.get(b));
+  for (const id of baraja(ids.filter(id => !orden.has(id)), azar)) { const v = vistas[id]; (v ? (v[0] ? bien : mal) : tarde(id) ? luego : repaso.has(id) ? otra : menor(id) ? poco : nuevas).push(id); }
   mal.sort((a, b) => vistas[a][1] - vistas[b][1]); bien.sort((a, b) => vistas[a][1] - vistas[b][1]);
   const r = [];
   // Las claves van repartidas: una de cada tres nuevas como poco, o las que toquen si el tema tiene más.
   const C = nuevas.filter(clave), N = nuevas.filter(id => !clave(id)), paso = Math.max(1 / 3, C.length / nuevas.length || 0); let toca = azar();
   while (C.length || N.length) { if (otra.length && r.length % 4 === 3) r.push(otra.shift()); toca += paso; const si = C.length && (toca >= 1 || !N.length); if (toca >= 1) toca--; r.push((si ? C : N).shift()); }
-  r.push(...otra); while (poco.length || mal.length) for (const L of [mal, poco]) if (L.length) r.push(L.shift());
+  r.push(...otra); if (luego.length) r.push(...poco.splice(0), ...luego); while (poco.length || mal.length) for (const L of [mal, poco]) if (L.length) r.push(L.shift());
   return r.concat(bien, ya);
 }
-// Niveles (Pedro, 25/12/2026: «no sientes que estés avanzando»): clave, normal o detalle, por número de pregunta; sin apuntar, normal. Los pone niveles.json del
+// Niveles (Pedro, 25/12/2026: «no sientes que estés avanzando»): clave, normal o detalle, por número de pregunta; sin apuntar, normal. «otra» no es un nivel: ver «tarde», en cola(). Los pone niveles.json del
 // repo de datos. Por temas: un detalle de cada diez como mucho, mientras queden nuevas importantes. Simulacro: uno de cada cuatro de su tema.
 // Orden de una tanda por temas: empieza y acaba con una clave y no lleva dos detalles seguidos.
 export function ordena(ids, nivel, azar) {
@@ -92,8 +93,8 @@ export function ordena(ids, nivel, azar) {
 }
 // porTema: Map tema → ids. Devuelve los ids de la tanda: menos de n solo si no hay más.
 export function elegir({ tipo, temas, n, porTema, vistas = {}, recientes = [], repaso = [], azar = Math.random, examen = EXAMENES.madrid, nivel = new Map() }) {
-  const { BLOQUES, TEMAS, grupos } = examen, deDuelo = new Set(tipo === 'sim' ? [] : repaso), primera = id => (id % 1000) % 5 === 1, detalle = id => nivel.get(id) === 'detalle', clave = id => nivel.get(id) === 'clave';
-  const colaDe = t => { const L = porTema.get(t) || []; return grupos?.includes(t) ? cola(L.filter(primera), vistas, azar, recientes.filter(primera)).flatMap(id => [0, 1, 2, 3, 4].map(k => id + k)) : cola(L, vistas, azar, recientes, deDuelo, detalle, clave); };
+  const { BLOQUES, TEMAS, grupos } = examen, deDuelo = new Set(tipo === 'sim' ? [] : repaso), primera = id => (id % 1000) % 5 === 1, detalle = id => nivel.get(id) === 'detalle', clave = id => nivel.get(id) === 'clave', tarde = id => nivel.get(id) === 'otra';
+  const colaDe = t => { const L = porTema.get(t) || []; return grupos?.includes(t) ? cola(L.filter(primera), vistas, azar, recientes.filter(primera)).flatMap(id => [0, 1, 2, 3, 4].map(k => id + k)) : cola(L, vistas, azar, recientes, deDuelo, detalle, clave, tarde); };
   const ya = new Set(recientes), saca = (t, n) => { const C = colas.get(t), r = []; for (let i = 0; i < C.length && r.length < n;) if (detalle(C[i]) && !(C[i] in vistas) && !ya.has(C[i])) r.push(...C.splice(i, 1)); else i++; return r; };
   const colas = new Map(TEMAS.map(t => [t, tipo === 'sim' || temas.includes(t) ? colaDe(t) : []]));
   if (tipo === 'sim') {

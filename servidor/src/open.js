@@ -31,7 +31,7 @@ async function examen(env, f, ahora) {
   const pone = (ids, an) => env.DB.prepare('INSERT INTO open_examenes (fecha, ids, anuladas) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(f, JSON.stringify(ids), JSON.stringify(an)).run(), mal = await impugnable(env, f);
   if (mal) { await pone((await env.DB.prepare('SELECT j FROM open_preguntas WHERE fecha = ?1 AND n > 0 ORDER BY n').bind(f).all()).results.map(x => JSON.parse(x.j).id), [mal.i]); return lee(); }
   const { porTema, nivel } = await porTemaDe(env, f, ahora), ids = elegir({ tipo: 'sim', porTema, nivel }), usadas = new Set(ids);
-  const resto = TEMAS.flatMap(t => porTema.get(t) || []).filter(i => !usadas.has(i)).sort(() => Math.random() - 0.5).slice(0, RESERVA);
+  const resto = TEMAS.flatMap(t => porTema.get(t) || []).filter(i => !usadas.has(i) && nivel.get(i) !== 'otra').sort(() => Math.random() - 0.5).slice(0, RESERVA);
   if (ids.length + resto.length < 90 + RESERVA) throw new Fallo(503, 'No hay preguntas suficientes para el Open.');
   await pone(ids.concat(resto), []);
   return lee();
