@@ -1,0 +1,29 @@
+// El arnés reparte los esfuerzos por cintura, piernas y hombros. Manual ANETVA, cap. III, glosario, «Arnés de seguridad»; partes y normas, cap. II, 7.3.1.
+import {ease} from './anim-ascenso.js?v=1';
+export const titulo='Zonas del cuerpo donde el arnés reparte los esfuerzos';
+export const pasos=[['Cintura','El {z:cinturón} del arnés carga aquí. Es la parte intermedia, la de sujeción.'],['Piernas','Las {z:perneras} las sujetan al colgar. Es la parte inferior, la de asiento.'],['Hombros','Los {z:tirantes} pasan por encima. Es la parte superior, la de anticaídas.'],['Las 3 zonas','El {z:arnés} reparte los esfuerzos por la cintura, las piernas y los hombros.']];
+const Z='#9fc3e8',ROJO='#ff4d42',H='#e6e2d3',HS='#26343a',FIN=3;
+// Cuánto se enciende la zona i: 1 en su paso y en el último, casi apagada en los demás
+const foco=(t,i)=>{const v=s=>s>=FIN||s===i?1:0,a=Math.floor(t);return v(a)+(v(Math.min(a+1,FIN))-v(a))*ease(t-a);};
+const dos=s=>s+`<g transform="scale(-1 1)">${s}</g>`;
+// Medio cuerpo, con el eje en x=0; el otro medio es su reflejo
+const TRONCO='M0 40L8 38C8 46 9 49 14 51C22 54 30 54 36 60C41 65 42 74 41 82L30 82C31 94 27 102 25 111C24 119 30 127 33 138C36 152 33 172 29 188C28 198 30 206 28 220H11C9 204 10 196 9 186C8 170 5 158 1.500 148L0 148Z',BRAZO='M31 60C39 58 44 67 44 78C46 92 48 100 50 108C54 120 57 132 59 143C62 149 63 156 61 163C59 167 55 166 54 161C52 156 51 150 51 145C46 134 42 124 39 111C35 100 32 90 30 80Z',CABEZA='M0 5C11 5 15 13 14 22C14 30 9 41 0 42Z';
+const hueso=(d,w)=>`<path d="${d}" stroke="${HS}" stroke-width="${w+1.6}"/><path d="${d}" stroke="${H}" stroke-width="${w}"/>`;
+const costilla=i=>{const y=60+i*5.6,x=[15,19,22,24,25,25,24.500,22][i];return `M1 ${y-3}C${x*.7} ${y-6} ${x} ${y-1} ${x} ${y+4}C${x-1} ${y+9} ${x*.6} ${y+8+i*.7} ${i<6?4:9-(7-i)*2} ${(y+5+(i<5?0:i-4)*1.500).toFixed(1)}`;};
+const ESQ=`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${dos([0,1,2,3,4,5,6,7].map(i=>`<path d="${costilla(i)}" stroke="${H}" stroke-width="1.900"/>`).join(''))}
+ ${[0,1,2,3].map(i=>hueso(`M-2.500 ${45+i*3.700}H2.500`,2)).join('')}${[0,1,2,3,4].map(i=>hueso(`M-3.600 ${107+i*5.200}H3.600`,3.200)).join('')}
+ ${dos(hueso('M3 57C11 53 22 58 34 57',2.600)+hueso('M36 63L42 105',4)+hueso('M43 110L52 142',2.200)+hueso('M46.500 109L55 141',2)+['M54 146L54 158','M56.500 146L58 161','M58.500 145L61 157'].map(d=>hueso(d,1.200)).join('')+hueso('M22 141L28 143L20 188',5)+hueso('M17 190H23',5)+hueso('M20 200V222',4.500)+hueso('M26 201V222',1.600))}</g>
+ <path d="M-3 56H3L2.600 84L0 90L-2.600 84Z" fill="${H}" stroke="${HS}" stroke-width=".8"/>
+ ${dos(`<path d="M3 134C8 124 20 118 27 124C28 131 26 138 22 142C24 147 17 150 14 148C10 152 6 152 2 149C6 146 8 144 9 140Z" fill="${H}" stroke="${HS}" stroke-width=".8"/><ellipse cx="13.500" cy="146" rx="2.700" ry="2.300" fill="${HS}"/>`)}<path d="M-5 131H5L2 143H-2Z" fill="${H}" stroke="${HS}" stroke-width=".8"/><circle cx="21" cy="194" r="3.500" fill="${H}" stroke="${HS}"/><circle cx="-21" cy="194" r="3.500" fill="${H}" stroke="${HS}"/>
+ <path d="M0 7C10 7 12.500 14 12 21C11.500 26 9 27 8.500 30L6.500 37C4 39.500 -4 39.500 -6.500 37L-8.500 30C-9 27 -11.500 26 -12 21C-12.500 14 -10 7 0 7Z" fill="${H}"/><g fill="${HS}">${dos('<ellipse cx="5" cy="21.500" rx="3.200" ry="3"/>')}<path d="M0 24.500L1.900 28.500H-1.900Z"/></g><path d="M-5 32.500H5M-3 31.300V33.700M0 31.300V33.700M3 31.300V33.700" stroke="${HS}" stroke-width=".9"/>`;
+const ZONA=['<path d="M-40 106H40V131Q0 137 -40 131Z"/>',dos('<path d="M1 146L40 134V166Q20 180 1 170Z"/>'),dos('<path d="M12 46L30 46L46 62V76Q26 74 15 66Z"/>')];
+const cinta=(d,o,w=5)=>`<path d="${d}" stroke="#0b100f" stroke-width="${w+1.800}"/><path d="${d}" stroke="${o>.5?Z:'#6f8ba6'}" stroke-width="${w}"/>`;
+export const dibuja=t=>{const f=[0,1,2].map(i=>foco(t,i)),nom=(i,x,y,a,x1,y1,x2,s)=>`<g opacity="${(.55+.45*f[i]).toFixed(2)}"><path d="M${x1} ${y1}H${x2}" stroke="${f[i]>.5?ROJO:'#aebbb9'}" stroke-width="1.100"/><circle cx="${x2}" cy="${y1}" r="2" fill="${f[i]>.5?ROJO:'#aebbb9'}"/><text x="${x}" y="${y}" text-anchor="${a}" fill="${f[i]>.5?'#fff':'#aebbb9'}">${s}</text></g>`;
+  // El esfuerzo sale de la anilla y corre por las cintas hacia cada zona mientras se enciende
+  const via=[['M0 118H25'],['M0 122Q10 138 28 146'],['M0 82L22 52']],pulso=i=>{const k=f[i];return k>.02&&k<.98?`<g stroke="#fff" stroke-width="3" stroke-linecap="round">${dos(`<path d="${via[i][0]}" pathLength="1" stroke-dasharray=".22 2" stroke-dashoffset="${(-k*.8).toFixed(2)}"/>`)}</g>`:'';};
+  return `<svg viewBox="0 0 260 200" role="img" aria-label="${titulo}" font-family="Barlow,sans-serif" font-size="13" font-weight="600"><defs><clipPath id="zn-c"><path d="${TRONCO}"/><path d="${TRONCO}" transform="scale(-1 1)"/><path d="${BRAZO}"/><path d="${BRAZO}" transform="scale(-1 1)"/></clipPath><clipPath id="zn-t"><path d="${TRONCO}"/><path d="${TRONCO}" transform="scale(-1 1)"/></clipPath></defs>
+  <g transform="translate(130 0)"><g fill="#33464e">${dos(`<path d="${BRAZO}"/><path d="${TRONCO}"/><path d="${CABEZA}"/>`)}</g>
+  <g fill="${ROJO}">${ZONA.map((z,i)=>`<g clip-path="url(#zn-${i<2?'t':'c'})" opacity="${(.1+.85*f[i]).toFixed(2)}">${z}</g>`).join('')}</g>${ESQ}
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">${dos(cinta('M0 82L24 51',f[2]))}${cinta('M0 84V116',f[2])}${dos(cinta('M5 121Q17 137 33 141',f[1],4)+cinta('M3 158Q18 168 33 157',f[1],5.500))}${dos(cinta('M7 122Q6 142 3 157',f[1],3.500))}${cinta('M-27 117Q0 124 27 117',f[0],7)}${pulso(0)}${pulso(1)}${pulso(2)}</g>
+  <circle cy="83" r="4.200" fill="#0b100f" stroke="#fff" stroke-width="2.400"/><circle cy="120" r="5" fill="#0b100f" stroke="#fff" stroke-width="2.600"/></g>
+  ${nom(2,63,61,'end',66,57,101,'Hombros')}${nom(0,210,121,'start',206,117,158,'Cintura')}${nom(1,63,162,'end',66,158,102,'Piernas')}</svg>`;};
