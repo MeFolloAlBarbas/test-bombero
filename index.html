@@ -1756,7 +1756,7 @@ function perfil(){
   document.getElementById('pfAsp').onclick=()=>hoja('Aspecto',el=>{let ahora=document.documentElement.dataset.theme||t;
     el.innerHTML='<h3 class="pf-rot">Aspecto</h3><div class="pf-tema" role="group" aria-label="Aspecto">'+[['light','Día'],['dark','Noche']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===ahora}">${n}</button>`).join('')+'</div>';
     for(const b of el.querySelectorAll('button'))b.onclick=()=>{const v=b.dataset.t;if(v===ahora)return;ahora=v;try{localStorage.setItem('bm-tema',v)}catch(e){}
-      tinta(b,()=>{document.documentElement.dataset.theme=v;elige(b.parentElement.children,b);valor('pfAsp',v==='dark'?'Noche':'Día')})}});
+      tinta(b,()=>{document.documentElement.dataset.theme=ahora;elige(b.parentElement.children,b.parentElement.querySelector(`[data-t=${ahora}]`));valor('pfAsp',ahora==='dark'?'Noche':'Día')})}});
   const wid=document.getElementById('pfWid');if(wid)wid.onclick=()=>hoja('Widget',pintaWidget);
   const avo=document.getElementById('pfAv');if(avo)avo.onclick=()=>hoja('Avisos',el=>{el.innerHTML='<h3 class="pf-rot">Avisos</h3><div class="pf-tema pf-frec" role="group" aria-label="Avisos">'+FRECS.map(([v,n])=>`<button type="button" data-f="${v}" aria-pressed="${v===(lsGet('push-frec')||'h')}">${n}</button>`).join('')+'</div>';
     const marca=v=>{const L=[...el.querySelectorAll('button')];elige(L,L.find(x=>x.dataset.f===v));valor('pfAv',frecNombre(v))};
@@ -2667,7 +2667,8 @@ function bajaCierra(d){let x,y,t,va=null;const dy=e=>Math.max(0,e.changedTouches
 // Día y Noche (Pedro, 30/12: «como una inundación de tinta»): el tema nuevo se derrama desde el botón, con dedos y gotas que se adelantan, hasta cubrir la pantalla.
 // Es un recorte sobre la foto que hace el navegador (startViewTransition): la página no se repinta. Si no lo tiene, el fundido de antes.
 function tinta(desde,cambia){const r=document.documentElement;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return cambia();
+  // Con otra tinta a medias, el cambio va directo: empezar dos a la vez cerraba la pestaña en Chrome (pruebas de GitHub, 30/12).
+  if(r.classList.contains('con-tinta')||matchMedia('(prefers-reduced-motion:reduce)').matches)return cambia();
   if(!document.startViewTransition){r.classList.add('tema-cambia');cambia();setTimeout(()=>r.classList.remove('tema-cambia'),450);return}
   const b=desde.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,lejos=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+120,N=120,azar=(a,z)=>a+Math.random()*(z-a);
   const ondas=[[3,.10],[5,.09],[8,.07],[13,.05],[21,.025]].map(([n,a])=>[n,a,azar(0,6.28),azar(-1.2,1.2)]),gotas=Array.from({length:16},()=>[azar(0,6.28),azar(.16,.9)*lejos,azar(5,17)]);
@@ -2675,9 +2676,9 @@ function tinta(desde,cambia){const r=document.documentElement;
     const m=(a,c)=>`${((a[0]+c[0])/2).toFixed(1)} ${((a[1]+c[1])/2).toFixed(1)}`;let d='M'+m(p[N-1],p[0]);p.forEach((q,i)=>d+=`Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${m(q,p[(i+1)%N])}`);d+='Z';
     for(const [g,l,q] of gotas){const s=q*Math.max(0,Math.min(1,(R*1.35-l)/(l*.3+30)))+.01,cx=x+Math.cos(g)*l,cy=y+Math.sin(g)*l;d+=`M${(cx-s).toFixed(2)} ${cy.toFixed(2)}a${s.toFixed(2)} ${s.toFixed(2)} 0 1 1 ${(2*s).toFixed(2)} 0a${s.toFixed(2)} ${s.toFixed(2)} 0 1 1 ${(-2*s).toFixed(2)} 0Z`}
     return `path("${d}")`};
-  r.classList.add('con-tinta');const v=document.startViewTransition(cambia);tinta.va=v;
+  r.classList.add('con-tinta');const v=document.startViewTransition(cambia);
   v.ready.then(()=>r.animate({clipPath:Array.from({length:19},(_,i)=>forma(i/18))},{duration:750,pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
-  v.finished.finally(()=>{if(tinta.va===v)r.classList.remove('con-tinta')})}
+  v.finished.finally(()=>r.classList.remove('con-tinta'))}
 function hoja(nombre,pinta,alCerrar){document.querySelector('dialog.sus-d[open]')?.close();const d=document.createElement('dialog');d.className='sus-d';d.dataset.noswipe='';d.setAttribute('aria-label',nombre);
   d.innerHTML='<button type="button" class="sus-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><section class="pf-sus"></section>';
   // Pulsar fuera cierra; el margen de dentro también es el propio diálogo, así que se mira dónde se empezó y dónde se soltó.
