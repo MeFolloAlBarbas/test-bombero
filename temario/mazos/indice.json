@@ -462,7 +462,7 @@
   "tipo": "principal",
   "tarjetas": 122,
   "actualizado": "2026-12-30",
-  "version": "1.9",
+  "version": "1.10",
   "cambios": "cambios/Constitución y Estatuto de Madrid α.json",
   "id": "1796064099241"
  },
@@ -486,7 +486,7 @@
   "tipo": "principal",
   "tarjetas": 203,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Régimen Local y Capitalidad de Madrid α.json",
   "id": "1796064099261"
  },
@@ -534,7 +534,7 @@
   "tipo": "principal",
   "tarjetas": 156,
   "actualizado": "2026-12-30",
-  "version": "1.14",
+  "version": "1.15",
   "cambios": "cambios/Estatuto del Empleado Público I α.json",
   "id": "1796064099301"
  },
@@ -570,7 +570,7 @@
   "tipo": "principal",
   "tarjetas": 237,
   "actualizado": "2026-12-30",
-  "version": "1.14",
+  "version": "1.15",
   "cambios": "cambios/Procedimiento Administrativo α.json",
   "id": "1796064099341"
  },
@@ -582,7 +582,7 @@
   "tipo": "principal",
   "tarjetas": 67,
   "actualizado": "2026-12-30",
-  "version": "1.12",
+  "version": "1.13",
   "cambios": "cambios/Igualdad α.json",
   "id": "1796064099361"
  },
@@ -594,7 +594,7 @@
   "tipo": "principal",
   "tarjetas": 154,
   "actualizado": "2026-12-30",
-  "version": "1.14",
+  "version": "1.15",
   "cambios": "cambios/Prevención de Riesgos Laborales α.json",
   "id": "1796064099381"
  },
@@ -750,7 +750,7 @@
   "tipo": "principal",
   "tarjetas": 183,
   "actualizado": "2026-12-30",
-  "version": "1.14",
+  "version": "1.15",
   "cambios": "cambios/Reglamento de Bomberos y Protección Civil α.json",
   "id": "1796064099401"
  },

@@ -521,6 +521,27 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.13",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "Definiciones legales: la definición delante y el término detrás (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 203
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1484924947318562",
+    "2852959415732530",
+    "3825397441704345",
+    "4044798900302605",
+    "4372330211167989"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
