@@ -20,10 +20,10 @@ export async function anima(nombre,w){
     // La raya de cada paso se llena mientras se mueve: dice cuánto dura y dónde estás.
     // Hacia atrás, el mismo movimiento al revés (Pedro, 30/12), y acaba como empezó.
     const de=t,va=i<de?-1:1,t0=performance.now(),f=n=>{const x=Math.max(0,n-t0)/1500;t=quieto()||x>=Math.abs(i-de)?i:de+va*x;pinta(t);L.forEach((s,k)=>{s.style.transform=`scaleX(${k?Math.max(0,Math.min(1,t-k+1)):1})`;});if(t!==i)raf=requestAnimationFrame(f);else sigue(i);};f(t0);};
-  // Al acabar un paso no se queda parado (Pedro, 30/12): el agua, el gas o el humo siguen corriendo; si no hay, el movimiento del paso se repite. Tocar el dibujo lo para.
+  // Al acabar un paso no se queda parado (Pedro, 30/12): el agua, el gas o el humo siguen corriendo; si no hay, el movimiento del paso se repite, y vuelve al principio tan despacio como con la flecha. Tocar el dibujo lo para.
   const sigue=i=>{const corre=M.fluye?.[i]==='1';if(quieto()||!corre&&!i)return;let a=performance.now(),va=0;
     const g=n=>{raf=requestAnimationFrame(g);const d=n-a;if(d<30)return;a=n;if(pausa||ocupado())return;if(corre){flujo.n+=Math.min(d,60)/2100;return pinta(t);}
-      va=(va+Math.min(d,60))%4400;const k=va<2200?i:va<2650?i-(va-2200)/450:va<2900?i-1:i-1+(va-2900)/1500;if(k!==t){t=k;pinta(t);}};raf=requestAnimationFrame(g);};
+      va=(va+Math.min(d,60))%6200;const k=va<2500?i:va<4000?i-(va-2500)/1500:va<4700?i-1:i-1+(va-4700)/1500;if(k!==t){t=k;pinta(t);}};raf=requestAnimationFrame(g);};
   v.onclick=()=>{if(!v.querySelector('canvas'))pausa=!pausa;};
   B.forEach((b,i)=>{b.onclick=()=>ve(i);});$('.an-a').onclick=()=>ve(meta-1);$('.an-n').onclick=()=>{if(meta<fin)return ve(meta+1);t=0;ve(0);};ve(0);
   if(M.modelo)cargaTres().then(T=>{if(!vivo)return;
