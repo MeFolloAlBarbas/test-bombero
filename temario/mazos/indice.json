@@ -269,9 +269,9 @@
   "nombre": "Riesgo NRBQ α.apkg",
   "mazo": "Proyecto α::Riesgo NRBQ α",
   "tipo": "principal",
-  "tarjetas": 714,
+  "tarjetas": 620,
   "actualizado": "2026-12-30",
-  "version": "1.5",
+  "version": "1.6",
   "cambios": "cambios/Riesgo NRBQ α.json",
   "id": "1796064099741"
  },
