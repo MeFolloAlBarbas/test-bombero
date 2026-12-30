@@ -276,6 +276,31 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.10",
+   "fecha": "2026-12-30",
+   "tipo": "menor",
+   "motivo": "El artículo, arriba y no en el enunciado (Pedro, 30/12)",
+   "cuentas": {
+    "activas": 278
+   },
+   "añadidas": [],
+   "modificadas": [
+    "118080324881135",
+    "1859678606231947",
+    "2237968805991280",
+    "267582937085785",
+    "2756191188381169",
+    "3476305236984312",
+    "3678471011259394",
+    "4120373418924154",
+    "64847508277681"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
