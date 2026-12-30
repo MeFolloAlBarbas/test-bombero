@@ -175,3 +175,10 @@ test('intervención de las 20:00: paso a paso, un fallo la cierra y la solución
   r=await suelta([],false);assert.deepEqual([r.sig.n,r.sig.dib.s,'c' in r.sig,'hecha' in r],[0,'E0',false,false]);
   r=await suelta([0],true);assert.deepEqual([r.hecha.c,r.hecha.dib.s,r.sig.n,r.bien,'e' in r],[1,'E1',1,[false],false]);
   r=await suelta([0,0,2,1],true);assert.deepEqual([r.e.a,r.sol.c,r.sig],[1,0,undefined]);assert.equal((await suelta([1,0,2,1],false)).e.a,0,'recargada al acabar, el resultado');assert.equal(hay(),habia);});
+
+test('/fotos: cada uno guarda la suya, se piden las de quien haga falta y no caben cosas que no sean una foto pequeña',async()=>{
+  const F='data:image/jpeg;base64,'+'A'.repeat(4000),p=async(n,b,yo='p'+n)=>{const r=await srv.fetch(new Request('https://x/fotos',{method:'POST',headers:{authorization:'Bearer '+await sesion('u'+n,AHORA)},body:JSON.stringify({yo,...b})}),env,{},()=>AHORA);return r.ok?r.json():r.status;};
+  assert.deepEqual(await p(1,{f:F}),{ok:true});assert.deepEqual(await p(2,{pids:['p1','p2','nadie']}),{fotos:{p1:F}});
+  for(const f of ['data:image/svg+xml;base64,AAAA','https://malo/x.png','data:image/png;base64,A) url(x',F+'A'.repeat(3000)])assert.equal(await p(1,{f}),400);
+  assert.equal(await p(2,{f:''},'p1'),403,'con el perfil de otro');assert.equal(await p(2,{de:'p1',f:''}),403,'solo el administrador quita la de otro');assert.equal(await p(2,{de:'p1',f:F}),403);
+  assert.equal(await p(2,{pids:Array(201).fill('x')}),400);assert.deepEqual(await p(1,{f:''}),{ok:true});assert.deepEqual(await p(2,{pids:['p1']}),{fotos:{p1:''}},'quitada, no «no se sabe»: la de antes no vuelve');});

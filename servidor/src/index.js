@@ -10,6 +10,7 @@ import { atenderOpen } from './open.js'; // /open: el examen gratis del último 
 import '../../dia.js'; // deja globalThis.Dia: las mismas reglas de horas que la web (antes que dia.js del servidor, que lo usa)
 import { atenderMonkey } from './monkey.js'; // /monkey: la sincronización de Monkey (antes en Firestore)
 import { atenderNotas, atenderSugerencia } from './notas.js'; // /notas: lo que el dueño apunta para mejorar
+import { atenderFotos } from './fotos.js'; // /fotos: las miniaturas de perfil
 import { atenderCartas } from './cartas.js'; // /cartas: las que se ganan por entrar en una fecha
 import { atenderDia, SOLUCION } from './dia.js'; // /dia: responder la pregunta del día, tirada y comodines
 import { atenderCanal } from './canales.js'; // /canal: de dónde llega la gente nueva y hasta dónde sigue
@@ -102,6 +103,7 @@ export default {
     if (/^\/widget(\/|$)/.test(url.pathname)) { const m = madrid(reloj()); return atenderWidget(req, env, { fecha: m.fecha, hora: m.hora, ahora: reloj(), madrid, responder: (obj, status) => json(req, obj, status) }); }
     if (url.pathname === '/notas') return atenderNotas(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (url.pathname === '/sugerencia' && req.method === 'POST') return atenderSugerencia(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
+    if (url.pathname === '/fotos' && req.method === 'POST') return atenderFotos(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (url.pathname === '/cartas') return atenderCartas(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/monkey(\/|$)/.test(url.pathname)) return atenderMonkey(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
     if (url.pathname === '/canal') return atenderCanal(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
