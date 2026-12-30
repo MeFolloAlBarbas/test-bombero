@@ -11,16 +11,16 @@ export function turno(c,yo,otro,texto){const sigue=c?.de===yo;if(sigue&&c.m.leng
 const I=(d,w,f='none')=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="${f}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const BO='<path d="M20 4H4v12h4v4l5-4h7z"/>',EN=I('<path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/>',22),CAM='<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 21h4"/>',CA=I(CAM,20),NO=I(CAM+'<path d="M4 3l16 18"/>',20);
 
-// h: {nube, pid, leer, guardar, aviso, cambia (repintar el ranking), kit (carga QuikChat)}
+// h: {nube, pid, leer, guardar, visto (hasta cuándo se ha leído a cada uno, en la cuenta), aviso, cambia (repintar el ranking), kit (carga QuikChat)}
 export function crear(h){
   const yo=h.pid,mios=new Map(),suyos=new Map();let listo=0,ab=null;
   const ref=otro=>{const {fs,db}=h.nube();return fs.doc(db,'charlas',idCharla(yo,otro))};
   const de=otro=>{const a=mios.get(otro),b=suyos.get(otro);return a&&b?(a.t>b.t?a:b):a||b};
   const mudo=otro=>!!h.leer('mudo-'+otro);   // solo en este navegador, como los favoritos; al otro no se le dice
-  const nuevo=(otro,c=de(otro))=>!!c&&c.de===otro&&!mudo(otro)&&c.t>(+h.leer('msj-'+otro)||0);
+  const nuevo=(otro,c=de(otro))=>!!c&&c.de===otro&&!mudo(otro)&&c.t>h.visto.leer(otro);
   const otros=()=>[...new Set([...mios.keys(),...suyos.keys()])].filter(o=>de(o).de===yo||!mudo(o));
   function avisa(){document.body.classList.toggle('msj',otros().some(o=>nuevo(o)));h.cambia()}
-  function visto(otro){const c=de(otro);if(c?.de===otro)h.guardar('msj-'+otro,String(c.t))}
+  function visto(otro){const c=de(otro);if(c?.de===otro)h.visto.guardar(otro,c.t)}
   function escucha(){const {fs,db}=h.nube(),col=fs.collection(db,'charlas');
     for(const [campo,otro,M] of [['de','para',mios],['para','de',suyos]])fs.onSnapshot(fs.query(col,fs.where(campo,'==',yo)),s=>{
       M.clear();for(const d of s.docs){const x=d.data(),c={...x,t:ms(x.t)};if(c.t<Date.now()-DIAS*864e5)fs.deleteDoc(d.ref).catch(()=>{});else M.set(c[otro],c)}
@@ -72,5 +72,5 @@ export function crear(h){
       x.tx.value=x.tx.value?t+'\n'+x.tx.value:t;h.aviso(e.message==='cambio'?'Hay un mensaje nuevo. Léelo antes de enviar.':'No se ha enviado. Inténtalo otra vez.')}
     x.envia=false;if(ab===x){pinta();visto(x.otro);if(!x.tx.disabled)x.tx.focus({preventScroll:true})}avisa()}
   addEventListener('hashchange',cierra);document.addEventListener('visibilitychange',()=>{if(ab&&document.visibilityState==='visible'){visto(ab.otro);avisa()}});
-  escucha();return {activa,bocadillo,abre,guarda,coloca,otros};
+  escucha();return {activa,bocadillo,abre,guarda,coloca,otros,avisa};
 }

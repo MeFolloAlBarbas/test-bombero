@@ -4,7 +4,7 @@ name: Web (Firebase Hosting)
 on:
   push:
     branches: [main]
-    paths-ignore: ['servidor/**', 'tests/**', 'docs/**', '*.md']
+    paths-ignore: ['servidor/**', 'tests/**', 'docs/**', '*.md', '.claude/**']
   workflow_dispatch:
 concurrency: { group: web, cancel-in-progress: true }
 permissions: { contents: read }
@@ -23,6 +23,7 @@ jobs:
           rsync -a --exclude-from=- ./ _web/ <<'X'
           .git*
           .github
+          .claude
           .firebaserc
           firebase.json
           functions

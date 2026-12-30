@@ -82,3 +82,7 @@ test('Fallos que vuelven: a los 3 días, a los 10 y fuera; un fallo empieza de n
   assert.deepEqual(fusionar({rep:{1:uno}},{rep:{1:dos,2:uno}}).rep,{1:dos,2:uno});
   assert.deepEqual(fusionar({rep:{1:dos}},{rep:{1:uno}}).rep,{1:dos});assert.deepEqual(fusionar({},{}).rep,{});
 });
+
+test('mensajes leídos: por persona, hasta el más reciente visto en cualquier dispositivo',()=>{
+  assert.deepEqual(fusionar({msj:{a:5,b:1}},{msj:{a:3,b:4,c:2}}).msj,{a:5,b:4,c:2});assert.deepEqual(fusionar({},{msj:{a:1}}).msj,{a:1});assert.ok(!('msj' in fusionar({},{})));
+});

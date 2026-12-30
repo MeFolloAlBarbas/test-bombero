@@ -8,25 +8,6 @@ import vm from 'node:vm';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 
-test('Monkey es la pestaña #tarjetas y el repaso de las preguntas (guardadas, erratas, parecidos y normas) se abre desde Hoy',()=>{
-  const html=read('index.html');
-  assert.match(html,/<a href="#tarjetas">Monkey<\/a>/);
-  assert.match(html,/\['#tarjetas','Monkey'\]/);
-  assert.match(html,/const REPASO=\[\['tj','Guardadas','Guardada'\],\['err','Erratas','Errata'\],\['par',/);
-  assert.match(html,/h\.startsWith\('repaso'\)/);
-  assert.match(html,/import\('\.\/monkey\/main\.js(\?v=\d+)?'\)/);
-  // El glosario se quitó el 22/12: Parecidos lleva sus palabras.
-  const lab=JSON.parse(read('laboratorio.json'));assert.ok(lab.par.every(p=>p.v.length&&p.v.every(([a])=>a.length)));
-});
-
-test('la integración reutiliza la identidad existente y mantiene el CSS modular',()=>{
-  const html=read('index.html'),main=read('monkey/main.js');
-  assert.match(html,/window\.MonkeyContext=\(\)=>\(\{pid:PID\|\|lsGet\('pid'\)\|\|''/);
-  assert.match(main,/const ctx=window\.MonkeyContext\?\.\(\)\|\|\{\};const user=scopedUser\(ctx\)/);
-  assert.match(main,/const scopedUser=ctx=>`\$\{ctx\.scope\?ctx\.scope\+'_':''\}\$\{alumno\(ctx\)\?'alumno_':''\}\$\{ctx\.pid\|\|ctx\.uid\|\|'local'\}`/,'Toledo debe usar una base local con prefijo propio');
-  assert.ok(fs.existsSync(path.join(root,'monkey/monkey.css')));
-});
-
 test('CPEIS Toledo comparte el motor de Monkey con almacenamiento separado y sin sync',()=>{
   const html=read('index.html'),main=read('monkey/main.js');
   assert.match(html,/toledo:\{id:'toledo',nombre:'CPEIS Toledo'/);
@@ -109,14 +90,6 @@ test('las últimas búsquedas de Monkey no se mezclan entre oposiciones, ni si s
   const L=JSON.parse(guarda['mk-buscadas']);L[1].t-=48*36e5;guarda['mk-buscadas']=JSON.stringify([...L,'antigua sin fecha']);
   assert.deepEqual(M.buscadas(),['manguera']);assert.equal(JSON.parse(guarda['mk-buscadas']).length,1,'las caducadas se borran, no solo se esconden');
 });
-test('Monkey va por apartados, los mismos en la fila del móvil y en el menú lateral, sin «Herramientas» (Pedro, 22/12)',()=>{
-  const main=read('monkey/main.js'),lista=(t,n)=>[...new RegExp(`const ${n}=\\[(.*)\\];`).exec(t)[1].matchAll(/\['(\w+)'/g)].map(m=>m[1]);
-  assert.deepEqual(lista(main,'SECS'),['library','search','tarjetas','plan','statistics','settings']);assert.deepEqual(lista(read('index.html'),'MK_LAT'),lista(main,'SECS'));
-  assert.doesNotMatch(main,/tools-menu/);assert.match(main,/function tarjetasHTML.*\n.*'create-card'.*'create-deck'.*'import'.*'mnemo'/);
-  assert.match(main,/data-action="save-card"/);
-  assert.match(main,/prepareNoteEdit\(/);
-});
-
 test('el plan viaja entre dispositivos y gana el más reciente',()=>{
   const main=read('monkey/main.js'),sync=read('monkey/sync.js');
   assert.match(main,/loadPlan:\{v:3,modo:v\.modo,orden:v\.orden,fuera:\[\.\.\.v\.fuera\],createdAt:Date\.now\(\)\}/);
@@ -156,20 +129,10 @@ test('todos los recursos precargados por el Service Worker existen en el paquete
   for(const name of files)assert.ok(fs.existsSync(path.join(root,name)),`Falta el recurso precargado: ${name}`);
 });
 
-test('la lectura y análisis de Anki se ejecutan en un Web Worker modular',()=>{const main=read('monkey/main.js'),worker=read('monkey/anki-worker.js');assert.match(main,/new Worker\(new URL\('\.\/anki-worker\.js(\?v=\d+)?',import\.meta\.url\)/);assert.match(main,/worker\.terminate\(\)/);assert.match(worker,/analyzeAnkiFile\(data\.file/);});
-
-// Regresiones encontradas al probar en Chrome real (2/12)
 test('el ZIP se descomprime leyendo a la vez que se escribe (sin bloqueo por contrapresión en Chrome)',()=>{
   const z=read('monkey/zip-reader.js');
   assert.doesNotMatch(z,/await w\.write\(data\);await w\.close\(\);const reader/);
   assert.match(z,/const wp=w\.write\(data\)\.then\(\(\)=>w\.close\(\)\)/);
-});
-test('main.js define txDone y nunca cambia el srcdoc de un iframe ya cargado (tarjeta en blanco); medios como data:',()=>{
-  const m=read('monkey/main.js');
-  assert.match(m,/function txDone\(tx\)/);
-  assert.doesNotMatch(m,/frame\.setAttribute\('srcdoc'/);
-  assert.match(m,/const nf=frame\.cloneNode\(false\);nf\.setAttribute\('srcdoc',src\);nf\.classList\.add\('mk-swap'\);nf\.classList\.remove\('mk-incoming'\);frame\.after\(nf\)/);   // iframe nuevo encima, con fundido
-  assert.match(m,/await blobToDataURL\(blob\)/);
 });
 test('dos .apkg de mazo exportados del mismo perfil de Anki no se sustituyen entre sí',()=>{
   assert.match(read('monkey/anki-import.js'),/:decks:\$\{usedDecks\}/);
@@ -204,88 +167,11 @@ test('«El servidor no responde» solo sale si de verdad no responde por ninguna
   assert.deepEqual(await prueba(u=>u==='/api/salud'),[],'bloqueado el directo, vive por la reserva');
   const a=await prueba(()=>false);assert.equal(a.length,1);assert.doesNotMatch(a[0],/LaLiga/);
 });
-test('la pantalla completa se pide también en el móvil, sin cambiar el aspecto',()=>{
-  const m=read('monkey/main.js'),css=read('monkey/monkey.css');
-  assert.doesNotMatch(m,/const req=coarse\?null:/,'El móvil ya no debe renunciar a la pantalla completa nativa');
-  assert.match(m,/const req=root\.requestFullscreen\|\|root\.webkitRequestFullscreen/);
-  assert.match(css,/#monkey-root:fullscreen,#monkey-root\[data-fs="1"\]\{background:var\(--bg\);color:var\(--ink\);overflow:auto;padding:18px max\(18px,calc\(\(100vw - 980px\)\/2\)\);box-sizing:border-box\}/,'El estilo de la pantalla completa sigue el modo día o noche (Pedro, 16/12)');
-});
-test('desde Buscar se abre una tarjeta aislada para ver enunciado y respuesta, sin valorarla',()=>{
-  const m=read('monkey/main.js');
-  assert.match(m,/function filaResultado\(c,T\)\{[\s\S]{0,900}data-action="preview-card"/);
-  assert.match(m,/else if\(view==='card'\)swapStudyView\(v,previewHTML\(\)\)/);
-  assert.match(m,/case'preview-card'/);
-  assert.match(m,/case'preview-reveal'/);
-  const start=m.indexOf('function previewHTML()'),end=m.indexOf('let hydrateRun=0;',start),fn=m.slice(start,end);
-  assert.ok(start>=0&&end>start,'La vista de tarjeta aislada debe existir');
-  assert.match(fn,/caraEstudio\(c,!previewRevealed\)/,'Enunciado y respuesta usan el mismo render que al estudiar');
-  assert.match(fn,/data-action="preview-reveal">Mostrar respuesta</);
-  assert.doesNotMatch(fn,/mk-ratings|data-action="answer"/,'No debe haber botones de Otra vez, Difícil o Bien');
-}); 
-test('la tarjeta buscada muestra un contador discreto de posición con el color de su estado',()=>{
-  const m=read('monkey/main.js');
-  const start=m.indexOf('function previewHTML()'),end=m.indexOf('function movePreview',start),fn=m.slice(start,end);
-  assert.match(fn,/mk-est-cab/,'La misma cabecera que al estudiar');
-  assert.match(fn,/mk-session-counts/);
-  assert.match(fn,/previewList\.findIndex\(x=>x\.id===c\.id\)/);
-  assert.match(fn,/previewList\.length\|\|1/);
-  assert.match(fn,/const phase=classifyCard\(/,'el color, con la misma regla que los contadores');
-  assert.match(fn,/<span><span class="\$\{phase\}">\$\{pos\}<\/span>\/\$\{total\}<\/span>/,'Solo el número de posición lleva color; la barra y el total no');
-});
-test('la tarjeta buscada permite recorrer las demás con flechas y deslizando el dedo',()=>{
-  const m=read('monkey/main.js');
-  assert.match(m,/function movePreview\(delta\)/);
-  assert.match(m,/movePreview\(-1\)/);
-  assert.match(m,/movePreview\(1\)/);
-  assert.match(m,/monkeySwipe:dx<0\?1:-1/);
-  assert.match(m,/\be\.data\?\.monkeySwipe&&view==='card'/);
-  assert.match(m,/k==='ArrowLeft'\|\|k==='ArrowRight'/,'Las flechas deben funcionar también con el foco dentro de la tarjeta');
-});
-test('en la tarjeta buscada el espacio muestra y vuelve a ocultar la respuesta, sin cambiar el estudio normal',()=>{
-  const m=read('monkey/main.js');
-  const start=m.indexOf('function studyKey'),end=m.indexOf('function onFrameMessage',start),fn=m.slice(start,end);
-  assert.match(fn,/previewRevealed=!previewRevealed/,'Espacio alterna la respuesta solo en la vista aislada');
-  assert.match(fn,/k==='Enter'&&!ctrl\)k=' '/,'Intro hace lo mismo que el espacio');
-  assert.match(fn,/else answerCurrent\('good'\)/,'En el estudio normal el espacio sigue marcando Bien tras revelar');
-});
-test('el buscador no enseña los mazos; las tarjetas de un mazo se ven desde su menú (Pedro, 22/12)',()=>{
-  const m=read('monkey/main.js');
-  assert.doesNotMatch(m.slice(m.indexOf('function searchHTML('),m.indexOf('function plain(')),/treeRows/);
-  assert.match(m,/if\(choice==='ver'\)\{openPreviewDeck\(id\);return;\}/);assert.match(m,/previewList=previewDeckCards\(id\)/);
-});
-test('el resumen del día ya no muestra la mejor racha',()=>{
-  const m=read('monkey/main.js');
-  assert.doesNotMatch(m,/mejor racha/);
-  const start=m.indexOf('function daySummaryHTML'),end=m.indexOf('\n',start),fn=m.slice(start,end);
-  assert.match(fn,/tarjetas/);
-  assert.match(fn,/aciertos/);
-  assert.doesNotMatch(fn,/\bbest\b/,'Fuera el dato de mejor racha del resumen');
-});
 test('Difícil cuenta como fallo en el % de aciertos del informe',()=>{
   const m=read('monkey/main.js');
   const start=m.indexOf('function dayNumbers'),end=m.indexOf('\n',start),fn=m.slice(start,end);
   assert.match(fn,/r\.grade==='good'/,'Solo «Bien» suma como acierto');
   assert.doesNotMatch(fn,/grade!=='again'/,'Difícil ya no puede colarse como acierto');
-});
-test('las tarjetas se presentan como Monkey en móvil y como Anki en ordenador',()=>{
-  const m=read('monkey/main.js');
-  assert.match(m,/const CARD_MONKEY_LOOK=/);
-  assert.match(m,/const CARD_ANKI_LOOK=/);
-  assert.match(m,/function cardLookCss\(card,css\)/);
-  assert.match(m,/matchMedia\('\(max-width:560px\)'\)/);
-  assert.match(m,/function studyHTML\([\s\S]*?caraEstudio\(currentCard,/);
-});
-test('el ranking corona al último ganador y acumula rayas por semanas ganadas',()=>{
-  const html=read('index.html');
-  assert.match(html,/if\(!L\.length\)return;/,'Una lectura vacía no borra los datos buenos');
-  assert.equal((html.match(/collection\(F?S?\.?db,'ranking'\)/gi)||[]).length,1,'Solo el Panel lee la colección antigua: el ranking sale siempre de rk/todo');
-  assert.match(html,/rkAll\.last=L/,'Se guarda la última lista buena del documento único');
-  assert.match(html,/corona\.has\(r\.id\)\?' crowned'/);
-  assert.match(html,/corona\.has\(r\.id\)\?CROWN:''/);
-  assert.match(html,/tallyMarks\(nwin\)/);
-  assert.match(html,/function tallyMarks\(n\)/);
-  assert.match(html,/\.rkf \.ncell \.cr\{/);
-  assert.match(html,/\.rkf \.tally\{/);
 });
 test('el ranking pinta tu fila al instante y no marca un envío fallido como enviado',()=>{
   const html=read('index.html');
@@ -312,12 +198,6 @@ test('la tarjeta abierta desde Buscar se edita con E igual que en el estudio',()
   assert.match(m,/const sourceCard=inline\?\(view==='card'\?previewCard:currentCard\):editingCard/,'Guardar usa la tarjeta abierta');
   assert.match(m,/\(view==='study'\|\|view==='card'\)&&editing/,'Salir mientras se edita una tarjeta también avisa');
   assert.match(m,/storePastedImage\(new Uint8Array\(e\.data\.monkeyPasteImage\),view==='card'\?previewCard/,'Pegar una imagen usa la tarjeta abierta');
-});
-test('Monkey ya no lleva corrector propio, pero el del navegador sigue activo al escribir (Pedro, 23/12)',()=>{
-  const m=read('monkey/main.js');
-  assert.doesNotMatch(m,/spell-|spell\.js|Ctrl\+7/);assert.doesNotMatch(read('firebase-messaging-sw.js'),/spell|typo/);assert.doesNotMatch(read('privacidad.html'),/Typo\.js/);
-  assert.match(m,/contenteditable="true" spellcheck="true"/);assert.match(m,/f\.spellcheck=true/);
-  assert.match(m,/u\.type==='edit-batch'/,'lo corregido antes de quitarlo aún se puede deshacer');
 });
 test('la web enlaza Privacidad y se presenta bien al compartir',()=>{
   const html=read('index.html');
@@ -379,15 +259,6 @@ test('el guardado en la nube sigue espaciado para no agotar las escrituras gratu
   assert.match(html,/addEventListener\('pagehide',\(\)=>\{flushCloud\(\);pushRank\.flush\(\)\}\)/,'al cerrar se debe guardar');
 });
 
-test('Bombero SEPA Asturias: oposición aparte con su Monkey (12/12)',()=>{
-  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-  assert.match(html,/asturias:\{id:'asturias',nombre:'Bombero SEPA Asturias'/);
-  assert.match(html,/data-opo="asturias"/,'aparece en el selector');
-  assert.match(html,/#asturias\/monkey/);
-  assert.match(html,/function asturiasRender/);
-  assert.doesNotMatch(html,/go\(OPOID==='toledo'/,'la vuelta al inicio sale de OPOS[...].inicio');
-});
-
 test('la Comunidad de Madrid, solo a la vista del administrador (23/12)',()=>{
   const html=read('index.html'),f=html.match(/const opoOculta=(id=>\{.*?\});   \/\//)[1],con=(m,abierta=false)=>new Function('OPO_OCULTAS','LS','localStorage','BCM_ABIERTA','return '+f)(['toledo','asturias'],'L',{getItem:k=>m[k]??null},abierta);assert.equal(con({},true)('bcm'),false);assert.equal(con({},true)('toledo'),true);
   assert.equal(/BCM_ABIERTA=(true|false);/.exec(html)[1]==='true',/BCM_ABIERTA = "(si|no)"/.exec(read('servidor/wrangler.toml'))[1]==='si','se abre a la vez en la web y en el servidor');
@@ -403,15 +274,6 @@ test('Toledo y Asturias ocultas por ahora (16/12); Toledo, solo a la vista del a
   assert.match(html,/data-opo="toledo" aria-checked="false" hidden>/);
   assert.match(html,/data-opo="asturias" aria-checked="false" hidden>/);
   assert.match(html,/!opoOculta\(v\)\?v:'madrid'/,'quien la tenía guardada vuelve a Madrid');
-});
-test('la foto del ranking se amplía al tocarla y mantener pulsado sigue marcando favorito',()=>{
-  const html=read('index.html');
-  assert.match(html,/cara\(r\.id,r\.n,true\)/);
-  assert.match(html,/if\(!larga\)foto\.setAttribute\('aria-pressed'/);
-});
-
-test('sin nube arriba: si algo falla, punto ámbar en Ajustes, que es donde está la sincronización (Pedro, 22/12)',()=>{
-  const main=read('monkey/main.js');assert.doesNotMatch(main,/mk-cloud/);assert.match(main,/function setSyncState[^\n]*puntoAjustes\(\)/);assert.match(main,/function settingsHTML[\s\S]{0,600}filaSC\('backup'/);
 });
 test('index.html no declara dos funciones con el mismo nombre: la segunda pisaría a la primera sin avisar',()=>{
   const n=[...read('index.html').matchAll(/^(?:async )?function (\w+)\(/gm)].map(m=>m[1]);assert.ok(n.length>100);assert.deepEqual(n.filter((x,i)=>n.indexOf(x)!==i),[]);

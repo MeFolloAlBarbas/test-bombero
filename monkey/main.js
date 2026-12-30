@@ -1,5 +1,5 @@
 import '../texto.js?v=1';
-import {DEFAULT_CONFIG,topeDe,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,countDeckCards,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1';
+import {DEFAULT_CONFIG,topeDe,setTopeVerde,answerCard,previewAnswers,formatInterval,classifyCard,masteryIndex,localDayKey,DAY_MS,effectiveFactor,instantForDayStart,elapsedEffectiveDays,addEffectiveDays,dayNumber,keyFromDayNumber,diasDeEstudio,shiftEffective} from './core.js?v=1';
 import {openMonkeyDB,avisoPestanas,getAll,repasosDesde,getAllPorTandas,getOne,putOne,cambiarFilas,guardarEdicion,deleteOne,listDeckTree,descendantDeckIds,getCardsForDeck,logOperation,recordIncident,softDeleteMany,undoDeleteMany,pruneOperations,storageEstimate,requestPersistentStorage,getMedia,putMedia,deleteMedia,withProfileLock,getAllEmpaquetado} from './storage.js?v=1';
 import * as drive from './drive.js?v=1';
 import {createSync} from './sync.js?v=1';
@@ -14,7 +14,7 @@ import {mazoOscuro,cssDeDia,htmlDeDia} from './colores.js?v=1';
 import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1';
 import {datos as datosLarga,monta as montaLarga,tecla as teclaLarga,olvida as olvidaLarga} from './larga.js?v=1';
 import {motor,estudioCss,EDITA_CSS} from './estudio.js?v=1';
-import {countPending,buildForecast,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates,typicalDayLoad} from './planner.js?v=1';
+import {countPending,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates} from './planner.js?v=1';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1';
 import {prepararReparto,metaJulio,previsionCarga} from './reparto.js?v=1';
 import {parseSearch,searchCards,parecidas,prepararTexto,normalizeSearch} from './search.js?v=1';
@@ -1629,7 +1629,7 @@ async function onRemoteChanges(r){if(!await traerCambiadas(r)){await loadCache()
   if(view==='study'){if(!currentCard||(r.touched.has(currentCard.id)&&(!revealed||mirando&&!busy))){await nextTask();renderView();if(currentCard)attachFrameBridge();}}
   else if(view==='library'||view==='settings'||view==='statistics'||view==='transfer')renderView();
   if(view==='study')scheduleWaitingRefresh().catch(()=>{});}   // conciliar ha cambiado la lista de hoy: se relee ya, para no esperarla al responder
-if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;const hide=()=>{if(document.visibilityState==='hidden'){empaquetarYa();const s=sync;s?.flushNow().finally(()=>{if(document.visibilityState==='hidden')s?.pause?.();});}else{alVolver(sync?.resume?.());tocaMazos();}};document.addEventListener('visibilitychange',hide);addEventListener('pagehide',()=>sync?.flushNow());}
+if(typeof document!=='undefined'&&!window.__mkSyncHide){window.__mkSyncHide=1;const hide=()=>{if(document.visibilityState==='hidden'){empaquetarYa();const s=sync;s?.flushNow().finally(()=>{if(document.visibilityState==='hidden')s?.pause?.();});}else{alVolver(sync?.resume?.());tocaMazos();}};document.addEventListener('visibilitychange',hide);addEventListener('pagehide',()=>sync?.flushNow());addEventListener('online',()=>{sync?.mirar(0);});}
 
 function newAwareCounts(){if(sesion===teatro)return teatro.cuentas();const ids=sesion.ambito.size?sesion.ambito:new Set(cache.decks.map(d=>d.id)),c=deHoy.cuentas(ids);for(const t of sesion.tareas)if(t.status==='pending'&&t.kind==='advanced')c.review++;return c;}
 async function dailyCleanup(){const last=(await getOne(db,'settings','cleanupDay'))?.value;const today=todayKey();if(last===today)return;await pruneOperations(db);await deleteOne(db,'settings','spellLimpias');/* restos del corrector, quitado el 23/12 */await putOne(db,'settings',{key:'cleanupDay',value:today});}

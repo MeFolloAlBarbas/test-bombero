@@ -82,7 +82,6 @@ header .in>div:has(h1){position:relative}
 .opo-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:10px 12px;border-radius:7px;font-size:14px;line-height:1.25}
 .opo-menu button:hover{background:var(--card)}
 .opo-menu button[aria-checked=true]{background:var(--card);font-weight:600}
-header .hchu{margin-left:0}
 header .tabs{order:4;flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;background:var(--card);border-radius:10px;padding:3px}
 header .tabs a[hidden]{display:none}
 header .tabs a{border:0;text-align:center;color:var(--mut);border-radius:8px;padding:8px 4px;font-size:14.5px}
@@ -570,18 +569,8 @@ b.neg,.hd-sem h3 b.neg{color:var(--kot)}
 .av .lvis{flex:none;min-height:44px;padding:0 14px;margin:0;border:0;background:var(--nvacb);color:var(--nvac);font:600 15px var(--bt);border-radius:12px;box-shadow:none;cursor:pointer}
 /* Chulito y escudo: una línea dentro del texto que ya hay, sin recuadro ni hueco propio (Pedro, 26/12) */
 .chu{display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:bottom;color:var(--ink);font-weight:500}.chu>span{min-width:0;overflow-wrap:anywhere}.chu strong{font-weight:700}.chu svg{flex:none;width:1.25em;height:1.25em}#avq{display:contents}.qhead2 .meta{flex-wrap:wrap}.meta .chu{margin-left:6px}.chu.sola{display:flex;margin:0 0 12px;font-size:16px}
-/* Comodines como cartas: asoman una debajo de otra y se despliegan hacia abajo */
-.cw{display:flex;justify-content:center;gap:26px;margin:18px 0 6px}
-.pila{--c:46px;--x:min(3px,9px/max(1,var(--n) - 1));--y0:min(11px,24px/max(1,var(--n) - 1));--y:var(--y0);position:relative;display:flex;align-items:center;gap:calc(12px + (var(--n) - 1)*var(--x));height:calc(var(--c) + (var(--n) - 1)*var(--y0));font-weight:600}
-.pila::before{content:"";flex:none;width:var(--c)}
-.carta{position:absolute;left:0;top:0;width:var(--c);height:var(--c);min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:none;cursor:pointer;transform:translate(calc(var(--i)*var(--x)),calc(var(--i)*var(--y) + var(--d,0px))) rotate(calc((var(--i) - (var(--n) - 1)/2)*var(--g,0deg)));transition:transform .42s cubic-bezier(.25,1.25,.4,1)}
-.hchu{margin-left:auto;align-self:center}.hchu .cw{margin:0}.hchu .pila{--c:40px;--x:min(3px,9px/max(1,var(--n) - 1));--y0:min(9px,16px/max(1,var(--n) - 1));gap:calc((var(--n) - 1)*var(--x));padding-right:calc((var(--n) - 1)*var(--x))}
-/* Al señalarla, la baraja solo se afloja; la carta señalada se ve porque las de debajo se apartan (sin subirla por encima, para no tapar la siguiente) */
-.pila.abre,.pila:has(:focus-visible){z-index:31;--x:min(4px,16px/max(1,var(--n) - 1));--y:min(17px,84px/max(1,var(--n) - 1));--g:min(2deg,8deg/max(1,var(--n) - 1))}
-.carta:focus-visible~.carta{--d:13px}.carta:focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
-@media(hover:hover){.pila:not(:has(.carta:only-of-type)):hover{z-index:31;--x:min(4px,16px/max(1,var(--n) - 1));--y:min(17px,84px/max(1,var(--n) - 1));--g:min(2deg,8deg/max(1,var(--n) - 1))}.carta:hover~.carta{--d:13px}.carta:hover .asc{transform:translateX(-3px) scale(1.05)}}
-.carta .asc{box-shadow:inset 0 0 0 1px rgba(143,201,203,.22),0 0 0 1.5px var(--bg),0 3px 8px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.25,1.25,.4,1)}
-@media(prefers-reduced-motion:reduce){.carta,.carta .asc{transition:none}}
+/* Comodines: una línea con su dibujo, como el aviso del Chulito (Pedro, 30/12: las cartas cargaban y no pegaban) */
+.cw{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin:6px 0 0}.com-b{min-height:44px;margin:0;padding:0 10px;border:0;background:none;color:var(--mut);font:500 15.5px var(--bt);cursor:pointer}.com-b .chu{color:inherit;gap:8px}.com-b:hover{color:var(--ink)}
 .hoja{text-align:center}.hoja>.asc{margin:0 auto 12px}.hoja h3{font:800 28px/1.05 var(--bc);margin:0 0 6px;padding:0;overflow-wrap:anywhere}.hoja p{margin:0 0 14px;color:var(--mut);font-size:15px}
 .hoja .vic{font-weight:600;min-height:48px;margin:0 0 8px}.hoja>.btn{align-self:center;margin-top:10px}
 /* Inicio de Monkey (12/12): «Repartir la carga» debajo de los mazos; sin plan activo, una fila fina. Drive pendiente = punto ámbar en la nube */
@@ -905,7 +894,7 @@ body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-ar
 .con-test header .in>a[href="#perfil"]{position:absolute;right:-4px;top:0;display:grid;place-items:center;width:44px;height:44px;font-size:0;text-decoration:none}
 .con-test header .in>a[href="#perfil"]::before{content:attr(data-ini);grid-area:1/1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--foto,none) center/cover no-repeat #2f6f73;color:#fff;font:600 13px/1 var(--bt)}
 .con-test header .in>a[href="#perfil"] .aro{grid-area:1/1;place-self:center;margin:0}.con-test header .in>a[href="#perfil"] .aro svg{left:-18px;top:-18px;width:36px;height:36px}.con-test header .in>a[href="#perfil"] .aro b{left:8px;top:-22px}
-/* Sitio para la foto: lo primero de cada sección se queda a su izquierda */.con-test.sin-cab:not(:has(.tt,.pf,.monkey-app:is([data-view=study],[data-view=card]))) main::before{content:"";float:right;width:52px;height:38px}.con-test.sin-cab main :is(.rkf,.empty,.esq:not(.com)),.con-test.sin-cab main>[aria-busy]:not(.mk-foto){clear:right}/* la copia de Monkey que se ve al abrir va donde irá Monkey: si no, al terminar subía 38 px */body.sin-cab header .in>a[href="#perfil"]{top:calc(env(safe-area-inset-top) + 15px);z-index:3}body:has(.tt) main{padding-top:calc(env(safe-area-inset-top) + 14px)}.tt>.sr+.seg{margin-right:56px}
+/* Sitio para la foto: lo primero de cada sección se queda a su izquierda */.con-test.sin-cab:not(:has(.tt,.pf,.monkey-app:is([data-view=study],[data-view=card]))) main::before{content:"";float:right;width:52px;height:38px}.con-test.sin-cab main :is(.rkf,.empty,.esq:not(.com)),.con-test.sin-cab main>[aria-busy]:not(.mk-foto){clear:right}/* la copia de Monkey que se ve al abrir va donde irá Monkey: si no, al terminar subía 38 px */body.sin-cab header .in>a[href="#perfil"]{top:calc(env(safe-area-inset-top) + 12px);z-index:3}body:has(.tt) main{padding-top:calc(env(safe-area-inset-top) + 14px)}.tt>.sr+.seg{margin-right:56px}
 }
 /* Al estudiar: en el móvil, sin barra; en el ordenador el menú lateral se queda y solo lo tapa la pantalla completa (Pedro, 16/12) */
 @media(max-width:999px){body:has(#app .monkey-app:is([data-view="study"],[data-view="card"])){--barra:0px}body:has(#app .monkey-app:is([data-view="study"],[data-view="card"])) header .tabs{display:none}}
@@ -975,7 +964,7 @@ dialog.sus-d .pf-rot{margin-top:4px}
 .sus-chk a{color:var(--nvac);text-underline-offset:2px}
 .sus-va{display:block;width:100%;min-height:48px;border:0;border-radius:11px;background:var(--nvac);color:var(--bg);font:600 16.5px var(--bt);box-shadow:var(--sh1);cursor:pointer}
 .sus-va:disabled{opacity:.45;cursor:default}#susRes{margin-top:14px}#susRes.quita{background:none;color:var(--nvac);border:1px solid var(--line);box-shadow:none}
-.sus-nota{margin:14px 0 0;font:14.5px/1.5 var(--bt);color:var(--mut)}
+.sus-nota{margin:14px 0 0;font:14.5px/1.5 var(--bt);color:var(--mut)}.sus-nota a{color:var(--nvac)}
 .sus-seguro{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px 0 12px;font:13px var(--bt);color:var(--mut)}
 .sus-act{padding-bottom:0;margin-bottom:12px}
 .sus-cab{display:flex;align-items:center;gap:10px}.sus-cab b{font:600 18px var(--bt)}
@@ -1084,7 +1073,7 @@ header .tabs a[href="#perfil"]:has(.aro)::before,header .tabs a[href="#perfil"][
 .start>p{font:400 22px/1.3 var(--bt);letter-spacing:-.01em}.start>p b{font-weight:600}
 .start .go.go2{width:min(100%,300px);min-height:52px;padding:0 28px;border-radius:26px;font:500 18px var(--bt);letter-spacing:0;text-transform:none;background:var(--nvac);box-shadow:none}.start .go.go2:hover{transform:none;box-shadow:none;filter:brightness(1.08)}.start .go.go2::before,.start .go.go2::after{display:none}
 /* (20/12) Preguntas, respuestas y explicaciones no se pueden seleccionar ni copiar. En Monkey, las tarjetas de los mazos de Pedro tampoco (.mk-sc; dentro de la tarjeta lo hace sinCopia en monkey/main.js); las propias, los campos y los códigos sí. */
-#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app .monkey-app,#app :is(input,textarea,[contenteditable],code){-webkit-user-select:text;user-select:text}#app .monkey-app .mk-sc,#app .monkey-app .mk-sc *{-webkit-user-select:none;user-select:none}
+#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app .monkey-app,#app :is(input,textarea,[contenteditable],code){-webkit-user-select:text;user-select:text}#app .monkey-app :is(.mk-larga,.mk-mosaico),#app .monkey-app .mk-sc,#app .monkey-app .mk-sc *{-webkit-user-select:none;user-select:none}
 /* ===== Movimiento (22/12) ===== Todo cambia transform u opacity, dura menos de 0,35 s y se apaga con «reducir movimiento». */
 header .tabs a[aria-current]::after{content:"";position:absolute;z-index:-1;margin:0;transform:none;border-radius:16px;background:var(--nvacb)}header .tabs a{position:relative}
 @media(max-width:999px){header .tabs a[aria-current]::after{width:58px;height:32px;left:calc(50% - 29px);top:calc(50% - 27px)}.con-test header .in>a[href="#perfil"]::after{content:none}}
@@ -1116,7 +1105,7 @@ dialog:is(.sus-d,.tt-d,.nt):not([open]){opacity:0;transform:translateY(20px);poi
 <script>(function(){function f(){var c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})}document.addEventListener("DOMContentLoaded",f);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",f)}catch(e){}new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 </head>
 <body>
-<header><div class="in"><span class="masc"><img src="img/mascota-apoyada-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">En plaza</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="bcm" aria-checked="false" hidden>Bombero Comunidad de Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><div id="hchu" class="hchu"></div><nav class="tabs" id="tabs" data-noswipe aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a><a href="#perfil" data-ini="">Perfil</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){/* La cabecera y la barra salen ya como las dejó syncHeader() la última vez («cab»); sin esto se recolocaban al terminar de cargar y todo subía de golpe (Pedro, 25/12) */
+<header><div class="in"><span class="masc"><img src="img/mascota-apoyada-0.webp?v=2" alt="" width="87" height="59" id="mascImg"></span><div class="opo-wrap"><h1 id="appTitle">En plaza</h1><button class="opo" id="opoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Bombero Especialista Madrid: cambiar oposición">Bombero Especialista Madrid <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="opo-menu" id="opoMenu" role="menu" hidden><button type="button" role="menuitemradio" data-opo="madrid" aria-checked="true">Bombero Especialista Madrid</button><button type="button" role="menuitemradio" data-opo="bcm" aria-checked="false" hidden>Bombero Comunidad de Madrid</button><button type="button" role="menuitemradio" data-opo="toledo" aria-checked="false" hidden>CPEIS Toledo</button><button type="button" role="menuitemradio" data-opo="asturias" aria-checked="false" hidden>Bombero SEPA Asturias</button></div></div><nav class="tabs" id="tabs" data-noswipe aria-label="Secciones"><a href="#inicio">Hoy</a><a href="#tarjetas">Monkey</a><a href="#ranking">Ranking</a><a href="#admin" id="tabAdmin" hidden>Panel</a><a href="#perfil" data-ini="">Perfil</a></nav><button class="home-btn" id="goHome" hidden>Inicio</button></div></header><script>(function(){/* La cabecera y la barra salen ya como las dejó syncHeader() la última vez («cab»); sin esto se recolocaban al terminar de cargar y todo subía de golpe (Pedro, 25/12) */
 try{const c=JSON.parse(localStorage.getItem('bm-test-v1-cab'))||{c:'con-test invitado',s:1,n:[['#inicio','Hoy'],['#tarjetas','Monkey'],['#test','Test'],['#ranking','Ranking'],['#comunidad','Comunidad'],['#perfil','Entrar']]},b=document.getElementById('opoBtn'),t=document.getElementById('tabs');
 document.body.className=c.c;b.classList.toggle('solo',!!c.s);if(c.o)b.firstChild.data=c.o+' ';if(c.t)document.getElementById('appTitle').textContent=c.t;
 t.replaceChildren(...c.n.map(([h,x])=>{const a=document.createElement('a');a.href=h;a.textContent=x;return a}));if(/con-test/.test(c.c)&&!matchMedia('(min-width:1000px)').matches)t.parentNode.append(t.lastChild);
@@ -1282,7 +1271,7 @@ function save(){
 function flushCloud(){if(!cloudT)return;clearTimeout(cloudT);cloudT=null;saving=saving.then(()=>CUENTA.guardar()).catch(()=>{syncNote='No se ha podido guardar en tu cuenta; queda guardado en este navegador.'})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushCloud();pushRank.flush()}});addEventListener('pagehide',()=>{flushCloud();pushRank.flush()});addEventListener('hashchange',()=>{if(!run)flushCloud();if(location.hash==='#ranking')pushRank.flush()});
 // Fusión del progreso entre dispositivos: reglas en progreso.js (probadas en tests/progreso.test.js).
-function merge(r){if(!r)return;Object.assign(S,Progreso.fusionar(S,r))}
+function merge(r){if(!r)return;const m=JSON.stringify(S.msj);Object.assign(S,Progreso.fusionar(S,r));if(JSON.stringify(S.msj)!==m)CHARLA?.avisa()}
 // Soluciones de la pregunta del día: cuáles faltan, cuándo se piden y qué se corrige al llegar, en soluciones.js (tests/soluciones.test.js).
 const SOLUCIONES=Soluciones.crear({banco:{resolver:m=>BANCO.resolver(m),anadir:b=>BANCO.anadir(b),estado:()=>BANCO.estado()},pregunta:id=>byId(id),progreso:()=>S,persona:()=>PID,hoy:()=>madrid().key,
   caja:{leer:()=>localStorage.getItem('bm-sol'),guardar:t=>{try{localStorage.setItem('bm-sol',t)}catch(e){}}},marca:{leer:()=>lsGet('mias'),guardar:t=>lsSet('mias',t)},api:r=>diaApi(r),guardar:()=>save(),avisar:()=>alResolver(),nuevo:d=>ponNuevo(d)});
@@ -1909,7 +1898,6 @@ function ponOpos(){const b=document.getElementById('opoBtn'),m=document.getEleme
 
 function toledoRender(h){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
-  const hc=document.getElementById('hchu');if(hc)hc.innerHTML='';
   if(h==='toledo/monkey'){toledoMonkey();return}
   // 9/12 noche (usuario): al cambiar a CPEIS Toledo se entra directamente en Territorio, sin pantalla de elegir.
   if(h!=='toledo/territorio'){try{history.replaceState(null,'','#toledo/territorio')}catch(e){}paintTabs()}
@@ -1917,12 +1905,11 @@ function toledoRender(h){
 }
 function asturiasRender(h){
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
-  const hc=document.getElementById('hchu');if(hc)hc.innerHTML='';
   if(h!=='asturias/monkey'){try{history.replaceState(null,'','#asturias/monkey')}catch(e){}paintTabs()}
   toledoMonkey();
 }
 function bcmRender(h){
-  if(FS?.bound&&PID)miraTest();run=null;homeBtn.hidden=true;const hc=document.getElementById('hchu');if(hc)hc.innerHTML='';
+  if(FS?.bound&&PID)miraTest();run=null;homeBtn.hidden=true;
   if(h==='bcm/monkey'){window.scrollTo(0,0);toledoMonkey();return}
   if(h==='bcm/ranking'){bcmRanking();return}
   if(h==='bcm/comunidad'){comunidad();return}
@@ -1991,7 +1978,7 @@ function render(){
     if(OPOID==='bcm'){bcmRender(h);paintTabs();return}
     if(h==='tarjetas')monkeyVer();else if(h==='test')test();else if(h==='duelo')duelo();else if(h.startsWith('repaso'))repaso();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='pregunta')preguntaSuelta();else home();paintTabs();return}
   if(OPOID==='madrid'&&FS&&FS.A&&!FS.prot&&protObligado()){protPantalla();return}
-  if(h==='perfil'){stopRanking();RK.vista=0;if(DSPJ)dspStop();perfil();paintTabs();hdrChu();return}
+  if(h==='perfil'){stopRanking();RK.vista=0;if(DSPJ)dspStop();perfil();paintTabs();return}
   if(OPOID==='toledo'){pintaLlama();toledoRender(h);return}
   if(OPOID==='asturias'){pintaLlama();asturiasRender(h);return}
   if(OPOID==='bcm'){traeNotas();pintaLlama();bcmRender(h);return}
@@ -1999,7 +1986,7 @@ function render(){
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
   if(h==='hoy'||h==='inicio'||!h)home();else if(h.startsWith('dia-'))day(h.slice(4));else if(h==='historial')history();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='duelo')duelo();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='hacienda')hacienda();else if(h==='desempate')desempate();else if(h==='practica')practica();else if(h==='pregunta')preguntaSuelta();else home();
-  traeNotas();paintTabs();hdrChu();pintaLlama();if(h!=='hacienda'&&h!=='admin'&&h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='pregunta'&&h!=='duelo'&&!document.querySelector('dialog.prot[open]'))showMaquina()
+  traeNotas();paintTabs();pintaLlama();if(h!=='hacienda'&&h!=='admin'&&h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='pregunta'&&h!=='duelo'&&!document.querySelector('dialog.prot[open]'))showMaquina()
 }
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 
@@ -2148,18 +2135,11 @@ function diLanzado(){
   FS.fs.updateDoc(FS.fs.doc(FS.db,'sabotajes',x.id),{visto:true}).catch(()=>{});
 }
 
-// ===== Comodines como dibujos pequeños =====
-function comIcons(tipos,id='cw'){
-  const c=comCount();
-  const px=id==='hcw'?40:46,g=tipos.filter(t=>c[t]>0).map(t=>`<span class="pila" style="--n:${c[t]}">${Array.from({length:c[t]},(_,i)=>`<button type="button" class="carta" style="--i:${i}" data-t="${t}" aria-label="${NOMBRE_COM[t]}${c[t]>1?` ${i+1} de ${c[t]}`:''}">${Ascii.ficha(ICO_COM[t],px,18,4)}</button>`).join('')}${id==='hcw'?'':NOMBRE_COM[t]}</span>`).join('');
-  return g?`<div class="cw" id="${id}">${g}</div>`:'';
-}
-// Con el dedo no hay cursor: si hay varias, el primer toque despliega las cartas y el segundo usa una.
-function bindIcons(fn,id='cw'){document.querySelectorAll('#'+id+' .carta').forEach(s=>s.onclick=()=>{
-  const p=s.parentNode;if(p.children.length>1&&!p.matches('.abre')&&matchMedia('(hover:none)').matches){p.classList.add('abre');
-    const f=e=>{if(!p.contains(e.target)){p.classList.remove('abre');removeEventListener('pointerdown',f,true)}};addEventListener('pointerdown',f,true);return}
-  fn(s.dataset.t)})}
-function hdrChu(){const el=document.getElementById('hchu');if(!el)return;el.innerHTML=PID?comIcons(['chu'],'hcw'):'';bindIcons(()=>elegirVictima(),'hcw')}
+// ===== Comodines: una línea bajo la pregunta (escudo y 50/50) o bajo la tira de Hoy (Chulito) =====
+const comBoton=(t,texto)=>`<button type="button" class="com-b" data-t="${t}">${chu(texto,ICO_COM[t])}</button>`;
+function comIcons(tipos){const c=comCount(),g=tipos.filter(t=>c[t]>0).map(t=>comBoton(t,`Usar ${NOMBRE_COM[t].toLowerCase()}${c[t]>1?` (${c[t]})`:''}`)).join('');return g?`<div class="cw" id="cw">${g}</div>`:''}
+function bindIcons(fn){document.querySelectorAll('#cw .com-b').forEach(s=>s.onclick=()=>fn(s.dataset.t))}
+const chuFila=()=>{const n=PIDT()?comCount().chu:0;return n?`<div class="cw" id="hcw">${comBoton('chu',`${n} Chulito${n>1?'s':''} por lanzar`)}</div>`:''},ataChu=()=>{const b=document.querySelector('#hcw .com-b');if(b)b.onclick=elegirVictima};
 // luego: mientras Hoy pregunta cómo se va a competir en el Open, los avisos y la instalación esperan (Pedro, 26/12). Lo demás sale siempre.
 function avisoUnico(luego){
   if(!PID)return pushBox();
@@ -2208,7 +2188,7 @@ let CDT=null,CDF=0;
 function cuentaHtml(key,hour,nxt,sun){
   CDF=proxMs(key,hour,nxt,sun);const r=CDF-madridMs();
   TK=(sun||!hasDay(key))?(diaVecino(key,-1)||key):key;
-  return `<div class="cd"><p>${chuHoy()||'Próxima pregunta en'}</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b>${rachaIcono()}</div><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(TK)}</div>`;
+  return `<div class="cd"><p>${chuHoy()||'Próxima pregunta en'}</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b>${rachaIcono()}</div><div id="tiraW" class="tiraw" data-noswipe>${tiraHtml(TK)}</div>${chuFila()}`;
 }
 // La cuenta y los Chulitos se esperan 1,5 s como mucho: si ya se respondió en otro dispositivo, lo dice el servidor al responder (23/12: se quedaba parado y sin avisar).
 async function irPendiente(){if(irPendiente.va)return;irPendiente.va=true;const b=document.getElementById('bGo');if(b){b.disabled=true;b.textContent='Cargando…'}
@@ -2385,7 +2365,7 @@ function home(){
     if(!alDia&&navigator.onLine){alDiaT??=setTimeout(yaAlDia,4000);if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy');return}
     const {key,hour}=madrid(),n=hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]).length;
     app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}${chuHoy()&&'<br>'+chuHoy()}</p>
-      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div><div class="hoy-l">${repasoFila()}</div>${avisoUnico()}${SUGERIR}`;bindPush();document.getElementById('bSug').onclick=sugerir;
+      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div>${chuFila()}<div class="hoy-l">${repasoFila()}</div>${avisoUnico()}${SUGERIR}`;bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
     document.getElementById('bGo').onclick=irPendiente;protVentana();return}
   const {key,hour}=madrid(),sun=descansa(key),nxt=HOURS.find(x=>x>hour);
   const vals=Object.values(S.stats),ok=vals.reduce((a,s)=>a+s.ok,0),ko=vals.reduce((a,s)=>a+s.ko,0);
@@ -2399,7 +2379,7 @@ function home(){
   <div id="dsp"></div>
   <div id="avs">${avisoUnico(eligeModo())}</div>${SUGERIR}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
-  bindTira();bindPush();document.getElementById('bSug').onclick=sugerir;
+  bindTira();bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
   ataModo();miraModo();miraRacha();diLanzado();
   pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();
   encajarHome();protVentana();
@@ -2502,12 +2482,12 @@ function monkeyVer(){
 const RKC='bm-rk-copia';
 // Mensajes entre participantes: charla.js se carga al conectar; sin sus reglas publicadas, el ranking se queda como siempre.
 let CHARLA=null;
-async function ponCharla(){if(CHARLA||!PID)return;try{const m=await import('./charla.js?v='+APPV);if(CHARLA)return;CHARLA=m.crear({nube:()=>FS,pid:PID,leer:lsGet,guardar:lsSet,aviso,cambia:()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking();else if(RKB.d&&location.hash==='#bcm/ranking')RKB.pinta?.()},kit:()=>import('./quikchat.js?v='+APPV)})}catch(e){}}
+async function ponCharla(){if(CHARLA||!PID)return;try{const m=await import('./charla.js?v='+APPV);if(CHARLA)return;CHARLA=m.crear({nube:()=>FS,pid:PID,leer:lsGet,guardar:lsSet,visto:{leer:o=>Math.max(+lsGet('msj-'+o)||0,S.msj?.[o]||0)/* «msj-»: lo leído antes del 30/12, solo en este navegador */,guardar:(o,t)=>{if((S.msj?.[o]||0)<t){S.msj={...S.msj,[o]:t};save()}}},aviso,cambia:()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking();else if(RKB.d&&location.hash==='#bcm/ranking')RKB.pinta?.()},kit:()=>import('./quikchat.js?v='+APPV)})}catch(e){}}
 let RK={unsub:null,docs:(()=>{try{const c=JSON.parse(localStorage.getItem(RKC)||'null');return c&&Array.isArray(c.L)?c.L.map(d=>Ranking.fila(d.id,{nombre:d.n,weeks:d.w,f:d.f,c:d.c})):[]}catch(e){return []}})(),sel:null};
 function guardarCopiaRanking(L){try{localStorage.setItem(RKC,JSON.stringify({t:Date.now(),L}))}catch(e){}}
 function stopRanking(){if(RK.unsub){RK.unsub();RK.unsub=null}}
 function ranking(sel){
-  run=null;homeBtn.hidden=true;window.scrollTo(0,0);
+  run=null;homeBtn.hidden=true;if(!RK.vista)window.scrollTo(0,0);
   if(sel!==undefined)RK.sel=sel;
   pushRank.flush();
   const localNow=()=>!!(PID&&NAME&&BANK.length&&(weeks()[monday(madrid().key)]||{}).resp);
@@ -2618,13 +2598,15 @@ const I_CANDADO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" str
 // Cada oposición se paga aparte: se ve y se contrata la de la que está abierta. En el servidor, los de la Comunidad de Madrid llevan «bcm-» delante.
 const T_BCM='Simulacros de 140 preguntas, psicotécnico y preguntas por temas',SUS_BCM={...SUS,test:['Test','7,90',[T_BCM,...SUS.test[2].slice(1)]],ambos:['Las dos','14,90',[SUS.ambos[2][0],T_BCM,...SUS.ambos[2].slice(2)],SUS.ambos[3]]},susDe=()=>OPOID==='bcm'?SUS_BCM:SUS,prodOpo=p=>(OPOID==='bcm'?'bcm-':'')+p,nomSus=p=>(p.startsWith('bcm-')?'Comunidad · ':'')+SUS[p.replace('bcm-','')][0];
 const miPago=async()=>{const s=await pagoApi(''),suyo=p=>!!p&&p.startsWith('bcm-')===(OPOID==='bcm'),q=p=>p.replace('bcm-','');return {...s,licencias:s.licencias.filter(l=>suyo(l.producto)).map(l=>({...l,producto:q(l.producto)})),reserva:suyo(s.reserva)?q(s.reserva):null}};
+// Quien ha pagado y no puede entrar necesita a quién decírselo, y aquí es donde mira (30/12).
+const AYUDA_PAGO='<p class="sus-nota">¿Un problema con el pago? Escribe a <a href="mailto:hola@mefollolaviga.es?subject=Pago">hola@mefollolaviga.es</a>.</p>';
 async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'){if(!el)return;const SUS=susDe(),rot=`<h3 class="pf-rot">Suscripción${OPOID==='bcm'?' · Comunidad de Madrid':''}</h3>`;el.innerHTML=rot+'<p class="note">Cargando…</p>';
-  let s;try{s=await miPago()}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`;return}
+  let s;try{s=await miPago()}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`+AYUDA_PAGO;return}
   const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Suscripción cortada.');olvidaAcceso();pintaSus(prot,el,inicial)}}catch(e){aviso(e.message);b.disabled=false}};
   const L=s.licencias,ps=vePago(s),debe=s.impago;
   if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta));
     el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill${debe?' debe':''}">${debe?'Cobro pendiente':'Activa'}</span></div><p class="sus-ren">${debe?`No hemos podido cobrar la renovación. ${debe>Date.now()?`Cambia la tarjeta antes del ${fecha(debe)} para no perder el acceso.`:'Cambia la tarjeta para volver a entrar. Tu progreso está guardado.'}`:`Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes`}</p>
-      <button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="9" pathLength="1"/><path d="M8 12.3l2.8 2.8L16 9.5" pathLength="1"/></svg><span>Mantén pulsado</span></span></button></div>`;
+      <button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="9" pathLength="1"/><path d="M8 12.3l2.8 2.8L16 9.5" pathLength="1"/></svg><span>Mantén pulsado</span></span></button></div>${AYUDA_PAGO}`;
     const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
     const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',OPOID==='bcm'?{opo:'bcm'}:{}));return}
   const abierta=susAbierta(),quiere=!abierta&&s.reserva||inicial;let elegido=SUS[quiere]?quiere:'ambos';if(!abierta&&OPOID!=='bcm')lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
@@ -2633,7 +2615,7 @@ async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'
   el.innerHTML=rot+`<div class="sus-seg" role="radiogroup" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n]])=>`<button type="button" role="radio" data-p="${k}" aria-checked="${k===elegido}">${n}</button>`).join('')}</div>
     <div class="sus-ficha"><div id="susFicha">${ficha()}</div>${!susAbierta()?`<button type="button" class="sus-va${s.reserva?' quita':''}" id="susRes">${s.reserva?'Quitar el aviso':'Avísame'}</button><p class="sus-nota" id="susResN" role="status">${s.reserva?`Apuntado: <b>${SUS[s.reserva][0]}</b>. Te avisaremos en Hoy el 1 de enero.`:'A la venta el 1 de enero. No se cobra nada ni te compromete a contratar.'}</p>`:prot?`<label class="sus-chk"><input type="checkbox" id="susOk"><span>Quiero empezar ya y sé que, al usarlo, pierdo el derecho a desistir en 14 días. <a href="condiciones.html">Condiciones</a></span></label>
     <button type="button" class="sus-va" id="susVa" disabled>Contratar</button>`:'<p class="sus-nota">Para contratar, protege antes tu perfil con Google. Conservas todo tu progreso.</p><button type="button" class="sus-va" id="susProt">Proteger con Google</button>'}</div>
-    ${susAbierta()?`<p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>`:''}`;
+    ${susAbierta()?`<p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>${AYUDA_PAGO}`:''}`;
   for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));el.querySelector('#susFicha').innerHTML=ficha();const r=el.querySelector('#susRes');if(s.reserva&&r){const suya=elegido===s.reserva;r.textContent=suya?'Quitar el aviso':'Cambiar a '+SUS[elegido][0];r.classList.toggle('quita',suya)}};
   const rs=el.querySelector('#susRes');if(rs)rs.onclick=async()=>{rs.disabled=true;const producto=s.reserva&&s.reserva===elegido?null:elegido;try{await pagoApi('/reservar',{producto:producto&&prodOpo(producto)});await pintaSus(prot,el,elegido)}catch(e){aviso(e.message);rs.disabled=false}};
   const pr=el.querySelector('#susProt');if(pr)pr.onclick=async()=>{pr.disabled=true;const r=await CUENTA.proteger();pr.disabled=false;if(r==='cancel')return;if(r){aviso(r);return}pintaSus(true,el,elegido)};
@@ -2714,7 +2696,7 @@ async function trasPago(){const [p,t,producto]=lsGet('pago-va').split('|'),vuelv
   const pide=p===PID?producto.endsWith('ambos')?['mazos','test'].map(x=>producto.replace('ambos',x)):[producto]:[];
   for(let i=0;i<(vuelve?15:1);i++){if(i)await new Promise(r=>setTimeout(r,2000));
     try{const L=(await pagoApi('')).licencias.map(l=>l.producto);if(L.length&&pide.every(x=>L.includes(x))){lsSet('pago-va','');lsSet('reserva','');await olvidaAcceso();if(vuelve){aviso('Suscripción activa',true);if(location.hash==='#perfil'&&!run)render()}return}}catch(e){}}
-  if(vuelve)aviso('Tu pago está en camino. Lo tendrás al volver a abrir la web, en unos minutos.');else if(Date.now()-t>864e5)lsSet('pago-va','')}
+  if(vuelve)aviso('Tu pago está en camino. Lo tendrás al volver a abrir la web, en unos minutos. Si no, escríbenos desde Perfil → Suscripción.');else if(Date.now()-t>864e5)lsSet('pago-va','')}
 // Una vez al día se mira si el administrador ha dado o quitado el acceso.
 // Una vez al día; al dueño, que siempre tiene Test, se le vuelve a preguntar si aquí no consta (Pedro, 23/12: salió de «Ver como alumno» y Test seguía en la demo).
 async function miraTest(){const k=PID+madrid().key,antes=testSi(),K=opK(),copia='test-'+(K?'bcm-':'')+PID;if(lsGet('test-dia'+K)===k&&(antes||!soyDueno()))return;try{const d=await testApi(K?'?opo=bcm':'');lsSet('test-dia'+K,k);apuntaImpago(d.impago);lsSet('test-si'+K,d.acceso?PID:'');if(d.acceso&&!TESTS[copia]){let m={};try{m=JSON.parse(lsGet(copia))||{}}catch(e){}lsSet(copia,JSON.stringify({...m,d}))}syncHeader();if(!antes&&K===opK()&&testSi()&&!comoAlumno()&&/^#(bcm\/)?(test|psico)$/.test(location.hash))TEST?.abrir(true)}catch(e){}}
@@ -2764,7 +2746,7 @@ async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(N
   if(sesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // lo que se comparta desde el Open también cuenta para el premio
   if(location.hash==='#open')OPEN.abrir()}
 // ===== Cómo juega cada uno el Open (Pedro, 25/12): solo, en dúo o en trío. Pantalla en equipo-pantalla.js; servidor en servidor/src/equipos.js. =====
-let EQ=null,eqVa=null;const eqLee=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},eqDato=()=>{const d=eqLee('eq');return d&&d.pid===PID?{...d,n:d.n||3}:null};
+let EQ=null,eqVa=null;const eqLee=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},eqDato=()=>{const d=eqLee('eq');return d&&d.pid===PIDT()?{...d,n:d.n||3}:null};
 const traeEq=()=>eqVa||=import('./equipo-pantalla.js?v='+APPV).catch(e=>{eqVa=null;throw e});
 addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#equipo"]'))traeEq().catch(()=>{})},{passive:true});
 // Lo que necesitan las pantallas de equipos y de rachas. ruta: la suya en el servidor; también, la de la página que se comparte (?letra=CÓDIGO).
@@ -2781,7 +2763,7 @@ async function equipoPantalla(){run=null;homeBtn.hidden=true;
     catch(e){if(location.hash==='#equipo'){app.innerHTML='<p class="empty" role="alert">No se ha podido abrir el equipo.</p><button type="button" class="go" id="eqOtra">Volver a intentarlo</button>';document.getElementById('eqOtra').onclick=equipoPantalla}return}}
   if(haySesion()&&Date.now()<invFin&&!invDato())traeInv().catch(()=>{});   // quien entre por el enlace del equipo también cuenta en «Invita y gana»
   if(location.hash==='#equipo')EQ.abrir()}
-const modDato=()=>{const d=eqLee('mod');return d&&d.pid===PID?d:null};
+const modDato=()=>{const d=eqLee('mod');return d&&d.pid===PIDT()?d:null};   // PIDT: al entrar aún no hay PID, y la moneda llegaba tarde y lo subía todo (Pedro, 30/12)
 // El círculo de la pantalla del equipo, en pequeño: entero, en dos mitades o en tres porciones. La primera cara es la de quien mira, si tiene foto.
 const MODOS=[['Solo',[['M50 12A38 38 0 1 1 49.99 12Z',50,50]]],['Dúos',[['M50 12A38 38 0 0 0 50 88Z',32,50],['M50 12A38 38 0 0 1 50 88Z',68,50]]],['Tríos',[['M50 50L17.1 69A38 38 0 0 1 50 12Z',33,41],['M50 50V12A38 38 0 0 1 82.9 69Z',67,41],['M50 50L82.9 69A38 38 0 0 1 17.1 69Z',50,71]]]];
 // La foto en una porción: el redondel que se ve en Perfil cabe entero, para que a nadie se le corte la cara (26/12), y alrededor sigue ella misma difuminada. n: 0 solo, 1 dúo, 2 trío.
@@ -2790,8 +2772,8 @@ function modosHtml(solos){const f=lsGet('foto'),n=modDato()?.n,C=['#c2571c','#b8
   return `<section class="mod" aria-labelledby="modT"><h2 id="modT"${solos?' class="sr"':''}>¿Cómo vas a competir en el Open?</h2>${solos?'':'<button type="button" class="mod-q" aria-label="Cómo funciona"><i>?</i></button>'}<div>${MODOS.map(([t,P],i)=>`<button type="button" data-n="${i+1}" aria-pressed="${n===i+1}"><svg viewBox="0 0 100 104" aria-hidden="true">${i?'':'<defs><linearGradient id="moa" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#b9ced2"/><stop offset=".52" stop-color="#a3b9be"/><stop offset=".56" stop-color="#dfeaec"/><stop offset="1" stop-color="#93abb1"/></linearGradient><linearGradient id="moo" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".3" stop-color="#ffd34d"/><stop offset=".52" stop-color="#e08a00"/><stop offset=".56" stop-color="#ffeb9a"/><stop offset="1" stop-color="#d17800"/></linearGradient></defs>'}<circle cx="50" cy="54" r="45" fill="#3c565d"/><circle class="ar" cx="50" cy="50" r="43" fill="#06222a" stroke="url(#moa)" stroke-width="8"/>${P.map(([d,x,y],k)=>{const s=[1.25,.86,.68][i],id=`mo${i}${k}`,w=[76,64,50][i];
     return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${d}" fill="${C[k]}"/>${!k&&f?fotoPorcion(f,x,y,w,i):`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><circle cy="-8" r="9"/><path d="M-17 24a17 19 0 0 1 34 0Z"/></g>`}</g>${i?`<path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`:''}`}).join('')}</svg>${t}</button>`).join('')}</div></section>`}
 // El equipo completo, en Hoy: el mismo círculo con sus caras y el aro de oro.
-function equipoHoy(e){const C=['#c2571c','#b8326a','#12806b'],w=e.n===2?76:66,P=MODOS[e.n-1][1],G=e.gente,L=G.filter(x=>x.pid!==PID).map(x=>esc(String(x.nombre).trim().split(/\s+/)[0]));
-  return `<div class="mi-eq"><button type="button" class="mon" aria-label="Tirar la moneda"><span>${[-3,-2,-1,0,1,2,3].map(z=>`<i style="transform:translateZ(${z}px)"></i>`).join('')}<i class="ca"></i><svg viewBox="3 3 94 94" aria-hidden="true" style="transform:translateZ(3.5px)"><defs><linearGradient id="meo" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".3" stop-color="#ffd34d"/><stop offset=".52" stop-color="#e08a00"/><stop offset=".56" stop-color="#ffeb9a"/><stop offset="1" stop-color="#d17800"/></linearGradient></defs><circle cx="50" cy="50" r="43" fill="#06222a" stroke="url(#meo)" stroke-width="8"/>${P.map(([d,x,y],i)=>{const g=G[i],f=g.pid===PID&&lsGet('foto')||FOTOS.p[g.pid];
+function equipoHoy(e){const C=['#c2571c','#b8326a','#12806b'],w=e.n===2?76:66,P=MODOS[e.n-1][1],G=e.gente,L=G.filter(x=>x.pid!==PIDT()).map(x=>esc(String(x.nombre).trim().split(/\s+/)[0]));
+  return `<div class="mi-eq"><button type="button" class="mon" aria-label="Tirar la moneda"><span>${[-3,-2,-1,0,1,2,3].map(z=>`<i style="transform:translateZ(${z}px)"></i>`).join('')}<i class="ca"></i><svg viewBox="3 3 94 94" aria-hidden="true" style="transform:translateZ(3.5px)"><defs><linearGradient id="meo" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".3" stop-color="#ffd34d"/><stop offset=".52" stop-color="#e08a00"/><stop offset=".56" stop-color="#ffeb9a"/><stop offset="1" stop-color="#d17800"/></linearGradient></defs><circle cx="50" cy="50" r="43" fill="#06222a" stroke="url(#meo)" stroke-width="8"/>${P.map(([d,x,y],i)=>{const g=G[i],f=g.pid===PIDT()&&lsGet('foto')||FOTOS.p[g.pid];
     return `<clipPath id="me${i}"><path d="${d}"/></clipPath><g clip-path="url(#me${i})">${f?fotoPorcion(f,x,y,w,e.n-1):`<path d="${d}" fill="${C[i]}"/><text x="${x}" y="${y+9}" text-anchor="middle" fill="#fff" style="font:800 26px var(--bc)">${esc(String(g.nombre||'?').trim().slice(0,1).toUpperCase())}</text>`}</g>`}).join('')}${P.map(([d])=>`<path d="${d}" fill="none" stroke="#ffd34d" stroke-width="2.2" stroke-linejoin="round"/>`).join('')}</svg><svg viewBox="3 3 94 94" aria-hidden="true" style="transform:rotateX(180deg) translateZ(3.5px)"><clipPath id="mec"><circle cx="50" cy="50" r="39"/></clipPath><circle cx="50" cy="50" r="43" fill="#ffd34d" stroke="url(#meo)" stroke-width="8"/><image href="img/mascota-360.webp?v=3" x="1" y="19" width="100" height="106" clip-path="url(#mec)"/></svg></span></button><a href="#equipo"><b>${L.join(', ')} y tú</b><small>${e.n===2?'Dúo':'Trío'} para el Open</small></a></div>`}
 // Como quien tira una moneda (Pedro, 26/12): sube girando, cae de cara y rebota. Sin movimiento, abre el equipo.
 function tiraMoneda(b){if(quieta())return go('equipo');const m=b.firstElementChild;if(m.getAnimations().length)return;
@@ -3364,7 +3346,7 @@ function drawRanking(){
     el.addEventListener('contextmenu',e=>e.preventDefault())});
   const wk=document.getElementById('wk');if(wk)wk.onchange=()=>{RK.sel=wk.value;drawRanking()};
   // Al abrir el ranking, si tu fila no se ve, se desplaza para dejarte en el centro (solo la primera vez en cada visita; Pedro, 16/12: esto se queda, las filas sin animación)
-  if(!RK.vista){const y=app.querySelector('.rkf .r.yo');if(y){RK.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>y.scrollIntoView({block:'center',behavior:'smooth'}),350)}}
+  if(!RK.vista){const y=app.querySelector('.rkf .r.yo');if(y){RK.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>app.querySelector('.rkf .r.yo')?.scrollIntoView({block:'center',behavior:'smooth'}),350)/* se busca otra vez: al llegar los datos o las fotos la fila es otra (30/12) */}}
 }
 
 // Opciones descartadas: solo en memoria, para que sigan tachadas si la pantalla se vuelve a pintar.

@@ -1,10 +1,10 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {answerCard,pasoTras,previewAnswers,dueFromInterval,localDayKey,instantForDayStart,DAY_MS,countDeckCards,classifyCard} from '../monkey/core.js';
+import {answerCard,pasoTras,previewAnswers,dueFromInterval,localDayKey,instantForDayStart,DAY_MS,classifyCard} from '../monkey/core.js';
 
 test('primer aprendizaje: 15 min, 12 h, 1 d',()=>{const p=previewAnswers({phase:'new'});assert.deepEqual(p.map(x=>x.intervalMs),[900000,43200000,DAY_MS]);});
 test('intervalos de días vencen a medianoche local',()=>{const start=Date.UTC(2026,10,6,14,30);const r=dueFromInterval(start,DAY_MS,{0:0,1:1,2:1,3:1,4:1,5:1,6:1},'Europe/Madrid');assert.equal(r.dueDay,'2026-11-07');assert.equal(r.dueAt,instantForDayStart('2026-11-07','Europe/Madrid'));});
 test('calendario omite domingo descanso',()=>{const start=Date.UTC(2026,10,7,14);const r=dueFromInterval(start,DAY_MS,{0:0,1:1,2:1,3:1,4:1,5:1,6:1},'Europe/Madrid');assert.equal(r.dueDay,'2026-11-09');});
-test('contadores excluyen suspendidas, huérfanas y conflictos',()=>{const cards=[{id:'1',deckId:'a',phase:'new'},{id:'2',deckId:'b',phase:'learning'},{id:'3',deckId:'b',phase:'review',nominalInterval:16},{id:'4',deckId:'b',phase:'review',suspended:true},{id:'5',deckId:'b',phase:'new',orphan:true}];assert.deepEqual(countDeckCards(cards,'a',['b']),{new:1,learning:1,review:1});});
+test('contadores excluyen suspendidas, huérfanas y conflictos',()=>{const cards=[{id:'1',deckId:'a',phase:'new'},{id:'2',deckId:'b',phase:'learning'},{id:'3',deckId:'b',phase:'review',nominalInterval:16},{id:'4',deckId:'b',phase:'review',suspended:true},{id:'5',deckId:'b',phase:'new',orphan:true}];assert.deepEqual(cards.map(c=>classifyCard(c)),['new','learning','review',null,null]);});
 test('zona horaria y cambio DST producen días locales correctos',()=>{const a=instantForDayStart('2026-03-29','Europe/Madrid'),b=instantForDayStart('2026-03-30','Europe/Madrid');assert.equal(b-a,23*3600000);assert.equal(localDayKey(a,'Europe/Madrid'),'2026-03-29');});
 test('tarjetas enterradas se excluyen solo hasta el día de liberación',()=>{const c={phase:'review',nominalInterval:16,buried:true,buriedUntilDay:'2026-12-02'};assert.equal(classifyCard(c,'2026-12-02'),null);assert.equal(classifyCard(c,'2026-12-03'),'review');});
 
@@ -76,3 +76,8 @@ test('v13: la escalera se adapta al máximo elegido, siempre creciente y acaband
   for(let max=2;max<=400;max++){const L=pasos(max);assert.equal(L.at(-1),max);assert.ok(L.every((x,i)=>!i||x>L[i-1]));assert.equal(pasoTras(max,max),max);if(max>12)assert.ok(L.at(-1)-L.at(-2)>1,`${max}: ${L}`);}
   assert.ok(pasos(365).length<=20,'con un máximo de un año no hacen falta treinta aciertos');
 });
+// 30/12: el día, su número y su clave se recuerdan (core.js). Recordado o recién calculado, el mismo, también en los cambios de hora y en otra zona.
+test('el día recordado es el de verdad, también a medianoche y en los cambios de hora',()=>{
+  for(const z of ['Europe/Madrid','Asia/Kathmandu','America/New_York'])for(const de of ['2026-12-31T22:30Z','2026-03-29T00:30Z','2026-10-25T00:30Z','2027-01-01T04:30Z'])for(let m=0;m<240;m+=7){
+    const t=Date.parse(de)+m*60000+59999;for(let n=2;n--;)assert.equal(localDayKey(t,z),new Date(t).toLocaleDateString('sv',{timeZone:z}));}
+  assert.throws(()=>localDayKey(NaN));});

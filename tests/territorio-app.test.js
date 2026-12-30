@@ -439,3 +439,8 @@ test('picos en su punto: dentro de su término, sin ids repetidos, y los que se 
   const sin=new Set(P.picos.filter(p=>!p.sierra).map(p=>'pic-mun:'+p.id)),L=crearLecciones(P,T).filter(l=>l.grupo==='Cerros y puertos');
   assert.ok(L.every(l=>l.tarjetas.length<=5));assert.equal(L.flatMap(l=>l.tarjetas).length,sin.size);
 });
+
+test('30/12: un repaso solo sale en verde pasado el 70 % del plazo máximo; antes, en rojo, como en Monkey',()=>{
+  const T=crearTarjetas(pkg()),ayer=Date.now()-864e5,c=(t,dias)=>[t.id,{id:t.id,phase:'review',lastGrade:'good',nominalInterval:dias,dueAt:ayer,lastAnsweredAt:ayer-dias*864e5}];
+  const x=contador(T,{v:1,log:[],cartas:Object.fromEntries([c(T[0],2),c(T[1],12)])});assert.equal(x.fallos,1);assert.equal(x.repasos,1);
+});
