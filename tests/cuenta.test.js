@@ -151,3 +151,10 @@ test('cierre del PIN: quien llega tarde lo recupera el administrador, 24 h y sol
     const k='perfiles/'+await Cuenta.claveDe('Ana Prueba','3333'),D=new Map(N.D);D.set(k,{...D.get(k),rescate:new Date(Date.now()-1)});assert.equal(permite(D,{uid:'g',google:true},'get',k),false,'pasadas las 24 h no');
     const g=aparato(N,'u7',[],'G7');assert.equal(await g.entrarConGoogle(),'nuevo');assert.equal(await g.estrenarGoogle('Ana Prueba','3333'),'');assert.equal(g.dias(),'d0,d1,d2');assert.equal(N.D.get('duenos/'+pid).uid,'G7');
     assert.equal(permite(N.D,{uid:'g',google:true},'get',k),false,'y al entrar queda cerrado');});});
+// 30/12: el nombre se reservaba antes de crear el perfil; con la red cortada en medio, esa persona ya no podía usar su propio nombre.
+test('si se corta la red al crear la cuenta o al cambiar el nombre, se puede repetir con el mismo nombre',async()=>{reloj.cierre=Infinity;
+  for(const corte of ['w:nombres/','w:perfiles/','w:devices/','w:duenos/','w:cuentas/']){const N=nube(),a=aparato(N,'u8',['d8'],'G8');await a.entrarConGoogle();
+    N.cae=k=>k.startsWith(corte);assert.match(await a.estrenarGoogle('Nueva Persona',''),/No se ha podido/,corte);N.cae=null;
+    assert.equal(await a.estrenarGoogle('Nueva Persona',''),'',corte);const {pid,key}=a.quien();assert.equal(N.D.get('duenos/'+pid).uid,'G8');assert.equal(N.D.get('perfiles/'+key).nombre,'Nueva Persona');assert.equal([...N.D.keys()].filter(k=>k.startsWith('perfiles/g-')).length,1,'un solo perfil');
+    const b=aparato(N,'u9',[],'G9');await b.entrarConGoogle();assert.match(await b.estrenarGoogle('Nueva Persona',''),/ya lo usa/,'otra persona, no');
+    N.cae=k=>k.startsWith('w:perfiles/');assert.match(await a.cambiarNombre('Otro Nombre'),/No se ha podido/);N.cae=null;assert.equal(await a.cambiarNombre('Otro Nombre'),'');assert.equal(a.quien().nombre,'Otro Nombre');}});

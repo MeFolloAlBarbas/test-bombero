@@ -175,9 +175,9 @@
         if (nube().prot) {
           const { fs, uid } = nube();
           if (await leerDoc(doc('nombres', n))) return OCUPADO;
-          await fs.setDoc(doc('nombres', n), { creado: Date.now() });
-          await fs.updateDoc(perfil(), { nombre });
-          await fs.setDoc(doc('cuentas', uid), { key: yo.key, pid: yo.pid, nombre });
+          const b = fs.writeBatch(nube().db);   // todo o nada: si fallaba el perfil, el nombre nuevo quedaba ocupado
+          b.set(doc('nombres', n), { creado: Date.now() }); b.update(perfil(), { nombre }); b.set(doc('cuentas', uid), { key: yo.key, pid: yo.pid, nombre });
+          await b.commit();
           yo.nombre = nombre; local.guardar('nombre', nombre); vinculada({ ...yo }); copiaSiEsOtro();
         } else {
           await alDia();
@@ -286,13 +286,19 @@
       if (pin) return (await entrar(nombre, pin)) || reclamar();
       const { fs, uid } = nube(), n = norm(nombre); nombre = nombre.trim();
       try {
-        if (await leerDoc(doc('nombres', n))) return 'Ese nombre ya lo usa alguien. Prueba con otro. Si es el tuyo, pulsa «Ya tenía perfil».';
-        await fs.setDoc(doc('nombres', n), { creado: Date.now() });
-        const pid = aleatorio(16), key = 'g-' + aleatorio(32);
-        await fs.setDoc(doc('perfiles', key), { estado: foto(progreso.ver()), pid, nombre, creado: Date.now() });
+        // Si se corta la red a medias, el nombre ya está reservado: se recuerda lo empezado y al volver a pulsar se sigue con ello. Antes decía que lo usaba otra persona.
+        let [de, suyo, pid, key] = (local.leer('estreno-va') || '').split('|');
+        if (de !== uid || suyo !== n) {
+          if (await leerDoc(doc('nombres', n))) return 'Ese nombre ya lo usa alguien. Prueba con otro. Si es el tuyo, pulsa «Ya tenía perfil».';
+          pid = aleatorio(16); key = 'g-' + aleatorio(32);
+          const b = fs.writeBatch(nube().db);
+          b.set(doc('nombres', n), { creado: Date.now() }); b.set(doc('perfiles', key), { estado: foto(progreso.ver()), pid, nombre, creado: Date.now() });
+          local.guardar('estreno-va', [uid, n, pid, key].join('|'));   // antes de enviarlo: puede llegar y que se pierda la respuesta
+          try { await b.commit(); } catch (e) { if (!await leerDoc(doc('perfiles', key)).catch(() => true)) local.guardar('estreno-va', ''); throw e; }
+        } else if (!await leerDoc(doc('perfiles', key))) { local.guardar('estreno-va', ''); return estrenarGoogle(nombre, ''); }   // no llegó a guardarse nada: desde el principio
         await vincular(key, pid, nombre);
         if (await reclamar()) throw new Error('sin proteger');
-        cambiada(); return '';
+        local.guardar('estreno-va', ''); cambiada(); return '';
       } catch (e) { return 'No se ha podido crear el perfil. Inténtalo de nuevo.'; }
     }
 
