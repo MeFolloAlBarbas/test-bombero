@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {NOMBRES} from '../monkey/animacion.js';
+const lee=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+test('cada animación tiene su mecanismo, su miniatura y su sitio sin conexión',async()=>{
+  const A=JSON.parse(lee('monkey/animaciones.json')),sw=lee('firebase-messaging-sw.js');
+  assert.ok(Object.keys(A).every(k=>/^\d+$/.test(k)));assert.deepEqual([...new Set(Object.values(A))].sort(),[...NOMBRES].sort());
+  for(const n of NOMBRES){assert.ok(fs.existsSync(new URL(`../img/anim/${n}.webp`,import.meta.url)),n);assert.ok(sw.includes(`'monkey/anim-${n}.js'`),n);
+    const M=await import(`../monkey/anim-${n}.js`);assert.ok(M.titulo&&M.pasos.length>1&&M.pasos.every(p=>p.length===2));assert.equal(!!M.modelo,!!M.separa);
+    for(let t=0;t<=M.pasos.length-1;t+=.25){const s=M.dibuja(t);assert.match(s,/^<svg [\s\S]*<\/svg>$/);assert.doesNotMatch(s,/NaN|undefined/);}}
+});
+test('gorjas: con las placas arriba el pilar cabe por todos los pasos, y con ellas abajo por ninguno',async()=>{
+  const {LIFT,est}=await import('../monkey/anim-gorjas.js');const cabe=t=>LIFT.map(l=>Math.abs(l*est(t).l-l)<=2);
+  assert.ok(cabe(1).every(Boolean));assert.ok(cabe(2).every(Boolean));assert.ok(!cabe(0).some(Boolean));assert.ok(!cabe(3).some(Boolean));
+  for(let t=1;t<=2;t+=.1)assert.ok(cabe(t).every(Boolean),'mientras se mueve el carro, siguen arriba');assert.ok(est(1).x===0);assert.equal(est(2).x,est(3).x);
+});

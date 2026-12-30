@@ -613,6 +613,17 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-mia-ver img{max-width:100%;max-height:100%;min-width:min(86vw,520px);min-height:0;object-fit:contain;border-radius:14px;background:#fff}
 .monkey-app .mk-mia-ver>div{flex:none;display:flex;gap:10px}.monkey-app .mk-mia-ver button{width:auto;min-height:44px;padding:8px 20px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:#1b2627;box-shadow:none;color:#fff;font:600 15px var(--bt,Barlow,sans-serif);text-transform:none;letter-spacing:0;cursor:pointer}.monkey-app .mk-mia-ver button:focus-visible{outline:2px solid #8fc9cb;outline-offset:2px}
 @keyframes mkMia{from{opacity:0;transform:rotate(3deg) scale(.85)}}
+/* Animación de un mecanismo (animacion.js): en la esquina de abajo, para no tapar el enunciado, a todo color y con su triángulo; al tocarla, por pasos */
+#app .monkey-app .mk-card-area .mk-mia.mk-anima{cursor:pointer;transform:none;background:#0b100f;top:auto;right:14px;bottom:14px}.monkey-app .mk-anima img{opacity:1}.monkey-app .mk-anima::after{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:rgba(15,21,20,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%23fff'/%3E%3C/svg%3E") center/24px no-repeat}
+.monkey-app .mk-an{display:grid;place-items:center;background:rgba(6,11,11,.88);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto;outline:none}
+.mk-an .an-c{width:min(100%,680px,calc((100dvh - 250px)*1.4));min-width:min(100%,300px);display:grid;gap:12px;padding:14px;border-radius:20px;background:#182120;color:#e6eeee}
+.mk-an header{display:flex;align-items:center;justify-content:space-between}.mk-an h2{margin:0;font:600 20px/1.2 var(--bt,Barlow,sans-serif);color:inherit}
+.monkey-app .mk-an button{box-shadow:none;text-transform:none;letter-spacing:0;cursor:pointer;color:#e6eeee}.monkey-app .mk-an .an-x{width:44px;height:44px;min-height:0;padding:10px;border:0;background:none}
+.mk-an .an-v{aspect-ratio:1.4;border-radius:14px;overflow:hidden;background:#0b100f}.mk-an .an-v>*{display:block;width:100%;height:100%}.mk-an canvas{touch-action:none;cursor:grab}
+.mk-an .an-t{margin:0;min-height:3em;display:flex;align-items:center;font:500 18px/1.45 var(--bt,Barlow,sans-serif)}
+.mk-an .an-p{display:flex;gap:8px}.monkey-app .mk-an .an-p button{flex:1;min-width:0;min-height:46px;padding:0 4px;border:1px solid #2f3e3c;border-radius:12px;background:none;font:600 15px var(--bt,Barlow,sans-serif)}.monkey-app .mk-an .an-p button[aria-pressed=true]{background:#a5e3f0;border-color:#a5e3f0;color:#0f1514}
+.mk-an .an-s{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font:500 15px var(--bt,Barlow,sans-serif);color:#9fb0ae;text-transform:none;letter-spacing:0}.mk-an .an-s input{flex:1;min-width:0;width:auto;padding:0;accent-color:#f4d35e}
+.monkey-app .mk-an :focus-visible{outline:3px solid #f4d35e;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.monkey-app .mk-mia{animation:none;transition:none}}
 
 .monkey-app .mk-drive .mk-cuales{padding:4px 0;color:inherit;font:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
