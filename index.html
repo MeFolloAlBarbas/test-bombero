@@ -3367,25 +3367,51 @@ async function bcmRepaso(){run=null;homeBtn.hidden=true;const aqui=()=>location.
   catch(e){if(aqui()&&!BR.d){app.innerHTML=`<div class="rp">${cab}<p class="empty" role="alert">${esc(e.message)}</p></div>`}}}
 // Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Hoy y en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
 // Como en el del Ayuntamiento, se pinta al momento con lo último que se vio («bcm-rk») y se pone al día al llegar.
-const RKB={d:null,pid:'',t:0,html:'',el:null,pinta:null};
+const RKB={d:null,pid:'',t:0,el:null,pinta:null};
 async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected){window.scrollTo(0,0);RKB.vista=0}const yo=PIDT();if(RKB.pid!==yo){Object.assign(RKB,{d:null,pid:yo,t:0});try{const c=JSON.parse(lsGet('bcm-rk'));if(c.pid===yo)RKB.d=c.d}catch(e){}}
   if(RKB.d&&RKB.d.sem!==monday(madrid().key))RKB.d=null;   // la de la semana pasada no se enseña
-  const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PIDT(),pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,R=RANKING.filas(filas,sem),{corona}=RANKING.victorias(filas),X=new Map(filas.map(f=>[f.id,f.x||0])),{rayas}=RANKING.victorias(filas),kf=new Map(filas.filter(f=>f.c).map(f=>[f.id,f.c])),msj=CHARLA?.activa()?CHARLA:null,en=new Set(R.map(r=>r.id)),nm=(id,n)=>msj&&id!==yo?`<button type="button" class="nm ab" data-m="${esc(id)}" aria-expanded="false">${esc(n)}</button>${msj.bocadillo(id)}`:`<span class="nm">${esc(n)}</span>`;
-    // Quien ha escrito y no está en la tabla, debajo, como en el del Ayuntamiento.
-    const fuera=msj?msj.otros().filter(id=>!en.has(id)).map(id=>({id,n:(filas.find(f=>f.id===id)||RK.docs.find(f=>f.id===id))?.n||'Participante'})):[],nombre=new Map([...R,...fuera].map(r=>[r.id,r.n]));
-    const html=`<div class="rkf"><h2 class="sr">Ranking semanal</h2>${R.length?'<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>':''}
-  ${R.map((r,i)=>`<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}${kf.has(r.id)?` kf" style="${cartaFila(kf.get(r.id))}`:''}">${kf.has(r.id)?`<button type="button" class="kf-b" data-kf="${esc(r.id)}" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n)}<b class="lv"><span class="sr">Nivel </span>${Cartas.nivel(X.get(r.id)).n}</b>${nm(r.id,r.n)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp}</span></div>`).join('')||'<p class="empty">Todavía nadie ha respondido esta semana.</p>'}
-  ${fuera.length?`<div class="fu">${fuera.map(r=>`<div class="r"><span></span><span class="n ncell"><span class="nl">${cara(r.id,r.n)}${nm(r.id,r.n)}</span></span></div>`).join('')}</div>`:''}</div><p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>`;
-    if(RKB.html===html&&RKB.el?.isConnected)return;RKB.html=html;RK.clave='';CHARLA?.guarda();app.innerHTML=html;RKB.el=app.firstElementChild;
-    // Como en el del Ayuntamiento: al abrirlo baja hasta tu fila si no se ve (30/12).
-    if(!RKB.vista){const y=app.querySelector('.rkf .r.yo');if(y){RKB.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>app.querySelector('.rkf .r.yo')?.scrollIntoView({block:'center',behavior:'smooth'}),350)}}
-    app.querySelectorAll('.rkf .ab').forEach(b=>b.onclick=()=>CHARLA.abre(b.dataset.m,nombre.get(b.dataset.m)));app.querySelectorAll('.rkf .ab+.bo').forEach(bo=>bo.onclick=()=>bo.previousElementSibling.click());CHARLA?.coloca();
-    app.querySelectorAll('.kf-b').forEach(b=>{const id=b.dataset.kf;b.onpointerdown=()=>{cartaTrae(kf.get(id));cartaMotor().catch(()=>{})};b.onclick=()=>abreCarta({p:kf.get(id),id,n:nombre.get(id),da:cbDatos(X.get(id)||0,rayas.get(id)||0)})})};RKB.pinta=pinta;
+  const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PIDT(),pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,{corona,rayas}=RANKING.victorias(filas),F=new Map(filas.map(f=>[f.id,f])),x=id=>F.get(id)?.x||0;
+    tablaRk(RKB,{filas:RANKING.filas(filas,sem),docs:[...filas,...RK.docs],yo,corona,vacio:'Todavía nadie ha respondido esta semana.',carta:id=>F.get(id)?.c,nivel:id=>Cartas.nivel(x(id)).n,abre:(id,n)=>({p:F.get(id).c,id,n,da:cbDatos(x(id),rayas.get(id)||0)}),
+      pie:'<p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>'});RKB.el=app.firstElementChild};RKB.pinta=pinta;
   if(RKB.d)pinta();else app.innerHTML=esq('Cargando ranking…','rk');
   if(!FS?.bound){if(syncNote&&!RKB.d)falla('El ranking necesita conexión con la base de datos.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
   if(RKB.d&&Date.now()-RKB.t<3000)return;   // recién traído al conectar
   try{const d=await testApi('/ranking?opo=bcm');if(RKB.pid!==PIDT())return;RKB.d=d;RKB.t=Date.now();lsSet('bcm-rk',JSON.stringify({pid:RKB.pid,d}));bcmPon(RKB.d.filas.find(f=>f.id===PID)?.x);pinta();fotos().then(pinta)}catch(e){if(aqui()&&!RKB.d)falla(e.message)}
   function falla(t){app.innerHTML=`<p class="empty" role="alert">${esc(t)}</p><button type="button" class="go">Volver a intentarlo</button>`;app.querySelector('.go').onclick=()=>FS?.bound?bcmRanking():location.reload()}}
+// La tabla del ranking, la misma en las dos oposiciones (31/12). Quien la pide pone los datos: filas (ya ordenadas), docs (para el nombre de quien ha escrito y no está en la
+// tabla), carta y nivel de cada uno y qué se abre al tocar su carta. Solo en el Ayuntamiento: corte (null, sin línea), rayas (semanas ganadas) y favoritos (mantener pulsada una
+// fila, y la foto en grande). st.vista: ya se bajó hasta tu fila en esta visita.
+function tablaRk(st,{filas,docs,yo,corona,rayas,favoritos,corte=null,vacio,carta,nivel,abre,cab='',pie=''}){
+  const cae=corte===null?-2:filas.findIndex(r=>!(r.neta>corte)),linea=`<div class="cut">CORTE · ${fmt(corte||0)}</div>`,msj=CHARLA?.activa()?CHARLA:null,en=new Set(filas.map(r=>r.id));
+  // Quien te ha escrito puede no haber respondido esta semana: sale debajo de la tabla, para que el mensaje no se quede sin sitio.
+  const fuera=msj?msj.otros().filter(id=>!en.has(id)).map(id=>({id,n:docs.find(d=>d.id===id)?.n||'Participante'})):[],nombre=new Map([...filas,...fuera].map(r=>[r.id,r.n]));
+  const nm=r=>msj&&r.id!==yo?`<button type="button" class="nm ab" data-m="${esc(r.id)}" aria-expanded="false">${esc(r.n)}</button>${msj.bocadillo(r.id)}`:`<span class="nm">${esc(r.n)}</span>`;
+  const html=`<div class="rkf"><h2 class="sr">Ranking semanal</h2>${cab}${filas.length?'<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>':''}
+  ${filas.map((r,i)=>{const k=carta(r.id),nv=nivel(r.id);
+    return `${i===cae?linea:''}<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}${k?' kf':''}" data-k="${i}"${k?` style="${cartaFila(k)}"`:''}>${k?`<button type="button" class="kf-b" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,favoritos)}${nv?`<b class="lv"><span class="sr">Nivel </span>${nv}</b>`:''}${nm(r)}${tallyMarks(rayas?.get(r.id)||0)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${vacio}</p>`}
+  ${filas.length&&cae===-1?linea:''}
+  ${fuera.length?`<div class="fu">${fuera.map(r=>`<div class="r"><span></span><span class="n ncell"><span class="nl">${cara(r.id,r.n)}${nm(r)}</span></span></div>`).join('')}</div>`:''}</div>${pie}`;
+  // Se pinta varias veces por visita (copia guardada, conexión y cada cambio): con lo mismo no se toca.
+  if(tablaRk.html===html&&app.querySelector(':scope>.rkf'))return;
+  tablaRk.html=html;CHARLA?.guarda();app.innerHTML=html;
+  app.querySelectorAll('.rkf .ab').forEach(b=>b.onclick=()=>CHARLA.abre(b.dataset.m,nombre.get(b.dataset.m)));
+  app.querySelectorAll('.rkf .ab+.bo').forEach(bo=>bo.onclick=()=>bo.previousElementSibling.click());CHARLA?.coloca();   // el bocadillo abre y cierra como el nombre
+  const lee=()=>{try{return JSON.parse(lsGet('rkfav')||'[]')}catch(e){return []}},fav=favoritos?lee():[];
+  app.querySelectorAll('.rkf .r[data-k]').forEach(el=>{const {id,n}=filas[+el.dataset.k],kb=el.querySelector('.kf-b');let larga=false;
+    if(kb){kb.onpointerdown=()=>{cartaTrae(carta(id));cartaMotor().catch(()=>{})};kb.onclick=()=>{if(!larga)abreCarta(abre(id,n));larga=false}}
+    if(!favoritos)return;if(fav.includes(id))el.classList.add('fav');
+    let t=null,x0=0,y0=0;const off=()=>{clearTimeout(t);t=null};
+    const foto=el.querySelector('button.cara');if(foto)foto.onclick=()=>{if(!larga)foto.setAttribute('aria-pressed',foto.getAttribute('aria-pressed')!=='true');larga=false};   // mantener pulsado sigue marcando favorito
+    const ab=el.querySelector('.ab');if(ab)ab.onclick=()=>{if(!larga)CHARLA.abre(id,n);larga=false};
+    el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;off();larga=false;t=setTimeout(()=>{t=null;larga=true;let f=lee();
+      const on=!f.includes(id);f=on?[...f,id]:f.filter(v=>v!==id);lsSet('rkfav',f.length?JSON.stringify(f):'');
+      el.classList.toggle('fav',on);el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');vib(on?[30,40,30]:20)},550)});
+    el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)off()});
+    ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,off));
+    el.addEventListener('contextmenu',e=>e.preventDefault())});
+  // Al abrir el ranking, si tu fila no se ve, se desplaza para dejarte en el centro (solo la primera vez en cada visita; Pedro, 16/12: esto se queda, las filas sin animación)
+  if(!st.vista){const y=app.querySelector('.rkf .r.yo');if(y){st.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>app.querySelector('.rkf .r.yo')?.scrollIntoView({block:'center',behavior:'smooth'}),350)/* se busca otra vez: al llegar los datos o las fotos la fila es otra (30/12) */}}
+}
 function drawRanking(){
   const now=madrid(),cur=monday(now.key);
   const weeksAll=[...new Set([cur,...RK.docs.flatMap(d=>Object.keys(d.w))])].filter(w=>w<=cur).sort().reverse();
@@ -3397,41 +3423,10 @@ function drawRanking(){
   const rows=RANKING.filas(docs,m);
   const {corona,rayas}=RANKING.victorias(docs);
   const cde=d=>d.id===PID&&cartasHay()?miCarta():d.c,cartas=new Map(docs.map(d=>[d.id,Cartas.leer(cde(d))])),niveles=new Map(docs.map(d=>[d.id,Cartas.nivelDe(cde(d))]));
-  const end=keyOf(parse(m)+5*864e5);
-  const firstKo=rows.findIndex(r=>!(r.neta>cut)),cutRow=`<div class="cut">CORTE · ${fmt(cut)}</div>`;
-  const msj=CHARLA?.activa()?CHARLA:null,enTabla=new Set(rows.map(r=>r.id)),abreMsj=id=>msj&&id!==PID?`<button type="button" class="nm ab" data-m="${esc(id)}" aria-expanded="false"></button>${msj.bocadillo(id)}`:'<span class="nm"></span>';
-  // Quien te ha escrito puede no haber respondido esta semana: sale debajo de la tabla, para que el mensaje no se quede sin sitio.
-  const fuera=msj?msj.otros().filter(id=>!enTabla.has(id)).map(id=>({id,n:RK.docs.find(d=>d.id===id)?.n||'Participante'})):[];
-  const html=`<div class="rkf">
-  <h2 class="sr">Ranking semanal</h2>
-  ${!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''}
-  ${rows.length?`<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>`:''}
-  ${rows.map((r,i)=>{const nwin=rayas.get(r.id)||0,k=cartas.get(r.id),nv=niveles.get(r.id);
-    return `${max&&i===firstKo?cutRow:''}<div class="r${i===0?' lead':''}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===PID?' yo':''}${corona.has(r.id)?' crowned':''}${k?' kf':''}" data-k="${i}"${k?` style="${cartaFila(k.p)}"`:''}>${k?`<button type="button" class="kf-b" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}${nv?`<b class="lv"><span class="sr">Nivel </span>${nv}</b>`:''}${abreMsj(r.id)}${tallyMarks(nwin)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.'}</p>`}
-  ${max&&rows.length&&firstKo<0?cutRow:''}
-  ${fuera.length?`<div class="fu">${fuera.map(r=>`<div class="r"><span></span><span class="n ncell"><span class="nl">${cara(r.id,r.n)}${abreMsj(r.id)}</span></span></div>`).join('')}</div>`:''}
-  </div>`;
-  // Se pinta varias veces por visita (copia guardada, conexión y cada cambio de Firebase): con lo mismo no se toca.
-  const nombres=[...rows,...fuera].map(r=>r.n),clave=html+nombres.join('|');
-  if(RK.clave===clave&&app.querySelector(':scope>.rkf'))return;
-  RK.clave=clave;CHARLA?.guarda();app.innerHTML=html;
-  app.querySelectorAll('.rkf .nm').forEach((el,i)=>el.textContent=nombres[i]);app.querySelectorAll('.rkf .fu .ab').forEach((b,i)=>b.onclick=()=>CHARLA.abre(fuera[i].id,fuera[i].n));
-  app.querySelectorAll('.rkf .ab+.bo').forEach(bo=>bo.onclick=()=>bo.previousElementSibling.click());CHARLA?.coloca();   // el bocadillo abre y cierra como el nombre
-  let fav=[];try{fav=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
-  app.querySelectorAll('.rkf .r[data-k]').forEach(el=>{const id=rows[+el.dataset.k].id;if(fav.includes(id))el.classList.add('fav');
-    let t=null,x0=0,y0=0,larga=false;const off=()=>{clearTimeout(t);t=null};
-    const foto=el.querySelector('button.cara');if(foto)foto.onclick=()=>{if(!larga)foto.setAttribute('aria-pressed',foto.getAttribute('aria-pressed')!=='true');larga=false};   // mantener pulsado sigue marcando favorito
-    const ab=el.querySelector('.ab');if(ab)ab.onclick=()=>{if(!larga)CHARLA.abre(id,rows[+el.dataset.k].n);larga=false};
-    const kb=el.querySelector('.kf-b');if(kb)kb.onpointerdown=()=>{cartaTrae(cartas.get(id).p);cartaMotor().catch(()=>{})};if(kb)kb.onclick=()=>{if(!larga)abreCarta({...cartas.get(id),id,n:rows[+el.dataset.k].n,v:rayas.get(id)||0});larga=false};
-    el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;off();larga=false;t=setTimeout(()=>{t=null;larga=true;let f=[];try{f=JSON.parse(lsGet('rkfav')||'[]')}catch(e){}
-      const on=!f.includes(id);f=on?[...f,id]:f.filter(v=>v!==id);lsSet('rkfav',f.length?JSON.stringify(f):'');
-      el.classList.toggle('fav',on);el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');vib(on?[30,40,30]:20)},550)});
-    el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)off()});
-    ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,off));
-    el.addEventListener('contextmenu',e=>e.preventDefault())});
+  tablaRk(RK,{filas:rows,docs:RK.docs,yo:PID,corona,rayas,favoritos:true,corte:max?cut:null,vacio:live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.',
+    carta:id=>cartas.get(id)?.p,nivel:id=>niveles.get(id),abre:(id,n)=>({...cartas.get(id),id,n,v:rayas.get(id)||0}),
+    cab:!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''});
   const wk=document.getElementById('wk');if(wk)wk.onchange=()=>{RK.sel=wk.value;drawRanking()};
-  // Al abrir el ranking, si tu fila no se ve, se desplaza para dejarte en el centro (solo la primera vez en cada visita; Pedro, 16/12: esto se queda, las filas sin animación)
-  if(!RK.vista){const y=app.querySelector('.rkf .r.yo');if(y){RK.vista=1;const b=y.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<0)setTimeout(()=>app.querySelector('.rkf .r.yo')?.scrollIntoView({block:'center',behavior:'smooth'}),350)/* se busca otra vez: al llegar los datos o las fotos la fila es otra (30/12) */}}
 }
 
 // Opciones descartadas: solo en memoria, para que sigan tachadas si la pantalla se vuelve a pintar.
