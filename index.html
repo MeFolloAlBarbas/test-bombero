@@ -1696,7 +1696,7 @@ const cartasAdelanta=()=>{for(const d of RK.docs){const k=Cartas.leer(d.c);if(k)
 addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(cartasAdelanta));
 // Monkey se descarga mientras se mira otra pestaña: al entrar ya está. Solo se guardan los archivos, sin ejecutarlos: si se corta la red, al abrir Monkey se piden otra vez.
 const monkeyAdelanta=async(u=new URL('monkey/main.js?v='+APPV,location.href).href,ya=new Set())=>{if(ya.has(u))return;ya.add(u);const r=await fetch(u);if(!r.ok)return;
-  await Promise.all([...(await r.text()).matchAll(/^(?:import|export)\b[^'"]*'(\.[^']+\.js[^']*)'/gm)].map(m=>monkeyAdelanta(new URL(m[1],u).href,ya)))};
+  await Promise.all([...(await r.text()).matchAll(/(?:^|[;}])(?:import|export)\b[^'"();]*['"](\.[^'"]+\.js[^'"]*)['"]/gm)].map(m=>monkeyAdelanta(new URL(m[1],u).href,ya)))};
 addEventListener('load',()=>setTimeout(()=>{if(NAME&&!window.MK_MOUNTING&&!navigator.connection?.saveData)(window.requestIdleCallback||setTimeout)(()=>monkeyAdelanta().then(()=>{if(!window.MK_MOUNTING&&Object.keys(localStorage).some(k=>k.startsWith('mk-foto')))return import('./monkey/main.js?v='+APPV).then(m=>m.adelanta())}).catch(()=>{}))},1200));/* a quien ya usa Monkey se le lee también la colección: al entrar está listo (22/12) */
 // Cartas de evento: {11: {pid: número}}, del servidor. Se piden al entrar; las propias se guardan para verlas sin conexión.
 let EV={};try{EV=JSON.parse(localStorage.getItem('bm-ev'))||{}}catch(e){}
