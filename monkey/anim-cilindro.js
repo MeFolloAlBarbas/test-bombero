@@ -45,6 +45,8 @@ export function modelo(T,s,cam){
   const mue=PX.map(x=>{const P=[];for(let i=0;i<=90;i++){const q=i/90;P.push(new T.Vector3(Math.cos(q*Math.PI*12)*3.8,-q,Math.sin(q*Math.PI*12)*3.8));}
     // El grosor del alambre no puede estirarse con el muelle: se dibuja como línea
     const g=new T.Line(new T.BufferGeometry().setFromPoints(P),new T.LineBasicMaterial({color:'#dfe7e5'}));g.position.x=x;G.add(g);return g;});
+  // El nombre de cada pieza, para enseñarlo al señalarla
+  const di=(n,...L)=>L.forEach(o=>o.traverse(m=>{m.userData.di=n;}));di('Cuerpo',...caras);di('Rotor',...roto);di('Llave',lla);di('Perno',...per);di('Contraperno',...con);di('Muelle',...mue);
   return (t,sep,a,b)=>{const e=est(t);lla.position.x=e.k;lla.visible=e.k>-149.5||t>0;rot.rotation.x=-e.giro*Math.PI/180;
     e.pin.forEach((p,i)=>{per[i].position.y=p.cab;con[i].position.y=p.con-CON/2;const y=p.con-CON;mue[i].position.y=y;mue[i].scale.y=y-FONDO;});
     // Abierto se quita la mitad de delante del cuerpo y del rotor; el botón la acerca y lo cierra
