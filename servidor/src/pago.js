@@ -69,6 +69,8 @@ async function aviso(req, env, ahora, db) {
     for (const p of PRODUCTOS[producto]) sql.push(db.prepare(`INSERT INTO licencias (pid, producto, hasta, ref) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, producto) DO UPDATE SET hasta = excluded.hasta, ref = excluded.ref
       WHERE licencias.ref IS excluded.ref OR excluded.hasta > licencias.hasta`).bind(pid, p, hasta, o.id));
     if (t !== null) sql.push(db.prepare(VISTO).bind(o.id, pid, t, baja ? 1 : 0));
+    // Carta «Espartano» (14): solo para la primera persona que pague de verdad. El 1 no se repite, así que la segunda ya no entra. Las compras de prueba y las del administrador no cuentan.
+    if (ev.livemode === true && o.status === 'active' && !baja && !o.metadata.admin) sql.push(db.prepare('INSERT INTO cartas_evento (carta, pid, n, t) VALUES (14, ?1, 1, ?2) ON CONFLICT DO NOTHING').bind(pid, ahora));
     await db.batch(sql);
   }
 }
@@ -111,7 +113,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       if (!iva) throw new Fallo(503, 'Los pagos aún no están preparados.');
       const c = await cliente(), s = await stripe(env, 'checkout/sessions', {
         mode: 'subscription', locale: 'es', 'allowed_payment_method_types[0]': 'card', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1', 'line_items[0][tax_rates][0]': iva.id,
-        client_reference_id: y.pid, 'subscription_data[metadata][pid]': y.pid, 'subscription_data[metadata][producto]': b.producto,
+        client_reference_id: y.pid, 'subscription_data[metadata][pid]': y.pid, 'subscription_data[metadata][producto]': b.producto, ...(await esAdmin(y) && { 'subscription_data[metadata][admin]': '1' }),
         'custom_text[submit][message]': 'Has pedido empezar ya: al usarlo pierdes el derecho a desistir en 14 días. Puedes darte de baja cuando quieras en Perfil.',
         success_url: `${origen}/?pago=ok#perfil`, cancel_url: `${origen}/#perfil`, ...(c && { customer: c }) });
       await db.prepare('INSERT INTO consentimientos (pid, t, producto, sesion) VALUES (?1, ?2, ?3, ?4)').bind(y.pid, ahora, b.producto, s.id).run();   // prueba de la casilla (art. 103 m TRLGDCU)
