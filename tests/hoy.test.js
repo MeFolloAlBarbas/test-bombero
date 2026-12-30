@@ -43,6 +43,9 @@ test('con techo, las que esperan no se cuentan ni salen; «Estudiar más» recup
   const cards=repasos(25),h=cargar({decks:[{id:'d'}],cards,settings:{...ajustes,globalNewLimit:null,techoDia:10}});
   assert.equal(h.esperan().size,15);assert.equal(h.contar().review,10);assert.equal(h.planDeHoy(HOY).tasks.length,10);
   h.noEsperar(cards.find(h.espera));assert.equal(h.contar().review,11);assert.equal(h.planDeHoy(HOY).tasks.length,11);});
+test('con techo y plan, al acabarse las nuevas su sitio es para los repasos',()=>{
+  const con=n=>cargar({decks:[{id:'d'},{id:'x'}],cards:[...repasos(50),...nuevas(['d',n],['x',30])],settings:{...ajustes,globalNewLimit:8,techoDia:20,loadPlan:{...plan,fuera:['x']}}}).contar();
+  assert.deepEqual([con(30),con(3),con(0)].map(c=>[c.new,c.review]),[[8,12],[3,17],[0,20]]);});
 test('en día de descanso no hay nuevas ni cupo, salvo que se amplíe',()=>{
   const cache={decks:[{id:'d'}],cards:nuevas(['d',20]),settings:{...ajustes,week:{...ajustes.week,3:0},globalNewLimit:null,loadPlan:undefined}};
   assert.deepEqual([cargar(cache).descanso(),cargar(cache).contar().new,cargar(cache).planDeHoy(HOY).tasks.length],[true,0,0]);
