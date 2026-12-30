@@ -1585,13 +1585,13 @@ async function fotos(marca=FOTOS.m,forzar){
   if(!FS)return;
   if(forzar||marca!==FOTOS.m||Date.now()-FOTOS.t>864e5||fotosCerca().some(k=>!(k in FOTOS.s))){if(Date.now()<fotos.espera)return;
   let P;try{const d=await FS.fs.getDoc(fotosRef());P=(d.exists()&&d.data().p)||{}}catch(e){return}
-  FOTOS={t:Date.now(),m:marca,p:{},s:FOTOS.s};for(const k in P){const f=P[k]&&P[k].f;if(typeof f==='string'&&FOTO_OK.test(f))FOTOS.p[k]=f}
+  FOTOS.t=Date.now();FOTOS.m=marca;const p={};for(const k in P){const f=P[k]&&P[k].f;if(typeof f==='string'&&FOTO_OK.test(f))p[k]=f}   // las que había siguen puestas hasta que conteste el servidor
   // shortcut: 200 fotos por navegador (los tuyos y los primeros de la semana), los demás salen con su inicial; al pasar de ahí, pedirlas según se baja por la lista.
   const hoy=madrid().key,sem=monday(hoy),L=[...(rkAll.last||RK.docs)].sort((a,b)=>(b.w?.[sem]?.neta||0)-(a.w?.[sem]?.neta||0)),M=new Map(L.map(x=>[x.id,x.f||hoy])),de=k=>M.get(k)||hoy;   // sin marca, una vez al día
   const S=FOTOS.s,quiere=[...new Set([...fotosCerca(),...L.filter(x=>x.f).map(x=>x.id)])].slice(0,200),pids=quiere.filter(k=>S[k]?.[0]!==de(k));
   if(pids.length&&PID&&FS.bound)try{const r=await servidorApi('/fotos',{pids},'');for(const k of pids)S[k]=[de(k),r.fotos[k]];FOTOS.s=Object.fromEntries(quiere.map(k=>[k,S[k]]))}
-    catch(e){fotos.espera=Date.now()+6e5;FOTOS.m=null;pone();return}   // sin respuesta no se toca la propia; se repite a los 10 minutos
-  pone();copiaFotos()}
+    catch(e){fotos.espera=Date.now()+6e5;FOTOS.m=null;Object.assign(FOTOS.p,p);pone();return}   // sin respuesta no se toca la propia; se repite a los 10 minutos
+  FOTOS.p=p;pone();copiaFotos()}
   if(!PID||!FS.bound)return;const nube=FOTOS.p[PID]||'',antes=lsGet('foto-n')||'';
   if(lsGet('foto-p'))await subeFoto(lsGet('foto')||'');else if(nube!==antes){ponFoto(nube);lsSet('foto-n',nube);paintTabs()}else if(!nube&&lsGet('foto'))await subeFoto(lsGet('foto'))}
 async function subeFoto(f){lsSet('foto-p','1');if(!FS||!FS.bound)return false;const {fs}=FS;
