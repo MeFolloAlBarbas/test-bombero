@@ -43,6 +43,18 @@ test('los temas se abren mezclados: uno de los de siempre, uno de los de 2026, u
   assert.equal(con({[B('11')]:0}).abre,'1,01,11,3,4');assert.equal(con({[B('11')]:0}).salen,4);
   assert.equal(con({[B('01')]:40}).abre,'1,01,11,21,3,4','al quedar pocas del de 2026, el siguiente de 2026');
   assert.equal(con({[B('01')]:0,[B('21')]:0}).abre,'1,2,01,11,21,3,4','acabados los de 2026, dos de los de siempre');});
+test('el dueño: las nuevas, en el orden en que les salen a quienes compran, sin las que ya ha visto y sin cerrarle temas',()=>{
+  const B='anki-deck:x:1796064100001',P={a:1002,ax:1003,b:1004,[B]:1008,l:2002,m:2004,e:3026},ids=Object.keys(P),N={a:120,ax:9,b:150,[B]:150,l:90,m:80,e:100},decks=[...ids,'mio'].map(id=>({id,name:id,...(id==='ax'&&{extOf:'a'})}));
+  const arbol={enOrden:()=>decks.map(d=>d.id),sinEnchufar:()=>new Set(['ax']),extDe:()=>null,esDemo:()=>false,enPuerta:d=>d.id in P,posTema:d=>P[d.id],bloqueDe:d=>Math.floor(P[d.id]/1000)};
+  const con=(extra,otro,mio=0)=>{const cache={decks,cards:nuevas(...ids.map(id=>[id,N[id]]),['mio',mio]),settings:{...ajustes,globalNewLimit:100,loadPlan:plan},...extra};return {cache,h:cargar(cache,{arbol,...otro})};},salen=h=>h.planDeHoy(HOY).tasks.filter(t=>t.kind==='new').map(t=>t.cardId);
+  // Quien compra, tres días seguidos.
+  const c=con({enOrden:true}),orden=[];for(let i=0;i<3;i++){const L=salen(c.h);assert.equal(L.length,100);orden.push(...L);for(const x of c.cache.cards)if(L.includes(x.id)){x.phase='review';x.dueDay='2027-01-01';x.introducedDay='2026-12-1'+i;}}
+  // Pedro ha estudiado ya mucho de «b» y las 20 primeras de los demás; su plan dejaba fuera «a» y ponía otro orden.
+  const p=con({settings:{...ajustes,globalNewLimit:100,loadPlan:{...plan,modo:'seguido',orden:['m'],fuera:['a']}}},{primero:()=>true});for(const x of p.cache.cards)if(x.deckId==='b'&&x.sourceOrder<140||orden.slice(0,20).includes(x.id)){x.phase='review';x.dueDay='2027-01-01';x.introducedDay='2026-12-01';}
+  const suyas=salen(p.h),faltan=orden.filter(id=>p.cache.cards.find(x=>x.id===id).phase==='new');assert.deepEqual([...suyas].sort(),faltan.slice(0,100).sort());assert.equal(suyas.length,100);
+  for(const d of ids)assert.equal(p.h.contar([d]).new,suyas.filter(id=>p.cache.cards.find(x=>x.id===id).deckId===d).length,'el azul de '+d);
+  assert.ok(p.h.azules(new Set(['m']))>0,'puede abrir cualquier tema');
+  const q=con({},{primero:()=>true},200);assert.ok(salen(q.h).some(id=>id.startsWith('mio')),'sus mazos propios siguen saliendo');});
 test('con el cupo del plan gastado en otros mazos, no se anuncia una azul que hoy ya no sale',()=>{
   const decks=[{id:'a'},{id:'b'}],cards=[['a',300],['b',100]].flatMap(([d,n])=>Array.from({length:n},(_,i)=>({id:d+i,deckId:d,phase:'new'})));
   const {contar}=cargar({cards,decks,settings:{...ajustes,globalNewLimit:100,loadPlan:{v:3,modo:'vez',orden:[],fuera:[]}}});
