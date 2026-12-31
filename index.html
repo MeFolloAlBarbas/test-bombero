@@ -1281,7 +1281,7 @@ async function traeHoy(){if(sinEstrenar()){await CUENTA.leer();if(sinEstrenar())
 // navegador, y pasa a la cuenta que cree. Quien ya tuvo cuenta aquí («ya», o echado de ella) no es invitado: ve «Entrar», como siempre.
 // nuevoAqui: no ha entrado nunca en este navegador, en cualquier oposición. invitado: además, está en la que se puede usar sin cuenta.
 const nuevoAqui=()=>!lsGet('key')&&!lsGet('ya')&&!lsGet('aviso-google'),invitado=()=>(OPOID==='madrid'||OPOID==='bcm')&&nuevoAqui();
-const LIBRE=/^(|inicio|hoy|pregunta|tarjetas|test|duelo|cambios|manuales|repaso.*|bcm(\/(hoy|test|psico|monkey|duelo|cambios|manuales))?)$/;
+const LIBRE=/^(|inicio|hoy|viga|pregunta|tarjetas|test|duelo|cambios|manuales|repaso.*|bcm(\/(hoy|test|psico|monkey|duelo|cambios|manuales))?)$/;
 const VACIO=()=>({stats:{},fallos:[],daily:{},start:madrid().key});
 // Sin cuenta, encima de «Entrar» se ve algo de lo que hay detrás (Pedro, 26/12): los cinco primeros, sin nombres, y una pregunta de la Comunidad que elige el servidor.
 // Se pide antes de pintar, para que nada salte; a los 3 s, o si falla, sale solo la entrada.
@@ -1908,7 +1908,7 @@ function opoTransicion(nombre,cambia){
 // Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo; uno de Asturias, Asturias.
 function syncOpoFromHash(h){
   const tol=opoDeHash(h);
-  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='racha'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='desempate'||h==='practica'||h==='pregunta';
+  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='racha'||h==='viga'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='desempate'||h==='practica'||h==='pregunta';
   const want=tol?tol:madrid?'madrid':OPOID;
   if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
 }
@@ -2004,6 +2004,7 @@ function render(){
   syncHeader();
   if(h==='equipo'){equipoPantalla();return}
   if(h==='racha'){rachaPantalla();return}
+  if(h==='viga'){vigaPantalla();paintTabs();return}
   if(h==='open'){openPantalla();return}   // el Open se ve sin haber entrado: quien llega desde el cartel aún no tiene cuenta
   if(!NAME||!lsGet('key')){if(!invitado()||!LIBRE.test(h)){const a=asomado(h);if(a&&!a.listo){homeBtn.hidden=true;app.innerHTML=esq('Cargando…',h==='ranking'?'rk':'com');if(!a.va)traeAsoma(h);return}askName(false);return}
     if(enInicio()&&sinElegir()){portadaOpo();paintTabs();return}
@@ -2406,7 +2407,7 @@ function home(){
     if(!alDia&&navigator.onLine){alDiaT??=setTimeout(yaAlDia,4000);if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy');return}
     const {key,hour}=madrid(),n=hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]).length;
     app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}${chuHoy()&&'<br>'+chuHoy()}</p>
-      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div>${chuFila()}<div class="hoy-l">${repasoFila()}</div>${avisoUnico()}${SUGERIR}`;bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
+      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div>${chuFila()}<div class="hoy-l">${repasoFila()}${vigaFila()}</div>${avisoUnico()}${SUGERIR}`;bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
     document.getElementById('bGo').onclick=irPendiente;protVentana();return}
   const {key,hour}=madrid(),sun=descansa(key),nxt=HOURS.find(x=>x>hour);
   const vals=Object.values(S.stats),ok=vals.reduce((a,s)=>a+s.ok,0),ko=vals.reduce((a,s)=>a+s.ko,0);
@@ -2831,6 +2832,12 @@ async function rachaPantalla(){run=null;homeBtn.hidden=true;
       // El toque pasa por la función de Firebase, que manda el aviso al móvil; si no contesta, va directo al servidor y se ve al abrir la web.
       api:(r,d)=>r==='/toque'?h.api(r,d,'/api').catch(()=>h.api(r,d)):h.api(r,d)})},()=>location.hash==='#racha','Abriendo la racha…','No se ha podido abrir la racha.',rachaPantalla))return;
   if(location.hash==='#racha')RD.abrir()}
+// ===== La viga (Pedro, 31/12): cronómetro, técnica y plan para la prueba de la maza. Pantalla en viga-pantalla.js. =====
+let VG=null;const traeVg=unaVez(()=>import('./viga-pantalla.js?v='+APPV));
+addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#viga"]'))traeVg().catch(()=>{})},{passive:true});
+async function vigaPantalla(){run=null;homeBtn.hidden=true;
+  if(!VG&&!await abrePantalla(async()=>{const m=await traeVg();return VG??=m.crear({app,leer:eqLee,guardar:(k,x)=>lsSet(k,JSON.stringify(x)),cruz:CRUZ,confirmar})},()=>location.hash==='#viga','Abriendo la viga…','No se ha podido abrir la viga.',vigaPantalla))return;
+  if(location.hash==='#viga')VG.abrir()}
 // En Hoy, donde estaba el regalo (Pedro, 25/12, 17:41): la llama con las dos medias caras y los días. Con varias, la que más prisa tiene. Lo del día solo vale si es de hoy.
 function rachaIcono(){return '';/* fuera de Hoy mientras se arregla (Pedro, 25/12, 18:11) */if(OPOID!=='madrid'||!haySesion())return '';const d=rdDato(),hoy=madrid().key,v=d?.hoy===hoy,he=heHecho(),desc=dow(hoy)===0||!hasDay(hoy);
   const L=(d?.rachas||[]).filter(r=>r.otro).map(r=>{const yo=v&&r.yo||he,el=v&&r.el;return {...r,yo,el,me:v&&r.me&&!yo,n:r.n+(v&&yo&&!r.yo&&el?1:0)}}),prisa=r=>r.me?0:!r.yo?1:!r.el?2:3,r=L.sort((a,b)=>prisa(a)-prisa(b)||b.n-a.n)[0],si=r?.yo&&r.el;
@@ -3261,6 +3268,7 @@ function repasoLista(){
     repasoLista.L=L;repasoLista.falta=falta}
   return [...tarjetasLista().map(x=>({c:'tj',id:'q:'+x.q.id,tema:x.q.t,t:caraFallo(x),img:!!qimg(x.q),ver:()=>verFallo(x)})),...repasoLista.L];
 }
+const vigaFila=()=>OPOID==='madrid'?`<a href="#viga"><span>La viga<small>Cronómetro, técnica y plan para la maza</small></span>${FLE}</a>`:'';
 const repasoFila=()=>`<a href="#repaso"><span>Repaso<small>Erratas, parecidos, normas y lo que guardas</small></span><small>${repasoLista().length||''}</small>${FLE}</a>`;
 // Una de Repaso en la portada, en un orden distinto cada día. Las que llevan imagen, solo en la lista: aquí no caben.
 // Las cortas primero (Pedro, 23/12: «las largas hacen que quede todo feo»); las largas, en medio: hacia delante o hacia atrás, se ven antes todas las cortas.
@@ -3270,7 +3278,7 @@ function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c;
   return `<section class="rp-k" id="rpK" aria-label="Repaso"><a id="rpV" href="#repaso"><p class="mut"><span>${esc(x.tema)}</span><span>${REPASO.find(r=>r[0]===x.c)[2]}</span></p><span class="t">${x.t}</span></a>${c.n>1?`
   <div class="pie"><button type="button" data-d="-1" aria-label="Anterior">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}</button><button type="button" data-d="1" aria-label="Siguiente">${FLE}</button></div>`:''}</section>`}
 // En la portada, el duelo si toca; si no, una de Repaso.
-const repasoHoy=key=>DUELOS[dueloClave()]?.tarjeta()||repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`;
+const repasoHoy=key=>{const t=DUELOS[dueloClave()]?.tarjeta()||repasoCarta(key)||'';return `${t}<div class="hoy-l">${t?'':repasoFila()}${vigaFila()}</div>`};
 const repasoInv=()=>DUELOS[dueloClave()]?.tarjeta()||'';   // sin Repaso: al acabar, una sola cosa que hacer (30/12)
 function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;if(OPOID==='bcm'){if(!BCMP)return;e.innerHTML=DUELOS[dueloClave()]?.tarjeta()||(invitado()?'':BCMP.fila());encajarHome();return}if(invitado()){e.innerHTML=repasoInv();return}const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
 function bindRepaso(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=repasoCarta(key);bindRepaso(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};
@@ -3496,7 +3504,7 @@ function recargarDatos(){return BANCO.refrescar().then(()=>sinEstrenar()||suNuev
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
 function repasaHora(){if(!BANK.length)return;quitaAviso();const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();else if(cambia&&enBcmHoy())BCMP.hoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
-function chkPend(){if(enBcmHoy()&&HB.d&&!BCMP.vale()&&navigator.onLine){BCMP.hoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#admin','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#racha','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
+function chkPend(){if(enBcmHoy()&&HB.d&&!BCMP.vale()&&navigator.onLine){BCMP.hoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#admin','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#racha','#viga','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez
