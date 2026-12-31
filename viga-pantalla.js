@@ -69,12 +69,12 @@ const papel=(()=>{let d='';for(let x=50;x<=330;x+=10)d+=`M${x} -40V250`;for(let 
 const e=(x,y,L,px,py,der,m)=>{const s=m?'m':'';return `<text class="${s}" x="${x}" y="${y}">${L.map((t,i)=>`<tspan x="${x}" dy="${i?13:0}">${t}</tspan>`).join('')}</text><path class="c${m?' cm':''}" d="M${der?x-4:x} ${der?y-3:y+L.length*13-8}${der?'':`h${Math.max(...L.map(t=>t.length))*5}`}L${px} ${py}"/><circle class="p${m?' pm':''}" cx="${px}" cy="${py}" r="2.200"/>`};
 const arco=()=>{let d='';for(let u=.62;u<1;u+=.01){const [x,y]=cabezaMaza(u);d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
 const COTAS=[
-  ()=>`<path class="c" stroke-dasharray="4 3" d="M${CARA+.5} 172V236"/>${e(58,158,['Talones, un poco','detrás de la cara'],190,227)}${e(58,96,['Lumbares y','femorales'],180,118,0,1)}`,
-  ()=>`${e(58,104,['Glúteos'],180,138,0,1)}${e(58,68,['Espalda alta'],196,92,0,1)}${e(272,134,['Resbala','un palmo'],246,113,1)}${e(250,176,['Fija'],229,126,1)}`,
-  ()=>`<path class="c" stroke-dasharray="4 3" d="${arco()}"/>${[.62,.70,.76,.80,.91,.955].map((u,i)=>{const [x,y,a]=cabezaMaza(u);return `<rect opacity="${.35+i*.1}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})" x="-3.700" y="-8.500" width="7.400" height="17" rx="1.300" fill="none" stroke="var(--nvac)" stroke-width="1.200"/>`}).join('')}${e(58,96,['Dorsales'],192,112,0,1)}${e(58,132,['Abdomen'],204,124,0,1)}`,
+  ()=>`<path class="c" stroke-dasharray="4 3" d="M${CARA+.5} 172V236"/>${e(58,158,['Talones, un poco','detrás de la cara'],190,227)}${e(58,96,['Lumbares y','femorales'],184,119,0,1)}`,
+  ()=>`${e(58,104,['Glúteos'],172,134,0,1)}${e(58,68,['Espalda alta'],201,94,0,1)}${e(270,152,['Resbala','un palmo'],249,128,1)}${e(244,186,['Fija'],222,132,1)}`,
+  ()=>`<path class="c" stroke-dasharray="4 3" d="${arco()}"/>${[.62,.70,.76,.80,.91,.955].map((u,i)=>{const [x,y,a]=cabezaMaza(u);return `<rect opacity="${.35+i*.1}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})" x="-3.700" y="-8.500" width="7.400" height="17" rx="1.300" fill="none" stroke="var(--nvac)" stroke-width="1.200"/>`}).join('')}${e(58,96,['Dorsales'],194,109,0,1)}${e(58,132,['Abdomen'],192,136,0,1)}<path class="c" stroke-dasharray="4 3" d="M176 138V78"/><path class="c" d="M176 90A49 49 0 0 1 199 96"/><text class="t" x="181" y="83">50°</text>`,
   ()=>`${e(58,164,['Primero,','la viga'],120,203)}${e(262,206,['Después,','el pie'],218,226,1)}`];
 const COTAS_MAL=[
-  ()=>`${e(262,176,['Delante de','los pies'],234,204,1)}${e(58,96,['Lumbares,','de más'],181,118)}`,
+  ()=>`${e(262,176,['Delante de','los pies'],234,204,1)}${e(58,96,['Lumbares,','de más'],186,119)}`,
   ()=>`${e(262,64,['Demasiado','alta'],246,34,1)}${e(58,68,['Hombros'],192,86)}`,
   ()=>`${e(58,96,['Tronco','quieto'],186,110)}${e(238,176,['Todo a','los brazos'],222,112,1)}`,
   ()=>`${e(232,186,['Apoyada','y empujando'],180,214,1)}<path class="c" stroke-width="2" d="M150 192H112"/><path class="p" d="M104 192l11-5.500v11z"/>`];

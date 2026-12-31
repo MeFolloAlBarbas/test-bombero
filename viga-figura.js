@@ -36,9 +36,10 @@ export function figura({c,h,m,m2=m,p,p2=p,inc=0,act={},codo=1,codo2=codo,rod=-1,
 // Cada postura: cadera, hombro, mano del final del mango, ángulo del mango y cuánto ha resbalado la otra mano.
 // Pies a los lados de la viga y talones un poco por detrás de su cara (Pedro, 31/12, 15:09): el talón queda en 190 y la cara, 12 cm por delante.
 export const CARA=202;
-const L=72,POSE={golpe:[179,147,209,101,213,146,91,13],pasa:[178,147,208,101,209,147,95.5,13],vuelve:[185,140,209,94,226,133,42,18],alto:[195,130,204,80,230,111,-38,24],baja:[186,139,209,93,231,123,18,18]};
+const L=72,POSE={golpe:[170,142,212,112,205,146,84,21],pasa:[169,142,211,112,202,147,89,21],vuelve:[174,140,212,106,213,137,42,24],alto:[184,133,211,89,226,121,-30,31],baja:[175,139,213,105,221,130,16,26]};
 // Lo que hace cada músculo a lo largo del golpe: cuándo, cuánto dura y con qué fuerza.
 const TRABAJO={lumbar:[.02,.2,.85],femoral:[.12,.24,.75],antebrazo:[0,.16,.8],gluteo:[.4,.2,1],trapecio:[.5,.16,.8],hombro:[.56,.12,.5],dorsal:[.82,.17,1],abdomen:[.86,.15,.95],triceps:[.9,.12,.85],gemelo:[.6,.12,.8]};
+// El tronco llega a unos 50° de la vertical, la mano del final va junto a la cadera y las piernas, casi estiradas: medido en vídeos (Pedro, 31/12, 15:15).
 // En cada golpe va el peso del cuerpo (Pedro, 31/12, 15:13): se estira, levanta los talones (imp) y se deja caer con la maza.
 // u de 0 a 1: desde que pega hasta que vuelve a pegar. d: lo que avanza la viga. → postura, avance, paso y músculos.
 export function estado(u,d=14){
@@ -48,10 +49,10 @@ export function estado(u,d=14){
 export const PARADA=[.999,.5,.86,.3];   // dónde se queda el dibujo en cada parte: al pegar, subiendo, bajando y con la viga ya pasada
 // El error de cada parte: la misma persona, mal puesta. cara: dónde queda la viga.
 export const ERRORES=[
-  {p:[180,140,210,96,216,141,68,13],cara:232,act:{lumbar:1,antebrazo:.6}},
+  {p:[172,141,216,114,213,146,66,20],cara:230,act:{lumbar:1,antebrazo:.6}},
   {p:[193,133,199,83,221,97,-76,44],cara:CARA,act:{hombro:1,trapecio:1,lumbar:.6}},
   {p:[194,135,204,86,240,116,24,24],cara:CARA,act:{hombro:1,triceps:1,antebrazo:.8}},
-  {p:[172,146,196,102,190,149,104,13],cara:163,act:{triceps:.9,lumbar:.8,cuadriceps:.7}}];
+  {p:[166,146,205,113,188,150,102,20],cara:162,act:{triceps:.9,lumbar:.8,cuadriceps:.7}}];
 export const cabezaMaza=u=>{const [,,,,x,y,a]=estado(u).p,r=a*Math.PI/180;return [x+Math.cos(r)*L,y+Math.sin(r)*L,a]};
 const maza=(x,y,a)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})"><rect x="-10" y="-1.700" width="${L+8}" height="3.400" rx="1.700" fill="var(--mad)"/><rect x="${L-3.700}" y="-8.500" width="7.400" height="17" rx="1.300" fill="var(--ace2)"/><rect x="${L-3.700}" y="-8.500" width="7.400" height="2" rx="1" fill="var(--ace)"/></g>`;
 // La viga, con la cara en x. peso: discos encima.
