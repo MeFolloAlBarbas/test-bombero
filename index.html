@@ -773,7 +773,7 @@ a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:no
 .hoy-p{flex:1;display:flex;flex-direction:column}.hoy-v{position:relative;display:flex;align-items:flex-end;gap:12px;box-sizing:border-box;height:44px;margin:auto auto 0;padding:0 0 7px;color:var(--ink);font:600 23px/1 var(--bc);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;--cu:#a3b4b7;--cu2:#7f9195;--luz:#c3d0d2;--bot:#3d4d50;--sue:#1f2a2c;--mus:#f0641e;--ace:#8a999e;--ace2:#5f6d72;--mad:#c99c62}:root[data-theme=dark] .hoy-v{--cu:#6d8387;--cu2:#46585c;--luz:#8ea3a6;--bot:#34474c;--sue:#22343a;--mus:#ff8038;--ace:#8d9da2;--ace2:#5b6b70}
 .hoy-v svg{flex:none;width:86px;height:68px;margin:-24px 0 -7px;overflow:visible;pointer-events:none}
 .hoy-p.junto{flex:none;flex-direction:row;align-items:flex-end;justify-content:center;gap:4px;margin-top:auto;padding-top:calc(12px*var(--k,1))}.hoy-p.junto .hoy-s{width:44px;margin:0;padding:0;justify-content:center;font-size:0;gap:0}.hoy-p.junto .hoy-v{margin:0}#homeW:has(.mi-eq) .hoy-p{order:2}
-.justo .rp-k .pie,.sin-rp .rp-k{display:none}
+.justo .rp-k .pie,.sin-rp .rp-k,.bajo .hoy-n small{display:none}@media(max-width:639px){.bajo .hoy-n a{min-height:46px;justify-content:center;padding-block:0}.bajo .hoy-n a .ic{height:46px}}
 @media(max-width:999px){.hoy-p{position:relative;top:18px}.hoy-p:not(.junto) .hoy-s{position:relative;top:-18px}}   /* el suelo es el borde del menú, 18 px por debajo de la portada */
 @media(min-width:1000px){.hoy-v::after{content:"";position:absolute;left:0;right:-10px;bottom:-1px;height:1px;background:var(--line)}}
 .sug .sus-nota{margin:10px 2px 14px}
@@ -2439,11 +2439,11 @@ ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNo
   encajarHome();protVentana();
 }
 // Inicio sin barra de desplazamiento (10/12): si no cabe, se compacta poco a poco (--k de 1 a 0,45) hasta que quepa en la pantalla
-// La portada cabe siempre sin bajar (Pedro, 31/12): se pone a la viga en la línea de Sugerencias, se aprieta y, si aún no cabe, se quitan las flechas de Repaso y luego su tarjeta.
+// La portada cabe siempre sin bajar (Pedro, 31/12): se pone a la viga en la línea de Sugerencias, se aprieta y, si aún no cabe, se quitan las flechas de Repaso, su tarjeta y, lo último, la segunda línea de Temario y Open.
 function encajarHome(){const w=document.getElementById('homeW');if(!w)return;const p=w.querySelector('.hoy-p'),de=document.documentElement,sobra=()=>de.scrollHeight>innerHeight,aprieta=()=>{let k=1;w.style.setProperty('--k',k);while(sobra()&&k>.45){k=Math.round((k-.05)*100)/100;w.style.setProperty('--k',k)}};
-  w.style.minHeight='';w.style.setProperty('--k',1);w.classList.remove('justo','sin-rp');p?.classList.remove('junto');
+  w.style.minHeight='';w.style.setProperty('--k',1);w.classList.remove('justo','sin-rp','bajo');p?.classList.remove('junto');
   if(p?.querySelector('.hoy-v')&&(w.querySelector('.mi-eq')||sobra()))p.classList.add('junto');
-  aprieta();if(p)for(const c of ['justo','sin-rp'])if(sobra()){w.classList.add(c);aprieta()}
+  aprieta();if(p)for(const c of ['justo','sin-rp','bajo'])if(sobra()){w.classList.add(c);aprieta()}
   ajustarHome()}
 function ajustarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const h=innerHeight-w.getBoundingClientRect().top-scrollY-pb;if(h>0)w.style.minHeight=Math.floor(h)+'px'}
 function ajustarProx(){const h=document.getElementById('proxH');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>14){f-=1;h.style.fontSize=f+'px'}}
