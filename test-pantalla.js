@@ -103,9 +103,9 @@ export function crear(h){
   // ----- Demo (Pedro, 23/12), para quien aún no tiene Test: las tres pestañas de verdad. El simulacro se ve entero y cerrado; Por temas y Rápidas, con los
   // temas que elija y pocas preguntas (CUANTAS_DEMO), que no cuentan para nada. El acceso al pago se ve siempre debajo; al acabar una o
   // salir a medias, en grande (Pedro, 22/12: «no solo si terminan la demo, también si salen a la mitad»).
-  const PRECIO='7,90';
-  const pago=grande=>grande?`<section class="tt-pg"><h3>Sigue con la Plataforma de Test</h3><p>${h.opo?'Simulacros de 140 preguntas como el examen, el psicotécnico':`Simulacros de ${PREGUNTAS} preguntas como el examen`} y todas las preguntas por temas, con su explicación.</p><p class="tt-pgp"><b>${PRECIO}&nbsp;€</b> al mes · IVA incluido · Baja cuando quieras</p><button type="button" class="btn" data-paga>Ver planes</button></section>`
-    :`<button type="button" class="tt-pga" data-paga><span>${window.susAbierta?.()?`Plataforma de Test<small>${h.opo?'Simulacros de 140, psicotécnico y todas las preguntas':`Simulacros de ${PREGUNTAS} y todas las preguntas por temas`}</small>`:'Plataforma de Test<small>A la venta el 1 de enero</small>'}</span><b>${PRECIO}&nbsp;€/mes</b>${CH}</button>`;
+  const PRECIO='7,90',TOTAL='9,56';
+  const pago=grande=>grande?`<section class="tt-pg"><h3>Sigue con la Plataforma de Test</h3><p>${h.opo?'Simulacros de 140 preguntas como el examen, el psicotécnico':`Simulacros de ${PREGUNTAS} preguntas como el examen`} y todas las preguntas por temas, con su explicación.</p><p class="tt-pgp"><b>${PRECIO}&nbsp;€</b> + IVA al mes · ${TOTAL}&nbsp;€ con IVA · Baja cuando quieras</p><button type="button" class="btn" data-paga>Ver planes</button></section>`
+    :`<button type="button" class="tt-pga" data-paga><span>${window.susAbierta?.()?`Plataforma de Test<small>${h.opo?'Simulacros de 140, psicotécnico y todas las preguntas':`Simulacros de ${PREGUNTAS} y todas las preguntas por temas`}</small>`:'Plataforma de Test<small>A la venta el 1 de enero</small>'}</span><b>${TOTAL}&nbsp;€/mes</b>${CH}</button>`;
   const conPago=()=>$$('[data-paga]').forEach(b=>b.onclick=()=>h.pagar('test'));
   const seg=ap=>`<div class="seg" role="group" aria-label="Test">${APS.map(([k,t])=>`<button type="button" data-ap="${k}" class="${ap===k?'on':''}" aria-pressed="${ap===k}">${t}</button>`).join('')}</div>`;
   const cambia=k=>{if((k==='psi')!==PS)return h.otra(k);if(PS)return;const de=ap;deja();ap=k;portada();scrollTo(0,0);pasaAp(de)};

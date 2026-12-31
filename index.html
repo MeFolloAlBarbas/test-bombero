@@ -917,7 +917,7 @@ dialog.sus-d.pag{width:min(1240px,calc(100% - 32px));padding:0;background:var(--
 .sus-ficha,.sus-act{padding:18px 18px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surf)}
 .sus-pr{display:flex;align-items:baseline;gap:6px;font:300 44px/1 var(--bt);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .sus-pr small{font:500 15px var(--bt);color:var(--mut);letter-spacing:0}
-.sus-iva{margin:6px 0 14px;font:13px var(--bt);color:var(--mut)}
+.sus-iva{margin:6px 0 14px;font:13px var(--bt);color:var(--mut)}.sus-iva b{font:600 17px var(--bt);color:var(--ink)}
 .sus-inc{list-style:none;margin:0 0 4px;padding:14px 0 0;border-top:1px solid var(--line)}
 .sus-inc li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font:15px/1.45 var(--bt)}
 .sus-inc svg{flex:none;margin-top:3px;color:var(--okl)}
@@ -1766,7 +1766,7 @@ function perfil(){
   // Perfil en una sola lista (Pedro, 22/12: «no quiero abrumar a nadie»): cada fila dice cómo está y abre sus opciones en una hoja.
   const valor=(id,v)=>{const x=document.querySelector('#'+id+' .pf-v');if(x)x.innerHTML=v};
   const sus=document.getElementById('pfSusF');if(sus){const pon=()=>miPago().then(r=>{const P=vePago(r),k=P.has('mazos')&&P.has('test')?'ambos':[...P][0];
-      valor('pfSusF',k?`${SUS[k][0]} · ${r.impago?'<b>Cobro pendiente</b>':'<b class="act">Activa</b>'}`:'Desde 7,90 €/mes');sus.dataset.p=k||'ambos'}).catch(()=>valor('pfSusF',''));pon();
+      valor('pfSusF',k?`${SUS[k][0]} · ${r.impago?'<b>Cobro pendiente</b>':'<b class="act">Activa</b>'}`:`Desde ${SUS_TOTAL.test} €/mes`);sus.dataset.p=k||'ambos'}).catch(()=>valor('pfSusF',''));pon();
     sus.onclick=()=>abreSus(sus.dataset.p||'ambos',pon)}
   document.getElementById('pfAsp').onclick=()=>hoja('Aspecto',el=>{let ahora=document.documentElement.dataset.theme||t;
     el.innerHTML='<h3 class="pf-rot">Aspecto</h3><div class="pf-tema" role="group" aria-label="Aspecto">'+[['light','Día'],['dark','Noche']].map(([v,n])=>`<button type="button" data-t="${v}" aria-pressed="${v===ahora}">${n}</button>`).join('')+'</div>';
@@ -2577,7 +2577,9 @@ async function servidorApi(ruta,datos,falla,via){
 const pagoApi=(ruta,datos)=>servidorApi('/pago'+ruta,datos,'Los pagos no responden ahora.');
 const SUS={mazos:['Tarjetas','9,90',['Todos los mazos del temario en Monkey','Los temas nuevos, sin pagar más']],
   test:['Test','7,90',['Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, sin pagar más']],
-  ambos:['Las dos','14,90',['Todos los mazos del temario en Monkey','Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, sin pagar más'],'Ahorras 2,90&nbsp;€ al mes']};
+  ambos:['Las dos','14,90',['Todos los mazos del temario en Monkey','Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, sin pagar más'],'Ahorras 3,51&nbsp;€']};
+// Los de SUS van sin IVA (Pedro, 31/12: «el 7,90 en grande con + IVA»). Esto es lo que se cobra, y sale siempre al lado: mismas cifras en scripts/stripe-preparar.mjs, condiciones.html, monkey/main.js y test-pantalla.js.
+const SUS_TOTAL={mazos:'11,98',test:'9,56',ambos:'18,03'};
 const I_OK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const I_CANDADO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
 // Cada oposición se paga aparte: se ve y se contrata la de la que está abierta. En el servidor, los de la Comunidad de Madrid llevan «bcm-» delante.
@@ -2590,18 +2592,19 @@ async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'
   const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Suscripción cortada.');olvidaAcceso();pintaSus(prot,el,inicial)}}catch(e){aviso(e.message);b.disabled=false}};
   const L=s.licencias,ps=vePago(s),debe=s.impago;
   if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta));
-    el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill${debe?' debe':''}">${debe?'Cobro pendiente':'Activa'}</span></div><p class="sus-ren">${debe?`No hemos podido cobrar la renovación. ${debe>Date.now()?`Cambia la tarjeta antes del ${fecha(debe)} para no perder el acceso.`:'Cambia la tarjeta para volver a entrar. Tu progreso está guardado.'}`:`Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes`}</p>
+    el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill${debe?' debe':''}">${debe?'Cobro pendiente':'Activa'}</span></div><p class="sus-ren">${debe?`No hemos podido cobrar la renovación. ${debe>Date.now()?`Cambia la tarjeta antes del ${fecha(debe)} para no perder el acceso.`:'Cambia la tarjeta para volver a entrar. Tu progreso está guardado.'}`:`Pagado hasta el ${fecha(hasta)} · ${SUS_TOTAL[p]}&nbsp;€/mes`}</p>
       <button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="9" pathLength="1"/><path d="M8 12.3l2.8 2.8L16 9.5" pathLength="1"/></svg><span>Mantén pulsado</span></span></button></div>${AYUDA_PAGO}`;
     const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
     const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',OPOID==='bcm'?{opo:'bcm'}:{}));return}
   const abierta=susAbierta(),quiere=!abierta&&s.reserva||inicial;let elegido=SUS[quiere]?quiere:'ambos';if(!abierta&&OPOID!=='bcm')lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
-  const ficha=()=>{const [,precio,incluye,extra]=SUS[elegido];return `<div class="sus-pr">${precio}&nbsp;€<small>al mes</small></div><p class="sus-iva">IVA incluido${extra?' · '+extra:''}</p>
+  const ficha=()=>{const [,precio,incluye,extra]=SUS[elegido];return `<div class="sus-pr">${precio}&nbsp;€<small>+ IVA al mes</small></div><p class="sus-iva"><b>${SUS_TOTAL[elegido]}&nbsp;€ al mes con IVA</b>${extra?' · '+extra:''}</p>
     <ul class="sus-inc">${incluye.map(x=>`<li>${I_OK}${x}</li>`).join('')}</ul>`};
-  el.innerHTML=rot+`<div class="sus-seg" role="radiogroup" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n,precio]])=>`<button type="button" role="radio" data-p="${k}" aria-checked="${k===elegido}">${n}<small>${precio}&nbsp;€</small></button>`).join('')}</div>
+  const contratar=()=>`Contratar por ${SUS_TOTAL[elegido]}&nbsp;€ al mes`;
+  el.innerHTML=rot+`<div class="sus-seg" role="radiogroup" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n,precio]])=>`<button type="button" role="radio" data-p="${k}" aria-checked="${k===elegido}">${n}<small>${precio}&nbsp;€ + IVA</small></button>`).join('')}</div>
     <div class="sus-ficha"><div id="susFicha">${ficha()}</div>${!susAbierta()?`<button type="button" class="sus-va${s.reserva?' quita':''}" id="susRes">${s.reserva?'Quitar el aviso':'Avísame'}</button><p class="sus-nota" id="susResN" role="status">${s.reserva?`Apuntado: <b>${SUS[s.reserva][0]}</b>. Te avisaremos en Hoy el 1 de enero.`:'A la venta el 1 de enero. No se cobra nada ni te compromete a contratar.'}</p>`:prot?`<label class="sus-chk"><input type="checkbox" id="susOk"><span>Quiero empezar ya y sé que, al usarlo, pierdo el derecho a desistir en 14 días. <a href="condiciones.html">Condiciones</a></span></label>
-    <button type="button" class="sus-va" id="susVa" disabled>Contratar</button>`:'<p class="sus-nota">Para contratar, protege antes tu perfil con Google. Conservas todo tu progreso.</p><button type="button" class="sus-va" id="susProt">Proteger con Google</button>'}</div>
+    <button type="button" class="sus-va" id="susVa" disabled>${contratar()}</button>`:'<p class="sus-nota">Para contratar, protege antes tu perfil con Google. Conservas todo tu progreso.</p><button type="button" class="sus-va" id="susProt">Proteger con Google</button>'}</div>
     ${susAbierta()?`<p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>${AYUDA_PAGO}`:''}`;
-  for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));el.querySelector('#susFicha').innerHTML=ficha();const r=el.querySelector('#susRes');if(s.reserva&&r){const suya=elegido===s.reserva;r.textContent=suya?'Quitar el aviso':'Cambiar a '+SUS[elegido][0];r.classList.toggle('quita',suya)}};
+  for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));el.querySelector('#susFicha').innerHTML=ficha();const v=el.querySelector('#susVa');if(v)v.innerHTML=contratar();const r=el.querySelector('#susRes');if(s.reserva&&r){const suya=elegido===s.reserva;r.textContent=suya?'Quitar el aviso':'Cambiar a '+SUS[elegido][0];r.classList.toggle('quita',suya)}};
   const rs=el.querySelector('#susRes');if(rs)rs.onclick=async()=>{rs.disabled=true;const producto=s.reserva&&s.reserva===elegido?null:elegido;try{await pagoApi('/reservar',{producto:producto&&prodOpo(producto)});await pintaSus(prot,el,elegido)}catch(e){aviso(e.message);rs.disabled=false}};
   const pr=el.querySelector('#susProt');if(pr)pr.onclick=async()=>{pr.disabled=true;const r=await CUENTA.proteger();pr.disabled=false;if(r==='cancel')return;if(r){aviso(r);return}pintaSus(true,el,elegido)};
   const b=el.querySelector('#susVa'),ok=el.querySelector('#susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>{lsSet('pago-va',[PID,Date.now(),prodOpo(elegido)].join('|'));va(b,'/empezar',{producto:prodOpo(elegido),acepto:ok.checked})()}}
