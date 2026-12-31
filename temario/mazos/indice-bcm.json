@@ -9,7 +9,7 @@
    "tipo": "principal",
    "tarjetas": 389,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200011",
    "opo": "bcm"
   },
@@ -33,7 +33,7 @@
    "tipo": "principal",
    "tarjetas": 272,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200031",
    "opo": "bcm"
   },
@@ -45,7 +45,7 @@
    "tipo": "principal",
    "tarjetas": 261,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200041",
    "opo": "bcm"
   },
@@ -57,7 +57,7 @@
    "tipo": "principal",
    "tarjetas": 127,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200051",
    "opo": "bcm"
   },
@@ -69,7 +69,7 @@
    "tipo": "principal",
    "tarjetas": 224,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200061",
    "opo": "bcm"
   },
@@ -81,7 +81,7 @@
    "tipo": "principal",
    "tarjetas": 201,
    "actualizado": "2026-12-31",
-   "version": "1.4",
+   "version": "1.5",
    "id": "1796064200071",
    "opo": "bcm"
   },
@@ -93,7 +93,7 @@
    "tipo": "principal",
    "tarjetas": 497,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200081",
    "opo": "bcm"
   },
@@ -141,7 +141,7 @@
    "tipo": "principal",
    "tarjetas": 198,
    "actualizado": "2026-12-31",
-   "version": "1.4",
+   "version": "1.5",
    "id": "1796064200111",
    "opo": "bcm"
   },
@@ -177,7 +177,7 @@
    "tipo": "principal",
    "tarjetas": 196,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200141",
    "opo": "bcm"
   },
@@ -237,7 +237,7 @@
    "tipo": "principal",
    "tarjetas": 164,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200191",
    "opo": "bcm"
   },
@@ -261,7 +261,7 @@
    "tipo": "principal",
    "tarjetas": 199,
    "actualizado": "2026-12-31",
-   "version": "1.2",
+   "version": "1.3",
    "id": "1796064200211",
    "opo": "bcm"
   },
@@ -273,7 +273,7 @@
    "tipo": "principal",
    "tarjetas": 251,
    "actualizado": "2026-12-31",
-   "version": "1.2",
+   "version": "1.3",
    "id": "1796064200221",
    "opo": "bcm"
   },
@@ -285,7 +285,7 @@
    "tipo": "principal",
    "tarjetas": 245,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200231",
    "opo": "bcm"
   },
@@ -297,7 +297,7 @@
    "tipo": "principal",
    "tarjetas": 111,
    "actualizado": "2026-12-31",
-   "version": "1.2",
+   "version": "1.3",
    "id": "1796064200241",
    "opo": "bcm"
   },
@@ -345,7 +345,7 @@
    "tipo": "principal",
    "tarjetas": 166,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200281",
    "opo": "bcm"
   },
@@ -357,7 +357,7 @@
    "tipo": "principal",
    "tarjetas": 122,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200291",
    "opo": "bcm"
   },
@@ -369,7 +369,7 @@
    "tipo": "principal",
    "tarjetas": 172,
    "actualizado": "2026-12-31",
-   "version": "1.2",
+   "version": "1.3",
    "id": "1796064200301",
    "opo": "bcm"
   },
@@ -417,7 +417,7 @@
    "tipo": "principal",
    "tarjetas": 146,
    "actualizado": "2026-12-31",
-   "version": "1.2",
+   "version": "1.3",
    "id": "1796064200341",
    "opo": "bcm"
   },
@@ -429,7 +429,7 @@
    "tipo": "principal",
    "tarjetas": 139,
    "actualizado": "2026-12-31",
-   "version": "1.3",
+   "version": "1.4",
    "id": "1796064200351",
    "opo": "bcm"
   }
