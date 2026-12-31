@@ -7,7 +7,7 @@ const APP_CACHE = 'tbm-app-shell-v15';
 const APP_FILES = [
   'index.html','version.txt','manifest.webmanifest','firebase-config.js',
   'monkey/main.js','monkey/core.js','monkey/storage.js','monkey/planner.js','monkey/note-editor.js',
-  'monkey/search.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/empaqueta-worker.js','monkey/sqlite-reader.js',
+  'monkey/search.js','monkey/enlaces.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/empaqueta-worker.js','monkey/sqlite-reader.js',
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
   'monkey/sync.js','monkey/gana.js','monkey/plan.js','monkey/arbol.js','monkey/hoy.js','monkey/comprobar.js','monkey/plataforma.js','monkey/aldia.js','monkey/apartadas.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css',
   'monkey/coleccion.js','monkey/sesion.js','monkey/rondas.js','monkey/guia.js','monkey/abiertos.js','monkey/teatro.js','monkey/colores.js','monkey/ficha.js','monkey/larga.js','monkey/animaciones.json','monkey/estudio.js','monkey/note-types.js','monkey/encuadre.js','monkey/ola.js',
