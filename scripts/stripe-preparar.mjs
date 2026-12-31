@@ -1,18 +1,17 @@
 // Deja Stripe listo para la web (18/12/2026). Lo lanza .github/workflows/stripe.yml a mano; se puede repetir sin duplicar nada.
-// Crea los precios (en céntimos y con el IVA dentro: es lo que se cobra; si uno cambia, los que ya pagan siguen con el suyo), la página de «Gestionar suscripción» y el aviso firmado hacia el servidor.
+// Crea los precios (IVA incluido), la página de «Gestionar suscripción» y el aviso firmado hacia el servidor.
 // El secreto del aviso solo se escribe en el archivo de AVISO_SECRETO_EN (el workflow lo pasa al Worker y lo borra): nunca sale en el registro.
 import { writeFileSync } from 'node:fs';
 
 const API = 'https://test-bombero-api.pedro-ireneo.workers.dev';
-export const PRECIOS = [['mazos_mes', 'Tarjetas', 1198], ['test_mes', 'Test', 956], ['ambos_mes', 'Tarjetas y Test', 1803],
-  ['bcm_mazos_mes', 'Tarjetas · Comunidad de Madrid', 1198], ['bcm_test_mes', 'Test · Comunidad de Madrid', 956], ['bcm_ambos_mes', 'Tarjetas y Test · Comunidad de Madrid', 1803]];
+export const PRECIOS = [['mazos_mes', 'Tarjetas', 990], ['test_mes', 'Test', 790], ['ambos_mes', 'Tarjetas y Test', 1490],
+  ['bcm_mazos_mes', 'Tarjetas · Comunidad de Madrid', 990], ['bcm_test_mes', 'Test · Comunidad de Madrid', 790], ['bcm_ambos_mes', 'Tarjetas y Test · Comunidad de Madrid', 1490]];
 export const EVENTOS = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'];
 
 export async function preparar(stripe, escribirSecreto) {
   for (const [clave, nombre, centimos] of PRECIOS) {
-    const ya = (await stripe('prices', { 'lookup_keys[]': clave, active: 'true' }, 'GET')).data[0];
-    if (ya?.unit_amount === centimos) { console.log(`Precio ${clave}: ya estaba`); continue; }
-    await stripe('prices', { currency: 'eur', unit_amount: String(centimos), 'recurring[interval]': 'month', lookup_key: clave, ...(ya && { transfer_lookup_key: 'true' }), tax_behavior: 'inclusive', 'product_data[name]': nombre });
+    if ((await stripe('prices', { 'lookup_keys[]': clave }, 'GET')).data.length) { console.log(`Precio ${clave}: ya estaba`); continue; }
+    await stripe('prices', { currency: 'eur', unit_amount: String(centimos), 'recurring[interval]': 'month', lookup_key: clave, tax_behavior: 'inclusive', 'product_data[name]': nombre });
     console.log(`Precio ${clave}: creado (${centimos / 100} € al mes)`);
   }
   // IVA 21 % incluido en el precio: así los recibos separan base e IVA (factura simplificada; el cliente es un particular).
