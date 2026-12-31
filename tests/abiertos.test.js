@@ -19,6 +19,7 @@ test('temas del Ayuntamiento: primero lo que hace falta para entender lo siguien
   const q = ordenComun(L.filter(m => Math.floor(m.p) % 2 === 0));   // las extensiones no se le ofrecen a quien compra
   assert.ok(q.indexOf(de('Ventilación de Incendios')) < q.indexOf(de('Buceo en Humos')), 'Buceo se abre después de Ventilación');
 });
-test('temas de la Comunidad: siguen en el orden de sus bases', () => {
-  const L = lee('indice-bcm'); for (const b of [1, 2, 3, 4]) { const F = m => Math.floor(m.p / 1000) === b, P = L.filter(m => F(m) && Math.floor(m.p) % 2 === 0).sort((x, y) => x.p - y.p).map(m => m.nombre); assert.deepEqual(serie(L.filter(F), true, F).sort(), [...P].sort()); assert.ok(abiertos(L, true).has(L.find(m => m.nombre === P[0]).id), P[0]); }
+test('temas de la Comunidad: también, cada puerta en su orden', () => {
+  const L = lee('indice-bcm'), num = Object.fromEntries(L.map(m => [m.nombre, Math.floor(m.p % 1000 / 2)])), va = b => serie(L, true, m => Math.floor(m.p / 1000) === b).map(n => num[n]);
+  assert.deepEqual(va(1), [1, 2, 3, 4, 5, 6]); assert.deepEqual(va(2), [9, 11, 8, 10, 35]); assert.deepEqual(va(3), [16, 15, 17, 18, 23, 7, 24, 19, 20]); assert.deepEqual(va(4), [12, 13, 25, 26, 28, 21, 22, 29, 31, 27, 32, 30, 34, 14, 33]);
 });

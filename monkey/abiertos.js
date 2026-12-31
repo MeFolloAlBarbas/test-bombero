@@ -1,6 +1,6 @@
 // Qué temas del temario se pueden empezar. Lo usan Monkey (hoy.js) y el servidor (servidor/src/mazos.js), con las mismas cuentas: sin ninguna importación.
 // Pedro, 30/12: que nadie elija tema, para que un grupo no pueda repartírselos; y a la vez «algo de los nuevos, algo de los antiguos, de Legislación y de Edificaciones».
-// Cada puerta va con un tema cada vez, en el orden de las bases menos Bomberil del Ayuntamiento (ORDEN). Bomberil tiene dos filas: los temas de los manuales de 2026 y los demás. Acabada una, la otra lleva dos.
+// Cada puerta va con un tema cada vez, en el orden que mejor se aprende (ORDEN) o, si la puerta no lo tiene, en el de las bases. Bomberil tiene dos filas: los temas de los manuales de 2026 y los demás. Acabada una, la otra lleva dos.
 const CASI = 60;   // con estas o menos por empezar, ya se abre el siguiente
 const NUEVOS = ['01', '11', '21', '31', '41', '51', '61', '71', '81', '91'].map(n => '17960641000' + n);   // números de Anki: Buceo en Humos, Himenópteros, Ascensores, Consolidación y Protección Respiratoria, con su extensión
 export const esNuevo = id => NUEVOS.includes(String(id));
@@ -9,12 +9,15 @@ export const filaDe = (p, nuevo) => Math.floor(p / 1000) === 1 && nuevo ? 'nuevo
 // Bomberil del Ayuntamiento, por lo que un tema necesita de otro (Pedro, 31/12: «no hace falta que siga el orden de las bases, sino el más eficaz didácticamente»): números de tema de las bases.
 // Teoría, ventilación, hidráulica, técnicas · CTE · electricidad · agua, ACS, gas · NRBQ, EPI · verticales, arbolado · accesos, corte · sanitario y tráfico · vegetación, vehículos.
 // Los de 2026, en su fila: 25 Protección respiratoria, 4 Buceo, 11 Ascensores, 10 Himenópteros.
-const ORDEN = [1, 2, 5, 3, 30, 31, 19, 20, 23, 21, 22, 18, 25, 24, 7, 17, 16, 26, 27, 28, 9, 6, 32, 4, 11, 10];
-/** El sitio de un mazo al abrirse. bcm: los de la Comunidad de Madrid, que siguen en el orden de sus bases. Una extensión va justo detrás de su mazo. */
+const ORDEN = { 1: [1, 2, 5, 3, 30, 31, 19, 20, 23, 21, 22, 18, 25, 24, 7, 17, 16, 26, 27, 28, 9, 6, 32, 4, 11, 10] };
+// La Comunidad de Madrid, igual (Pedro, 31/12). Cuerpo: organización, comunicaciones, territorio, mecánica, conducción. Fuego y edificios: fuego, hidráulica, incendios · construcción, CTE, apeos ·
+// vegetación. Intervenciones: sanitario, tráfico · electricidad · sustancias, gas · ascensores, verticales, arbolado, abejas, agua · psicología, conductas autolíticas. Legislación, la de sus bases.
+const ORDEN_BCM = { 2: [9, 11, 8, 10, 35], 3: [16, 15, 17, 18, 23, 7, 24, 19, 20], 4: [12, 13, 25, 26, 28, 21, 22, 29, 31, 27, 32, 30, 34, 14, 33] };
+/** El sitio de un mazo al abrirse. bcm: si es de la Comunidad de Madrid. Una extensión va justo detrás de su mazo. */
 export function sitio(p, bcm) {
-  if (bcm || Math.floor(p / 1000) !== 1) return p;
-  const i = ORDEN.indexOf(Math.floor(p % 1000 / 2));
-  return 1000 + (i < 0 ? ORDEN.length : i) * 2 + Math.floor(p) % 2;
+  const puerta = Math.floor(p / 1000), L = (bcm ? ORDEN_BCM : ORDEN)[puerta]; if (!L) return p;
+  const i = L.indexOf(Math.floor(p % 1000 / 2));
+  return puerta * 1000 + (i < 0 ? L.length : i) * 2 + Math.floor(p) % 2;
 }
 
 /** mazos: [{id, nombre, p (ordenDeBases), nuevo, quedan}]. Devuelve los id de los que se pueden empezar. Una extensión se abre con su mazo y no cierra el paso. */

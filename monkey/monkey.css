@@ -816,7 +816,7 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .mk-guia ul{list-style:none;margin:0;padding:0}.mk-guia li,.mk-g-plan>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:50px;border-top:1px solid var(--mk-line);font-size:16px}.mk-guia li b{font-weight:600}.mk-guia li span{color:var(--mut,#666);text-align:right;font-size:15px}
 .mk-g-colores li{transition:opacity .3s}.mk-g-colores li.ya{opacity:.45}.mk-g-colores b::before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:var(--mk-blue)}.mk-g-colores .learning b::before{background:var(--mk-red)}.mk-g-colores .review b::before{background:var(--mk-green)}
 /* Los temas, en un hilo que baja: los de ahora, puestos; los siguientes se van abriendo en su orden (Pedro, 31/12). */
-.mk-guia .mk-g-temas li{position:relative;min-height:42px;padding-left:28px;border:0}
+.mk-guia .mk-g-temas li{position:relative;box-sizing:border-box;min-height:42px;padding:4px 0 4px 28px;border:0}
 .mk-g-temas li b{line-height:1.25}.mk-g-temas li span{flex:none}
 .mk-g-temas li::before{content:"";position:absolute;z-index:1;left:2px;top:calc(50% - 6px);box-sizing:border-box;width:12px;height:12px;border-radius:50%;border:2px solid var(--nvac);background:var(--nvac)}
 .mk-g-temas li+li::after{content:"";position:absolute;left:7px;bottom:50%;width:2px;height:100%;background:var(--nvac);transform-origin:top}

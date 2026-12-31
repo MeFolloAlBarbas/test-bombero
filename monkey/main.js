@@ -896,10 +896,10 @@ const topeNuevas=()=>cache.plataforma?.size&&!esDueno()?TOPE_NUEVAS:Infinity;
 const techoInicial=()=>{const s=cache.settings;return s.techoDia==null&&!s.schedulerChosen&&topeNuevas()<Infinity?800:Number(s.techoDia)||0;};
 function planPropuesto(){const mazos=datosMazos(),ids=mazosDentro(mazos),week=semanaInicial();
   return {mazos,ids,week,n:Math.min(topeNuevas(),nuevasPara(cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c)).length,metaJulio(),week))};}
-async function guia(estreno=false){const a=deHoy.temasAbiertos(),luego=a?.luego()||[],T=L=>L.map(d=>({nombre:sinAlfa(d.name),bloque:nomBloques()[arbol.bloqueDe(d)]}));let plan=null;
+async function guia(estreno=false){const a=deHoy.temasAbiertos(),ahora=a?.ahora.filter(d=>!d.extOf)||[],luego=a?.luego()||[],van=Math.max(1,7-ahora.length),T=L=>L.map(d=>({nombre:sinAlfa(d.name),bloque:nomBloques()[arbol.bloqueDe(d)]}));let plan=null;
   if(estreno){const {ids,week,n}=planPropuesto(),r=prepararPlan(ids,{week})(n,techoInicial()),L=[1,2,3,4,5,6,0].filter(d=>Number(week[d]??1)>0);
     plan={n,semana:r.semana,fin:r.fin&&fmtFin(r.fin),julio:!!r.fin&&r.fin<=metaJulio(),dias:L.length===7?'Todos':L.length===6&&!L.includes(0)?'De lunes a sábado':`${L.length} a la semana`};}
-  return abrirGuia(root,{config:cache.settings,max:maxGap(),plan,temas:a&&{facil:scopeAhora()!=='bcm',ahora:T(a.ahora.filter(d=>!d.extOf)),luego:T(luego.slice(0,3)),quedan:Math.max(0,luego.length-3)},abre:sheetHistory,cierra:sheetHistoryDone});}
+  return abrirGuia(root,{config:cache.settings,max:maxGap(),plan,temas:a&&{ahora:T(ahora),luego:T(luego.slice(0,van)),quedan:Math.max(0,luego.length-van)},abre:sheetHistory,cierra:sheetHistoryDone});}
 async function planInicial(){const s=cache.settings;if(deHoy.plan()||s.globalNewLimit!=null||cache.decks.some(d=>!d.deletedAt&&deHoy.limiteDeMazo(d)!=null))return;
   const {mazos,week,n}=planPropuesto();
   await guardarPlan({week,n,tope:maxGap(),techo:techoInicial(),modo:'vez',orden:mazos.map(m=>m.id),fuera:new Set()});

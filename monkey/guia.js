@@ -25,7 +25,7 @@ const DUDAS = [
   ['¿Y si una tarjeta tiene un error?', 'Al corregirla nosotros, te llega sola y no pierdes lo que llevas.'],
 ];
 
-/** config: los ajustes de Monkey. temas: {ahora:[{nombre,bloque}],luego: los tres siguientes,quedan: cuántos detrás,facil: si van en el orden en que mejor se aprenden, los temas y cada uno por dentro}, o null si no van en orden. plan: {n,dias,fin,semana,julio}, o null si no hay que
+/** config: los ajustes de Monkey. temas: {ahora:[{nombre,bloque}],luego: los siguientes que caben,quedan: cuántos detrás}, o null si no van en orden. plan: {n,dias,fin,semana,julio}, o null si no hay que
  *  proponerlo: entonces acaba con las dudas. abre y cierra: la entrada del historial. Devuelve 'vale', 'cambiar' o null si se cierra. */
 export function abrirGuia(root, { config = {}, max = 16, temas = null, plan = null, abre = () => {}, cierra = () => {} } = {}) {
   const w = document.createElement('div'), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, L = pasos(max);
@@ -49,7 +49,7 @@ export function abrirGuia(root, { config = {}, max = 16, temas = null, plan = nu
     hoy: () => cabeza('Un día cualquiera', 'Al entrar ves cuántas te tocan. Pulsa Estudiar.')
       + `<div class="mk-b-total"><b>120</b><span class="hoy">para hoy</span><div class="mk-b-n"><span class="new">40</span><span class="learning">50</span><span class="review">30</span></div><button type="button" class="mk-primary mk-b-ir" data-g="estudia">Estudiar</button></div>
       <ul class="mk-g-colores"><li class="new"><b>Nuevas</b><span>No las has visto nunca</span></li><li class="learning"><b>Aprendiendo</b><span>Aún vuelven a menudo</span></li><li class="review"><b>Casi sabidas</b><span>Ya tardan en volver</span></li></ul>` + pie(''),
-    temas: () => cabeza('Los temas se abren solos', temas.facil ? 'Empiezas por estos y luego se abren los demás. Lo que aprendes en uno te sirve para los siguientes: primero lo fácil y después lo difícil.' : 'Empiezas por estos. Cuando te queda poco de uno, se abre otro.')
+    temas: () => cabeza('Los temas se abren solos', 'Empiezas por estos y luego se abren los demás. Lo que aprendes en uno te sirve para los siguientes: primero lo fácil y después lo difícil.')
       + `<ul class="mk-g-temas">${temas.ahora.map(t => `<li><b>${esc(t.nombre)}</b><span>${esc(t.bloque)}</span></li>`).join('')}${temas.luego.map((t, k) => `<li class="luego" style="--k:${k}"><b>${esc(t.nombre)}</b><span>${esc(t.bloque)}</span></li>`).join('')}${temas.quedan ? `<li class="luego resto" style="--k:${temas.luego.length}"><b>${temas.quedan === 1 ? '1 tema más' : `${temas.quedan} temas más`}</b></li>` : ''}</ul>` + pie(sigue('Siguiente')),
     plan: () => cabeza('Tu plan ya está hecho', `${plan.julio ? 'Con él las habrás visto todas para julio. ' : ''}Se cambia en «Plan», y esta explicación queda en Ajustes.`)
       + `<div class="mk-cifra"><b>${num(plan.n)}<small>${plan.n === 1 ? 'nueva' : 'nuevas'} al día</small></b></div><dl class="mk-g-plan"><div><dt>Días de estudio</dt><dd>${esc(plan.dias)}</dd></div>${plan.fin ? `<div><dt>Todas vistas</dt><dd>${esc(plan.fin)}</dd></div>` : ''}<div><dt>Al día, en la semana más cargada<small>Las nuevas de ese día y las que vuelven</small></dt><dd>${num(plan.semana)}</dd></div></dl>`
