@@ -107,7 +107,7 @@ export function prepararReparto({cards,today,config={},fail={},deckIds=null,intr
     // Con techo, lo que no cabe un día espera a los siguientes, y mientras espera no genera más repasos (30/12: se contaba dos veces y «Después» salía
     // más alto con techo que sin él). «demora»: días de estudio de cola que se juntan
     // como mucho (pico) y los que quedan cuando las nuevas ya se han acabado y la carga se ha asentado (fin).
-    const demora={pico:0,fin:0,espera:0};if(techo&&series.some(x=>x.nuevas+x.repasos>techo)){const r=frenar(series,q,techo),E=r.cola.map(v=>v/techo);demora.espera=r.espera;demora.pico=Math.max(...E);demora.fin=E.at(-1);}
+    const demora={pico:0,fin:0,espera:0};if(techo&&series.some(x=>x.nuevas+x.repasos>techo)){for(const x of series)x.libre=x.nuevas+x.repasos;/* lo que tocaría sin techo */const r=frenar(series,q,techo),E=r.cola.map(v=>v/techo);demora.espera=r.espera;demora.pico=Math.max(...E);demora.fin=E.at(-1);}
     const final=series.slice(-28).filter(x=>x.factor>0);
     return {fresh,fin:quedan>0?null:ultimo<0?today:series[ultimo].day,series,demora,semana:semanaMasCargada(series),estable:Math.round(final.reduce((a,x)=>a+x.nuevas+x.repasos,0)/(final.length||1))};
   };

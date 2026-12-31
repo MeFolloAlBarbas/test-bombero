@@ -1184,39 +1184,42 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
   const paso=(k,txt)=>`<div class="mk-cfg-step"><button type="button" data-${k}="-1" aria-label="${txt}: menos">−</button><output data-v="${k}"></output><button type="button" data-${k}="1" aria-label="${txt}: más">+</button></div>`;
   const w=sitio||document.createElement('div');if(!sitio)w.className='mk-sheet-wrap';w.removeAttribute('aria-busy');
   w.innerHTML=`<div class="${sitio?'':'mk-sheet '}mk-rep mk-plan" ${sitio?'':'role="dialog" aria-modal="true" '}aria-label="Tu plan" data-noswipe>${sitio?'':'<div class="mk-rep-cab"><h3>Tu plan</h3></div>'}
-    <div class="mk-cifra"><b><span data-v="semana">&nbsp;</span><small>al día</small></b><span data-v="cual">&nbsp;</span></div>
+    <label class="mk-cifra mk-plan-fecha"><b><span data-v="semana">&nbsp;</span><small data-v="uni"></small></b><span data-v="cual">&nbsp;</span><input type="date" min="${today}" max="${LIMITE_PLAN}" aria-label="Fecha para tenerlas todas dentro"></label>
     <div class="mk-ola" aria-label="Tarjetas al día, por semanas"></div><div class="mk-rep-axis"></div>
-    <div class="mk-ley"><span><i class="n"></i>Nuevas</span><span><i class="v"></i>Repasos</span><span data-v="estable"></span></div>
+    <div class="mk-ley"><span><i class="n"></i>Nuevas</span><span><i class="v"></i>Repasos</span><span data-v="libre" hidden><i class="r"></i>Sin techo</span></div>
     <div class="mk-rep-err" role="alert" hidden></div>
     <div class="mk-cfg-row col"><div class="mk-plan-dos"><b>Nuevas al día</b><output data-v="n"></output></div><div class="mk-plan-barra"><button type="button" class="mk-rep-paso" data-n="-1" aria-label="Menos nuevas">−</button><input class="mk-rep-barra" type="range" min="1" aria-label="Nuevas al día"><button type="button" class="mk-rep-paso" data-n="1" aria-label="Más nuevas">+</button></div></div>
-    <label class="mk-cfg-row mk-plan-fecha"><span class="l"><b>Todas dentro</b></span><span class="mk-plan-dia"><b data-v="fin"></b><input type="date" min="${today}" max="${LIMITE_PLAN}" aria-label="Fecha para tenerlas todas dentro"></span></label>
+    <div class="mk-cfg-row"><span class="l"><b>Techo al día</b><small data-v="esperan" aria-live="polite"></small></span>${paso('techo','Techo')}</div>
     <div class="mk-cfg-row"><span class="l"><b>Días de estudio</b></span><div class="mk-cfg-week mk-plan-sem">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wd="${d}"><i></i>${'DLMXJVS'[d]}</button>`).join('')}</div></div>
     <div class="mk-cfg-row"><span class="l"><b>Cada tarjeta vuelve</b><small>como mucho</small></span>${paso('tope','Días')}</div>
-    <div class="mk-cfg-row"><span class="l"><b>Techo al día</b><small data-v="esperan" aria-live="polite"></small></span>${paso('techo','Techo')}</div>
     ${elige.length>(comun?0:1)?`<details class="mk-plan-mazos"><summary class="mk-cfg-row"><b>Mazos</b><span data-v="mazos"></span></summary>
       ${comun?'<p class="mk-muted">Los del temario se abren poco a poco, en el mismo orden para todos. Aquí eliges los tuyos.</p>':`<div class="mk-cfg-seg" role="group">${[['vez','Pocos a la vez'],['seguido','Uno detrás de otro']].map(([k,t])=>`<button type="button" data-modo="${k}">${t}</button>`).join('')}</div>`}
       ${elige.map(m=>`<button type="button" class="mk-plan-mazo" role="switch" data-mazo="${esc(m.id)}"><span>${esc(sinAlfa(m.nombre))}</span><small>${fmt(m.nuevas+(conExtension(m)?m.ext.nuevas:0))}</small><i aria-hidden="true"></i></button>`).join('')}</details>`:''}
     <div class="mk-rep-actions">${sitio?'':'<button type="button" class="quiet" data-r="cancel">Cancelar</button>'}<button type="button" class="primary" data-r="apply" disabled>Guardar</button></div></div>`;
-  const q=x=>w.querySelector(x),val=(k,t)=>{const o=q(`[data-v="${k}"]`);if(o)o.textContent=t;},barra=q('.mk-rep-barra'),cal=q('.mk-plan-dia input'),err=q('.mk-rep-err'),apply=q('[data-r=apply]');
+  const q=x=>w.querySelector(x),val=(k,t)=>{const o=q(`[data-v="${k}"]`);if(o)o.textContent=t;},barra=q('.mk-rep-barra'),cal=q('.mk-plan-fecha input'),err=q('.mk-rep-err'),apply=q('[data-r=apply]');
   const mandos=()=>{v.n=Math.min(v.n,topeNuevas());barra.max=Math.max(Number(barra.max)||0,200,v.n);barra.value=v.n;val('n',fmt(v.n));val('tope',`${v.tope} días`);val('techo',v.techo?fmt(v.techo):'Sin techo');
     for(const b of w.querySelectorAll('[data-wd]')){const on=Number(v.week[b.dataset.wd]??1)>0;b.className=on?'f':'r';b.setAttribute('aria-label',`${WD_NAMES[b.dataset.wd]}: ${on?'estudio':'descanso'}`);}
     for(const b of w.querySelectorAll('[data-modo]')){b.classList.toggle('on',b.dataset.modo===v.modo);b.setAttribute('aria-pressed',b.dataset.modo===v.modo);}
     let n=0;for(const b of w.querySelectorAll('[data-mazo]')){const on=!v.fuera.has(b.dataset.mazo);n+=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);}
     val('mazos',`${n===elige.length?'Todos':`${n} de ${elige.length}`}${n>1&&!comun?v.modo==='vez'?', pocos a la vez':', uno detrás de otro':''}`);};
   const calcular=()=>{if(!plan)return;const r=last=plan(v.n,v.techo),julio=metaJulio();
-    val('estable',`Después, unas ${fmt(r.estable)} al día`);
     // Cuánto pasan de su plazo, en el peor momento (Pedro, 30/12): el máximo de días solo se cumple si no hay cola.
     const e=r.demora.espera;val('esperan',!v.techo?'Si lo pones, los días cargados esperan las que mejor te sabes':!e?'Ninguna tendrá que esperar':`Las que mejor te sabes esperarán hasta ${e===1?'1 día':`unos ${e} días`} de estudio más`);
-    const fin=q('[data-v=fin]');fin.textContent=!r.fresh?'Ya están todas':r.fin?fmtFin(r.fin):'Después de 2029';cal.value=r.fin||'';const tarde=r.fresh>0&&!(r.fin<=julio)&&(!temario||temario.completo);fin.classList.toggle('warn',tarde);
+    cal.value=r.fin||'';cal.disabled=!r.fresh;const tarde=r.fresh>0&&!(r.fin<=julio)&&(!temario||temario.completo);q('.mk-plan-fecha').classList.toggle('warn',tarde);
     // Que se junten unos días mientras entran las nuevas no importa si al acabarlas se recupera (Pedro, 30/12). A los 10 días de pasar su plazo, repartirTecho ya las saca a la fuerza.
     const aviso=r.demora.pico>10||r.demora.fin>5?'Muchas esperarán demasiado y las irás olvidando. Baja las nuevas o sube el techo.':tarde?`Para julio deberías sabértelo casi todo: harían falta ${fmt(nuevasPara(r.fresh,julio,v.week))} nuevas al día.`:'';
     err.textContent=aviso;err.hidden=!aviso;
-    sem=[];for(let i=0;i+7<=r.series.length;i+=7){const t=r.series.slice(i,i+7).filter(x=>x.factor>0),m=k=>t.reduce((a,x)=>a+x[k],0)/(t.length||1);sem.push({day:r.series[i].day,nuevas:m('nuevas'),repasos:m('repasos')});}
+    sem=[];for(let i=0;i+7<=r.series.length;i+=7){const t=r.series.slice(i,i+7).filter(x=>x.factor>0),m=k=>t.reduce((a,x)=>a+x[k],0)/(t.length||1);sem.push({day:r.series[i].day,nuevas:m('nuevas'),repasos:m('repasos'),libre:t.reduce((a,x)=>a+(x.libre??x.nuevas+x.repasos),0)/(t.length||1)});}
     const mes=k=>new Date(k+'T12:00:00Z').toLocaleDateString('es-ES',{month:'short',timeZone:'UTC'}).replace('.','');
-    chart.pon(sem.map(x=>x.nuevas+x.repasos),sem.map(x=>x.repasos));leer(leida);
+    // En tenue, lo que tocaría sin techo; la marca, el día en que entra la última nueva.
+    const pasa=sem.some(x=>x.libre>x.nuevas+x.repasos+1);q('[data-v=libre]').hidden=!pasa;
+    chart.pon(sem.map(x=>x.nuevas+x.repasos),sem.map(x=>x.repasos),{sobre:sem.map(x=>Math.max(x.libre,x.nuevas+x.repasos)),techo:pasa?v.techo:0,marca:r.fresh&&r.fin?{en:Math.min(1,(dayNumber(r.fin)-dayNumber(today))/7/Math.max(1,sem.length-1)),texto:fmtDay(r.fin).split(', ').pop()}:null});leer(leida);
     q('.mk-rep-axis').innerHTML=[0,1/3,2/3,1].map(f=>`<span>${mes(sem[Math.round(f*(sem.length-1))].day)}</span>`).join('');apply.disabled=!tocado;};
-  // La cifra grande: la semana más cargada o, con el dedo en la ola, la que se toca.
-  let leida=null;const leer=i=>{const y=sem[leida=i],n=y&&Math.round(y.nuevas),t=y?`Semana del ${fmtFin(y.day).split(', ').pop()}: ${n?`${fmt(n)} nuevas y `:''}${fmt(y.repasos)} repasos`:'En la semana más cargada';val('semana',fmt(y?y.nuevas+y.repasos:last?.semana||0));val('cual',t);caja.setAttribute('aria-valuetext',t);},caja=q('.mk-ola'),chart=ola(caja,leer);
+  // En grande, el día en que están todas dentro (Pedro, 31/12) o, con el dedo en la ola, lo que toca esa semana.
+  const enGrande=k=>new Date(k+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'long',timeZone:'UTC'})+(dayNumber(k)-dayNumber(today)>180?' de '+k.slice(0,4):'');
+  let leida=null;const leer=i=>{const y=sem[leida=i],n=y&&Math.round(y.nuevas),r=last;if(!r)return;
+    const al=`hasta ${fmt(r.semana)} al día`,t=y?`Semana del ${fmtFin(y.day).split(', ').pop()}: ${n?`${fmt(n)} nuevas y `:''}${fmt(y.repasos)} repasos`:r.fresh?`Todas dentro, ${al}`:al[0].toUpperCase()+al.slice(1);
+    val('semana',y?fmt(y.nuevas+y.repasos):!r.fresh?'Todas dentro':r.fin?enGrande(r.fin):'Después de 2029');val('uni',y?'al día':'');val('cual',t);caja.setAttribute('aria-valuetext',t);},caja=q('.mk-ola'),chart=ola(caja,leer);
   const pinta=()=>{mandos();if(!cuadro)cuadro=requestAnimationFrame(()=>{cuadro=0;calcular();});};
   // Semana, máximo y mazos cambian los repasos futuros: se vuelve a preparar, esperando un momento por si se sigue tocando.
   const rehacer=(ms=250)=>{mandos();apply.disabled=true;clearTimeout(espera);espera=setTimeout(()=>{if(!w.isConnected)return;try{plan=prepararPlan(dentro(),{week:v.week,tope:v.tope});calcular();}catch(x){console.warn('[Monkey] plan',x);err.textContent='No se ha podido calcular el plan.';err.hidden=false;}},ms);};
