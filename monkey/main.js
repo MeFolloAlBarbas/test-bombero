@@ -1186,7 +1186,7 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
   w.innerHTML=`<div class="${sitio?'':'mk-sheet '}mk-rep mk-plan" ${sitio?'':'role="dialog" aria-modal="true" '}aria-label="Tu plan" data-noswipe>${sitio?'':'<div class="mk-rep-cab"><h3>Tu plan</h3></div>'}
     <label class="mk-cifra mk-plan-fecha"><b><span data-v="semana">&nbsp;</span><small data-v="uni"></small></b><span data-v="cual">&nbsp;</span><input type="date" min="${today}" max="${LIMITE_PLAN}" aria-label="Fecha para tenerlas todas dentro"></label>
     <div class="mk-ola" aria-label="Tarjetas al día, por semanas"></div><div class="mk-rep-axis"></div>
-    <div class="mk-ley"><span><i class="n"></i>Nuevas</span><span><i class="v"></i>Repasos</span><span data-v="libre" hidden><i class="r"></i>Sin techo</span></div>
+    <div class="mk-ley"><span><i class="n"></i>Nuevas</span><span><i class="v"></i>Repasos</span><span data-v="libre" hidden><i class="m"></i>Sin techo</span></div>
     <div class="mk-rep-err" role="alert" hidden></div>
     <div class="mk-cfg-row col"><div class="mk-plan-dos"><b>Nuevas al día</b><output data-v="n"></output></div><div class="mk-plan-barra"><button type="button" class="mk-rep-paso" data-n="-1" aria-label="Menos nuevas">−</button><input class="mk-rep-barra" type="range" min="1" aria-label="Nuevas al día"><button type="button" class="mk-rep-paso" data-n="1" aria-label="Más nuevas">+</button></div></div>
     <div class="mk-cfg-row"><span class="l"><b>Techo al día</b><small data-v="esperan" aria-live="polite"></small></span>${paso('techo','Techo')}</div>
@@ -1218,8 +1218,8 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
   // En grande, el día en que están todas dentro (Pedro, 31/12) o, con el dedo en la ola, lo que toca esa semana.
   const enGrande=k=>new Date(k+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'long',timeZone:'UTC'})+(dayNumber(k)-dayNumber(today)>180?' de '+k.slice(0,4):'');
   let leida=null;const leer=i=>{const y=sem[leida=i],n=y&&Math.round(y.nuevas),r=last;if(!r)return;
-    const al=`hasta ${fmt(r.semana)} al día`,t=y?`Semana del ${fmtFin(y.day).split(', ').pop()}: ${n?`${fmt(n)} nuevas y `:''}${fmt(y.repasos)} repasos`:r.fresh?`Todas dentro, ${al}`:al[0].toUpperCase()+al.slice(1);
-    val('semana',y?fmt(y.nuevas+y.repasos):!r.fresh?'Todas dentro':r.fin?enGrande(r.fin):'Después de 2029');val('uni',y?'al día':'');val('cual',t);caja.setAttribute('aria-valuetext',t);},caja=q('.mk-ola'),chart=ola(caja,leer);
+    const al=`hasta ${fmt(v.techo?Math.min(v.techo,r.semana):r.semana)} al día`,t=y?`Semana del ${fmtFin(y.day).split(', ').pop()}: ${n?`${fmt(n)} nuevas y `:''}${fmt(y.repasos)} repasos`:r.fresh?`Todas dentro, ${al}`:al[0].toUpperCase()+al.slice(1);
+    val('semana',y?fmt(y.nuevas+y.repasos):!r.fresh?'Todas dentro':r.fin?enGrande(r.fin):'Después de 2029');val('uni',y?'al día':r.fresh?'›':'');val('cual',t);caja.setAttribute('aria-valuetext',t);},caja=q('.mk-ola'),chart=ola(caja,leer);
   const pinta=()=>{mandos();if(!cuadro)cuadro=requestAnimationFrame(()=>{cuadro=0;calcular();});};
   // Semana, máximo y mazos cambian los repasos futuros: se vuelve a preparar, esperando un momento por si se sigue tocando.
   const rehacer=(ms=250)=>{mandos();apply.disabled=true;clearTimeout(espera);espera=setTimeout(()=>{if(!w.isConnected)return;try{plan=prepararPlan(dentro(),{week:v.week,tope:v.tope});calcular();}catch(x){console.warn('[Monkey] plan',x);err.textContent='No se ha podido calcular el plan.';err.hidden=false;}},ms);};
