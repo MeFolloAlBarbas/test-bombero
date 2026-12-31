@@ -19,7 +19,8 @@ function musculo(A,B,k,s,a,b,lado,hondo,v){if(v<.04)return '';const D=[],F=[];fo
   return `<path fill="var(--mus)" opacity="${f1(v*.95)}" d="${curva([...D,...F])}"/>`}
 // Codo o rodilla entre dos puntos. l: hacia qué lado dobla.
 function dobla(A,B,a,b,l){const [x1,y1]=A,[x2,y2]=B,d=Math.max(1,Math.min(Math.hypot(x2-x1,y2-y1),a+b-.1)),t=Math.atan2(y2-y1,x2-x1),c=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d))));return [x1+a*Math.cos(t+l*c),y1+a*Math.sin(t+l*c)]}
-const bota=([x,y],g=0)=>`<path transform="rotate(${f1(g)} ${f1(x)} ${f1(y)})" fill="var(--bot)" d="M${f1(x-6)} ${f1(y-6)}Q${f1(x)} ${f1(y-8)} ${f1(x+5)} ${f1(y-6)}L${f1(x+6)} ${f1(y)}Q${f1(x+20)} ${f1(y+1)} ${f1(x+20.5)} ${f1(y+7)}V${f1(y+9)}H${f1(x-8)}Q${f1(x-9)} ${f1(y)} ${f1(x-6)} ${f1(y-6)}Z"/>`;
+// Bota de trabajo de 26 cm: caña, empeine, puntera y suela con tacón. El tobillo, en (x, y); la suela, 9 cm más abajo.
+const bota=([x,y],g=0)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(g)})"><path fill="var(--bot)" d="M-4.800-10.500H4.800C5-6 6-3 9-1.200 13 .6 17.800 1.600 18.400 6.800H-7C-7.600 3-5.300-1.500-4.800-10.500Z"/><path fill="var(--sue)" d="M-7.300 6.300H18.500Q18.800 9 16.800 9H1.500L.5 8H-.5L-1.500 9H-6.500Q-7.500 9-7.300 6.300Z"/><path d="M-5-8.600H4.900M12.300 1C11.300 2.600 11.200 4.400 11.500 6.200" stroke="var(--sue)" stroke-width="1" fill="none"/></g>`;
 // La persona. c: cadera, h: hombro, m y m2: manos cercana y lejana, p y p2: tobillos, inc: giro de la cabeza, act: cuánto trabaja cada músculo (0 a 1),
 // codo y rod: hacia dónde doblan; pg y pg2: giro de los pies. → [lo de detrás, cuerpo y pierna, brazo de delante]
 export function figura({c,h,m,m2=m,p,p2=p,inc=0,act={},codo=1,codo2=codo,rod=-1,rod2=rod,pg=0,pg2=pg,casco=true}){
@@ -35,14 +36,15 @@ export function figura({c,h,m,m2=m,p,p2=p,inc=0,act={},codo=1,codo2=codo,rod=-1,
 // Cada postura: cadera, hombro, mano del final del mango, ángulo del mango y cuánto ha resbalado la otra mano.
 // Pies a los lados de la viga y talones un poco por detrás de su cara (Pedro, 31/12, 15:09): el talón queda en 190 y la cara, 12 cm por delante.
 export const CARA=202;
-const L=72,POSE={golpe:[181,142,208,95,213,145,91,13],pasa:[180,142,207,95,209,146,95.5,13],vuelve:[185,139,208,93,226,133,42,18],alto:[189,135,204,87,229,119,-36,24],baja:[184,139,207,93,229,125,20,18]};
+const L=72,POSE={golpe:[179,147,209,101,213,146,91,13],pasa:[178,147,208,101,209,147,95.5,13],vuelve:[185,140,209,94,226,133,42,18],alto:[195,130,204,80,230,111,-38,24],baja:[186,139,209,93,231,123,18,18]};
 // Lo que hace cada músculo a lo largo del golpe: cuándo, cuánto dura y con qué fuerza.
-const TRABAJO={lumbar:[.02,.2,.85],femoral:[.12,.24,.75],antebrazo:[0,.16,.8],gluteo:[.4,.2,1],trapecio:[.5,.16,.8],hombro:[.56,.12,.5],dorsal:[.82,.17,1],abdomen:[.86,.15,.95],triceps:[.9,.12,.85]};
+const TRABAJO={lumbar:[.02,.2,.85],femoral:[.12,.24,.75],antebrazo:[0,.16,.8],gluteo:[.4,.2,1],trapecio:[.5,.16,.8],hombro:[.56,.12,.5],dorsal:[.82,.17,1],abdomen:[.86,.15,.95],triceps:[.9,.12,.85],gemelo:[.6,.12,.8]};
+// En cada golpe va el peso del cuerpo (Pedro, 31/12, 15:13): se estira, levanta los talones (imp) y se deja caer con la maza.
 // u de 0 a 1: desde que pega hasta que vuelve a pegar. d: lo que avanza la viga. → postura, avance, paso y músculos.
 export function estado(u,d=14){
   const p=u<.08?mez(POSE.golpe,POSE.pasa,u/.08):u<.32?mez(POSE.pasa,POSE.vuelve,suave((u-.08)/.24)):u<.62?mez(POSE.vuelve,POSE.alto,suave((u-.32)/.3)):u<.84?mez(POSE.alto,POSE.baja,((u-.62)/.22)**2):mez(POSE.baja,POSE.golpe,(u-.84)/.16);
   const act={};for(const k in TRABAJO){const [c,a,f]=TRABAJO[k],x=Math.abs(((u-c)%1+1.5)%1-.5);act[k]=f*Math.max(0,1-(x/a)**2)}
-  return {p,av:d*(1-(1-Math.min(1,u/.2))**2),paso:suave(lim((u-.3)/.3)),act,d}}
+  return {p,av:d*(1-(1-Math.min(1,u/.2))**2),paso:suave(lim((u-.3)/.3)),act,d,u,imp:Math.max(0,1-((u-.62)/.16)**2)}}
 export const PARADA=[.999,.5,.86,.3];   // dónde se queda el dibujo en cada parte: al pegar, subiendo, bajando y con la viga ya pasada
 // El error de cada parte: la misma persona, mal puesta. cara: dónde queda la viga.
 export const ERRORES=[
@@ -54,11 +56,17 @@ export const cabezaMaza=u=>{const [,,,,x,y,a]=estado(u).p,r=a*Math.PI/180;return
 const maza=(x,y,a)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})"><rect x="-10" y="-1.700" width="${L+8}" height="3.400" rx="1.700" fill="var(--mad)"/><rect x="${L-3.700}" y="-8.500" width="7.400" height="17" rx="1.300" fill="var(--ace2)"/><rect x="${L-3.700}" y="-8.500" width="7.400" height="2" rx="1" fill="var(--ace)"/></g>`;
 // La viga, con la cara en x. peso: discos encima.
 export const VIGA=(x,peso=0)=>`<g transform="translate(${f1(x)} 0)"><rect x="-100" y="227" width="100" height="7" fill="var(--mad)"/><rect x="-97" y="205" width="94" height="22" fill="var(--ace)"/><path d="M-97 205h94v2.600h-94zM-97 224.400h94v2.600h-94z" fill="var(--ace2)"/><path d="M-99.500 205h3v22h-3zM-3.800 205h3v22h-3z" fill="var(--ace2)"/><path d="M-.8 205H.4v22H-.8zM-100.800 205h1.300v22h-1.300z" fill="var(--bot)"/>${peso?`<path d="M-72 ${205-peso*5}h44v${peso*5}h-44z" fill="var(--bot)"/><path d="M-60 ${205-peso*5}v${peso*5}M-40 ${205-peso*5}v${peso*5}" stroke="var(--mus)" stroke-width="2.500"/>`:''}</g>`;
+function efecto(u,x){
+  if(u<.12){const o=1-u/.12,r=6+u*110;return `<path opacity="${f1(o)}" d="${[-62,-28,28,62].map(g=>{const a=g*Math.PI/180;return `M${f1(x+5+Math.cos(a)*r)} ${f1(214+Math.sin(a)*r*.8)}l${f1(Math.cos(a)*9)} ${f1(Math.sin(a)*7)}`}).join('')}" stroke="var(--mus)" stroke-width="2.600" stroke-linecap="round"/>`}
+  if(u<.68)return '';const I=[],D=[],n=9,largo=Math.min(.17,u-.62);
+  for(let k=0;k<=n;k++){const v=u-.012-largo*k/n,[x1,y1]=cabezaMaza(v),[x2,y2]=cabezaMaza(v-.004),l=Math.hypot(x1-x2,y1-y2)||1,g=6.5*(1-k/n);I.push([x1+(y1-y2)/l*g,y1-(x1-x2)/l*g]);D.unshift([x1-(y1-y2)/l*g,y1+(x1-x2)/l*g])}
+  return `<path fill="var(--mus)" opacity="${f1(.6*lim((u-.68)/.1))}" d="${curva([...I,...D])}"/>`}
 // Persona, viga y maza en su sitio. cara: la de la viga, si no es la del golpe.
-export function golpe({p,av=0,paso=0,act,d=14},cara,extra=''){
+// mov: en movimiento, con la estela de la maza al bajar y el destello al pegar.
+export function golpe({p,av=0,paso=0,act,d=14,u=0,imp=0},cara,extra='',mov=false){
   const [cx,cy,hx,hy,mx,my,an,re]=p,r=an*Math.PI/180,o=[mx+Math.cos(r)*re,my+Math.sin(r)*re],lev=i=>-7*Math.sin(Math.PI*lim(paso*2-i)),incl=(Math.atan2(hy-cy,hx-cx)*180/Math.PI+90)*.75;
-  const [de,cu,br]=figura({c:[cx,cy],h:[hx,hy],m:[mx,my],m2:o,p:[199,219+lev(0)],p2:[207,219+lev(1)],inc:incl,act});
-  return de+(extra||VIGA(cara??CARA-av+d*paso))+cu+maza(mx,my,an)+br}
+  const [de,cu,br]=figura({c:[cx,cy],h:[hx,hy],m:[mx,my],m2:o,p:[199,219-5.200*imp+lev(0)],p2:[207,219-5.200*imp+lev(1)],pg:16*imp,inc:incl,act});
+  return de+(extra||VIGA(cara??CARA-av+d*paso))+cu+(mov&&u>.5?efecto(u,0):'')+maza(mx,my,an)+br+(mov&&u<.12?efecto(u,CARA-av+d*paso):'')}
 
 // ----- Los ejercicios. Dos posturas, la salida y la llegada, y el material (q: mano cercana; a y b: por dónde va, de 0 a 1). Suelo en y = 190.
 const disco=([x,y],r=22)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="var(--ace2)"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${r-4}" fill="var(--ace)"/><circle cx="${f1(x)}" cy="${f1(y)}" r="3" fill="var(--bot)"/>`;
@@ -80,8 +88,8 @@ const E={
 const rueda=`<circle cx="142" cy="216" r="20" fill="none"/><path d="M92 206q0-8 8-8h80q8 0 8 8v20q0 8-8 8h-80q-8 0-8-8z" fill="var(--bot)"/><path d="M96 208h88M96 216h88M96 224h88" stroke="var(--ace)" stroke-width="1.500" stroke-dasharray="7 4"/>`;
 const GOLPES={sueltos:0,viga:0,seguidos:0,pesos:0,lastre:3,neumatico:rueda};
 // k: cuál; u: de 0 (salida) a 1 (llegada), y en los de maza, un golpe entero.
-export function ejercicio(k,u){
-  if(k in GOLPES){const g=GOLPES[k],e=estado(u);return `<g transform="translate(-96 -44)"><path d="M0 236H400" stroke="var(--line)" stroke-width="3"/>${golpe(e,0,typeof g==='string'?g:`<g>${VIGA(CARA-e.av+14*e.paso,g)}</g>`)}</g>`}
+export function ejercicio(k,u,mov=false){
+  if(k in GOLPES){const g=GOLPES[k],e=estado(u);return `<g transform="translate(-96 -44)"><path d="M0 236H400" stroke="var(--line)" stroke-width="3"/>${golpe(e,0,typeof g==='string'?g:`<g>${VIGA(CARA-e.av+14*e.paso,g)}</g>`,mov)}</g>`}
   const [A,B,act,G]=E[k],o={};for(const q of ['c','h','m','p','p2'])if(A[q])o[q]=mez(A[q],B[q],u);for(const q of ['rod','codo'])if(q in A)o[q]=A[q];o.pg=(A.pg||0)+((B.pg||0)-(A.pg||0))*u;o.pg2=(A.pg2??A.pg??0)+((B.pg2??B.pg??0)-(A.pg2??A.pg??0))*u;
   if(G.arco)for(const q of ['c','h','m','p'])o[q][1]-=G.arco*Math.sin(Math.PI*u);
   const ta=Math.atan2(o.h[1]-o.c[1],o.h[0]-o.c[0])*180/Math.PI+90,[de,cu,br]=figura({...o,inc:k==='banca'?-90:ta*.7,act,casco:false});

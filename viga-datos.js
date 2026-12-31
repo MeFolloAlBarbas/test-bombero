@@ -3,8 +3,8 @@
 // Cada parte: nombre, clave, detalle, error y cómo se corrige.
 export const FASES=[
   ['Colócate','Un pie a cada lado de la viga y los talones un poco por detrás de su cara.','Muévelos unos centímetros hasta que la maza pegue plana: ese es tu mejor ángulo. Dobla por la cadera, con la espalda larga.','La viga, delante de los pies. La maza llega pronto y pega de canto.','Acércate hasta meter la punta de la viga entre los pies.'],
-  ['Sube','Estira la cadera y la maza sube con ella, hasta el hombro.','La mano de abajo no se mueve; la de arriba resbala un palmo. Corta y baja sin parar.','La maza, por encima de la cabeza, como para un solo golpe. Pierdes el ritmo y los hombros se vacían.','Recorta: con tantos golpes, cada subida larga cuesta tiempo.'],
-  ['Golpea','Cadera atrás y tronco abajo, a la vez.','La maza llega a la placa en su punto más rápido. Suelta el aire en cada golpe.','Tirar solo de brazos, con el tronco quieto. Avanza menos y te agota antes.','Apunta 20 cm por detrás de la placa y deja caer el tronco.'],
+  ['Sube','Coge impulso: estira la cadera y la maza sube con ella, hasta el hombro.','Los talones se levantan un poco. La mano de abajo no se mueve; la de arriba resbala un palmo.','La maza, por encima de la cabeza, como para un solo golpe. Pierdes el ritmo y los hombros se vacían.','Recorta: con tantos golpes, cada subida larga cuesta tiempo.'],
+  ['Golpea','Déjate caer con la maza: cadera atrás y tronco abajo, a la vez.','En cada golpe va el peso del cuerpo, no solo los brazos. Suelta el aire al pegar.','Tirar solo de brazos, con el tronco quieto. Avanza menos y te agota antes.','Apunta 20 cm por detrás de la placa y deja caer el tronco.'],
   ['Sigue','La viga va primero y tú detrás.','Despega la maza en cuanto oigas el golpe. Mientras sube, vuelve a meter los pies a los lados.','Dejar la maza apoyada y empujar. Eso es arrastrar, y elimina.','Golpe y fuera: la maza toca y se va.']];
 
 // Ejercicios: nombre y para qué. El dibujo, en viga-figura.js.
