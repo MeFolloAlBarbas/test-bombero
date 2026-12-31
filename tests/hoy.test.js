@@ -99,6 +99,15 @@ for(const [nombre,extra] of [['límite fijo',{}],['plan',{loadPlan:plan}]])
     const cache={cards:nuevas(['d',40]),decks:[{id:'d'}],settings:{...ajustes,week:{...ajustes.week,3:0},globalNewLimit:10,...extra}};
     assert.equal(cargar(cache).contar().new,0);assert.equal(cargar(cache,{ampliada:()=>true}).contar().new,10);});
 
+test('«Estudiar hoy» en un descanso: las mismas nuevas que saldrían en un día normal, y el mismo número que anuncia el contador',()=>{
+  const decks=['a','b','c','e'].map(id=>({id})),arbol={enOrden:()=>decks.map(d=>d.id),sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false,enPuerta:()=>true,bloqueDe:d=>d.id==='e'?2:1};
+  const con=(descansa,extra)=>cargar({decks,cards:nuevas(['a',50],['b',50],['c',50],['e',50]),settings:{...ajustes,week:{...ajustes.week,3:descansa?0:1},globalNewLimit:20,...extra}},{arbol,ampliada:()=>descansa});
+  for(const extra of [{loadPlan:plan},{loadPlan:{...plan,modo:'seguido',orden:['c']}},{}]){
+    const normal=con(false,extra).planDeHoy(HOY).tasks.map(t=>t.cardId),h=con(true,extra),L=h.nuevasAlAmpliar(nuevas(['a',50],['b',50],['c',50],['e',50]),1,1).map(c=>c.id);
+    assert.deepEqual(L,normal,JSON.stringify(extra));assert.equal(L.length,20);assert.equal(h.contar(decks.map(d=>d.id)).new,20);}
+  assert.ok(!con(true,{loadPlan:plan}).nuevasAlAmpliar(nuevas(['a',50],['b',50],['c',50],['e',50]),1,1).some(c=>c.deckId==='c'),'dos temas de la misma puerta a la vez, no tres');
+  const h=con(true,{globalNewLimit:null}),L=nuevas(['a',3]).map(c=>({...c,noteId:'n'}));assert.equal(h.nuevasAlAmpliar(L,1,1).length,3,'sin límite, todas, también las de la misma nota');assert.equal(h.nuevasAlAmpliar(L,1,1,[L[0]]).length,2);assert.equal(h.nuevasAlAmpliar(L.map(c=>({...c,buried:true})),1,1).length,0);});
+
 test('con plan, los temas cerrados enseñan 0, pero si se abre uno a propósito cuenta las que saldrán',()=>{
   const decks=['b1','b2','b3','l1'].map(id=>({id})),cards=nuevas(['b1',50],['b2',50],['b3',50],['l1',50]),puertas={enOrden:()=>decks.map(d=>d.id),sinEnchufar:()=>new Set(),extDe:()=>null,esDemo:()=>false,enPuerta:()=>true,bloqueDe:d=>d.id[0]==='b'?1:2};
   const h=crearHoy({cache:{cards,decks,observedCosts:{},settings:{...ajustes,globalNewLimit:40,loadPlan:plan}},arbol:puertas,hoy:()=>HOY}),n=id=>h.cuentas(new Set([id])).new;

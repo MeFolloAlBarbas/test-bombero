@@ -1563,13 +1563,11 @@ function extendRoom(){const f=effectiveFactor(todayKey(),cache.settings.week);re
 // Qué se añade: repasos casi maduros (los más maduros primero) y, como en un día normal, nuevas según tu límite.
 // share = parte de lo que queda por ampliar hoy (descanso: media = la mitad, entera = todo; sábado a media: completar = todo).
 function extendPlan(amount){const scope=sesion.ambito.size?currentDeckCardsFor(deckId):cache.cards,today=todayKey(),inSession=new Set(sesion.tareas.map(t=>t.cardId));
-  const room=extendRoom(),share=room>0?Math.min(1,amount/room):0;
+  const room=extendRoom(),share=room>0?Math.min(1,amount/room):0;if(!share)return {pend:sesion.extras,nuevas:[],adelanto:[]};
   const ripe=safeAdvanceCandidates(scope,today,{timezone:cache.settings.timezone,excludeIds:[...inSession],semana:cache.settings.week});
-  const pd=deHoy.mazosDelPlan(),fresh=scope.filter(deHoy.permite()).filter(c=>c.phase==='new'&&(!pd||pd.has(c.deckId))&&!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict&&!inSession.has(c.id)).sort((a,b)=>(a.sourceOrder??0)-(b.sourceOrder??0));
-  const lim=deHoy.ajustes(today).globalNewLimit,introduced=deHoy.empezadasHoy();
-  const newCount=lim==null?Math.ceil(fresh.length*share):Math.max(0,Math.ceil(lim*amount)-introduced);
+  const nuevas=deHoy.nuevasAlAmpliar(scope,amount,room,cache.cards.filter(c=>c.phase==='new'&&inSession.has(c.id)));
   // Primero lo que ya tocaba y está sin terminar. Adelantar repasos (verdes) va aparte: juntos en un botón, salían verdes sin pedirlas (Pedro, 27/12).
-  return {pend:sesion.extras,nuevas:fresh.slice(0,newCount),adelanto:ripe.slice(0,Math.ceil(ripe.length*share))};}
+  return {pend:sesion.extras,nuevas,adelanto:ripe.slice(0,Math.ceil(ripe.length*share))};}
 function extendHTML(){const room=extendRoom();if(room<=0||!sesion.fila)return '';const {pend,nuevas,adelanto}=extendPlan(room),p=pend.length,n=nuevas.length;
   const boton=(texto,x)=>`<button class="mk-secondary" data-action="extend-day" data-amount="${room}"${x}>${texto}</button>`,
     hoy=[p&&`${p} pendiente${p===1?'':'s'}`,n&&`${n} nueva${n===1?'':'s'}`].filter(Boolean).join(' + '),
