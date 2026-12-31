@@ -103,14 +103,14 @@ export function crear(h){
     ${lista([['No esperes el rebote','Súbela con la cadera desde el primer golpe'],['Pega con toda la cara','De canto, el caucho se hunde en un punto y se traga mucho más'],['Muchos golpes y todos iguales','Cuenta lo que avanza en cada segundo, no en cada golpe']])}
     <h3>Se compensa con velocidad</h3><p>Cuánto más rápido hay que bajar la maza para recuperar lo que se come. Sale de la cadera, no de levantarla más.</p>${barras([20,33,50].map(p=>['Pierde '+p+' %',compensa(p),41]))}
     <h3>Plana, siempre</h3><p>Se oye: plana suena seco; de canto, a roce.</p><div class="vg-2"><div><div class="vg-lam">${contacto()}</div><p><b>Plana</b>Toda la cara empuja y la viga sale recta</p></div><div><div class="vg-lam">${contacto(1)}</div><p><b>De canto</b>La maza gira, la viga se tuerce y roza el carril</p></div></div>${fuentes()}`}
-  function ataTecnica(){const s=$('.vg-d'),fondo=`<path class="q" d="${papel}"/>`,carril='<rect x="0" y="226" width="360" height="10" fill="var(--ace2)"/><path fill="var(--line)" d="M0 236h360v1.500H0z"/>';let u=PARADA[fase],raya=0;
-    const pon=(v,q)=>{u=v;const x=estado(v);let m='';for(let k=(14*x.paso%14)-14;k<380;k+=14)m+=`M${k.toFixed(1)} 229v3.500`;s.innerHTML=fondo+golpe(x,undefined,'',!q)+carril+`<path d="${m}" stroke="var(--surf)" opacity=".7"/>`+(q?COTAS[fase]():'')};
-    const ponMal=(k,q)=>{const a=estado(PARADA[fase]),b=ERRORES[fase],c=CARA-a.av+14*a.paso,z=(m,n)=>m+(n-m)*k,act={};for(const g of new Set([...Object.keys(a.act),...Object.keys(b.act)]))act[g]=z(a.act[g]||0,b.act[g]||0);s.innerHTML=fondo+golpe({p:a.p.map((v,i)=>z(v,b.p[i])),act},z(c,b.cara))+carril+(q?`<g class="mal">${COTAS_MAL[fase]()}</g>`:'')};
+  function ataTecnica(){const s=$('.vg-d'),fondo=`<path class="q" d="${papel}"/>`,carril='<rect x="0" y="226" width="360" height="10" fill="var(--ace2)"/><path fill="var(--line)" d="M0 236h360v1.500H0z"/>';let u=PARADA[fase];   // golpes dados y por dónde va el siguiente
+    const pon=(v,q)=>{u=v;const x=estado(v);let m='';for(let k=(x.d*(Math.floor(v)+x.paso))%10-10;k<380;k+=10)m+=`M${k.toFixed(1)} 229v3.500`;s.innerHTML=fondo+golpe(x,undefined,'',!q)+carril+`<path d="${m}" stroke="var(--surf)" opacity=".7"/>`+(q?COTAS[fase]():'')};
+    const ponMal=(k,q)=>{const a=estado(u),b=ERRORES[fase],c=CARA-a.av+a.d*a.paso,z=(m,n)=>m+(n-m)*k,act={};for(const g of new Set([...Object.keys(a.act),...Object.keys(b.act)]))act[g]=z(a.act[g]||0,b.act[g]||0);s.innerHTML=fondo+golpe({p:a.p.map((v,i)=>z(v,b.p[i])),act,imp:z(a.imp,0),pies:a.pies.map(q=>q.map(v=>z(v,0)))},z(c,b.cara))+carril+(q?`<g class="mal">${COTAS_MAL[fase]()}</g>`:'')};
     // Hasta la postura elegida se llega siguiendo el golpe, nunca marcha atrás. vueltas: golpes enteros de más. Los rótulos, solo con el dibujo quieto.
-    const va=(vueltas,ms)=>{const a=PARADA[fase];if(quieto())return pon(a,1);const de=u,l=((a-de)%1+1)%1+vueltas;mueve('g',ms*Math.max(l,.15),k=>k<1?pon((de+l*k)%1):pon(a,1))},cambia=()=>{marca('[data-e]',mal);marca('[data-f]',fase);$('.vg-x').innerHTML=texto()};
+    const va=(vueltas,ms)=>{const a=PARADA[fase],de=u,l=((a-de)%1+1)%1+vueltas;if(quieto())return pon(de+l,1);mueve('g',ms*Math.max(l,.15),k=>pon(de+l*k,k===1))},cambia=()=>{marca('[data-e]',mal);marca('[data-f]',fase);$('.vg-x').innerHTML=texto()};
     pon(u,1);
     $$('[data-f]').forEach(b=>b.onclick=()=>{fase=+b.dataset.f;mal=0;cambia();va(0,1700)});
-    $$('[data-e]').forEach(b=>b.onclick=()=>{const n=+b.dataset.e;if(n===mal)return;mal=n;cambia();u=PARADA[fase];if(quieto())return n?ponMal(1,1):pon(u,1);mueve('g',380,k=>{const q=k*k*(3-2*k);k<1?ponMal(n?q:1-q):n?ponMal(1,1):pon(u,1)})});
+    $$('[data-e]').forEach(b=>b.onclick=()=>{const n=+b.dataset.e;if(n===mal)return;mal=n;cambia();u=Math.floor(u)+PARADA[fase];if(quieto())return n?ponMal(1,1):pon(u,1);mueve('g',380,k=>{const q=k*k*(3-2*k);k<1?ponMal(n?q:1-q):n?ponMal(1,1):pon(u,1)})});
     $('.vg-pl').onclick=()=>{mal=0;cambia();va(6,900)};
     const R=$$('#vgR svg[viewBox="0 -24 160 136"]');$('#vgR .der').onclick=()=>{if(!quieto())mueve('r',1500,k=>R.forEach((x,i)=>{x.innerHTML=rebote(i,k)}))}}
 
@@ -124,7 +124,7 @@ export function crear(h){
     <p class="vg-nt">Entrena con gafas, guantes y botas. Si te duele la espalda al golpear, o el dolor baja por la pierna, para y que te vea un médico o un fisio.</p>`}
   function ataEntreno(){$$('[data-b]').forEach(b=>b.onclick=()=>{blo=+b.dataset.b;pinta();$(`[data-b="${blo}"]`).focus({preventScroll:true})});
     $$('.ej').forEach((b,i)=>{const k=b.dataset.k,s=b.firstElementChild,maza=['sueltos','viga','seguidos','pesos','lastre','neumatico'].includes(k),fin=maza?.62:1,pon=(u,m)=>{s.innerHTML=ejercicio(k,u,m)};pon(fin);
-      b.onclick=()=>{if(quieto())return pon(b.dataset.a=b.dataset.a==='0'?fin:'0');maza?mueve('e'+i,2700,t=>pon(t<1?(.62+t*3)%1:fin,t<1)):mueve('e'+i,3600,t=>pon(t<1?.5+.5*Math.cos(t*4*Math.PI):1))}})}
+      b.onclick=()=>{if(quieto())return pon(b.dataset.a=b.dataset.a==='0'?fin:'0');maza?mueve('e'+i,2700,t=>pon(t<1?.62+t*3:fin,t<1)):mueve('e'+i,3600,t=>pon(t<1?.5+.5*Math.cos(t*4*Math.PI):1))}})}
 
   // ----- Examen
   const tiempo=()=>BAREMO.find(x=>x[0]===nota)[quien],cifras=()=>{const r=ritmo(tiempo());return [['Golpes',r.n,''],['Cada golpe',seg(r.cm),' cm'],['Tiempo',seg(tiempo()),' s']].map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('')};
@@ -137,7 +137,7 @@ export function crear(h){
     <h3>Te eliminan por</h3><p>Pegar fuera de la placa no elimina.</p>${lista(FUERA)}${fuentes()}`}
   function ataExamen(){const s=$('#vgS'),rel=$('.vg-rel'),X=112;
     // k golpes dados y u, por dónde va el siguiente. La viga y la persona avanzan juntas sobre el carril, que no se mueve.
-    const pon=(k,u,d,t)=>{const x=estado(u,d),b=-((k-1)*d+d*x.paso);s.innerHTML=`<g transform="translate(${(X+b).toFixed(1)} 0)">${golpe(x,undefined,'',t>0&&t<tiempo())}</g><rect x="8" y="226" width="414" height="10" fill="var(--ace2)"/><path class="c" stroke-width="1.500" d="M${X+CARA} 222v20M${X+CARA-200} 222v20"/><text x="${X+CARA}" y="253" text-anchor="middle">Inicio</text><text x="${X+CARA-200}" y="253" text-anchor="middle">Fin</text>`;rel.textContent=seg(t).replace(/^(\d+)$/,'$1,0')+' s'};
+    const pon=(k,u,d,t)=>{const x=estado(k+u,d),b=-((k-1)*d+d*x.paso);s.innerHTML=`<g transform="translate(${(X+b).toFixed(1)} 0)">${golpe(x,undefined,'',t>0&&t<tiempo())}</g><rect x="8" y="226" width="414" height="10" fill="var(--ace2)"/><path class="c" stroke-width="1.500" d="M${X+CARA} 222v20M${X+CARA-200} 222v20"/><text x="${X+CARA}" y="253" text-anchor="middle">Inicio</text><text x="${X+CARA-200}" y="253" text-anchor="middle">Fin</text>`;rel.textContent=seg(t).replace(/^(\d+)$/,'$1,0')+' s'};
     const reposo=()=>{const r=ritmo(tiempo());pon(0,.62,r.cm,0)};reposo();
     const cambia=()=>{marca('[data-t]',[5,7,10].indexOf(nota));marca('[data-q]',quien-1);$('.vg-rit').innerHTML=cifras();mov.s=(mov.s||0)+1;reposo()};
     $$('[data-t]').forEach(b=>b.onclick=()=>{nota=[5,7,10][b.dataset.t];cambia()});$$('[data-q]').forEach(b=>b.onclick=()=>{quien=+b.dataset.q+1;cambia()});
