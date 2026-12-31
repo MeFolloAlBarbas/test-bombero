@@ -159,3 +159,28 @@ test('carta Espartano: una sola, para la primera compra de verdad; ni de prueba,
   await compra(71, 'active', { livemode: false }); await compra(72, 'incomplete'); await compra(73, 'active', {}, true); assert.deepEqual(quien(), []);
   await compra(74, 'active'); await compra(75, 'active'); await compra(74, 'active'); assert.deepEqual(quien(), [{ pid: 'p74', n: 1 }]);
 });
+
+test('no se puede pagar dos veces: al empezar otra compra se cierra la página anterior, y si ya está pagada se espera al aviso', async () => {
+  sq.exec("DELETE FROM licencias; DELETE FROM impagos; DELETE FROM clientes; DELETE FROM consentimientos; DELETE FROM avisos_stripe");
+  const antes = globalThis.fetch, S = {}; let n = 0;   // las páginas de pago, como en Stripe
+  globalThis.fetch = async (u, o = {}) => { const m = String(u).match(/\/checkout\/sessions(?:\/([^/?]+))?(\/expire)?/); if (!m) return antes(u, o);
+    if (m[2]) { assert.equal(S[m[1]].status, 'open'); S[m[1]].status = 'expired'; return Response.json(S[m[1]]); }
+    if (m[1]) return S[m[1]] ? Response.json(S[m[1]]) : Response.json({ error: {} }, { status: 404 });
+    const id = 'cs_live_' + ++n; S[id] = { id, status: 'open', url: 'https://checkout.stripe.com/' + id, pide: Object.fromEntries(new URLSearchParams(o.body)) }; return Response.json(S[id]); };
+  const compra = producto => pide(1, '/empezar', { producto, acepto: true });
+  try {
+    sq.prepare("INSERT INTO consentimientos VALUES ('p1', ?, 'ambos', 'cs_test_vieja')").run(AHORA - 1000);   // la de prueba de Pedro no estorba a la real
+    await compra('test'); assert.ok((await compra('ambos')).url);
+    assert.deepEqual([S.cs_live_1.status, S.cs_live_2.status], ['expired', 'open'], 'solo queda una por pagar');
+    Object.assign(S.cs_live_2, { status: 'complete', customer: 'cus_9', subscription: 'sub_9' });
+    const r = await compra('ambos'); assert.equal(r.estado, 409); assert.match(r.error, /en camino/);
+    const suya = st => sub(st, { id: 'sub_9', metadata: { pid: 'p1', producto: 'test' } });
+    await aviso({ type: 'customer.subscription.created', created: 10, data: { object: suya('incomplete') } });
+    assert.equal((await compra('ambos')).estado, 409, 'creada y aún sin cobrar: también se espera');
+    await aviso({ type: 'customer.subscription.updated', created: 11, data: { object: suya('active') } });
+    assert.match((await compra('test')).error, /Ya tienes/);
+    assert.ok((await compra('mazos')).url, 'lo que no tiene sí se puede contratar'); assert.equal(S.cs_live_3.pide.customer, 'cus_9', 'con el mismo cliente, aunque su aviso no haya llegado');
+    await aviso({ type: 'customer.subscription.deleted', created: 12, data: { object: suya('canceled') } });
+    assert.ok((await compra('test')).url, 'tras darse de baja puede volver el mismo día');
+  } finally { globalThis.fetch = antes; }
+});

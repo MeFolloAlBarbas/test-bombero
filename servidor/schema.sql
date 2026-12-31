@@ -124,6 +124,7 @@ CREATE TABLE IF NOT EXISTS notas (id TEXT PRIMARY KEY, t INTEGER NOT NULL, ref T
 -- (prueba de que se aceptó perder el desistimiento) y quién ha pedido desistir (Pedro decide en Stripe si se devuelve el dinero).
 CREATE TABLE IF NOT EXISTS clientes (pid TEXT PRIMARY KEY, cliente TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS consentimientos (pid TEXT NOT NULL, t INTEGER NOT NULL, producto TEXT NOT NULL, sesion TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS consentimientos_pid ON consentimientos (pid, t);
 -- El último aviso atendido de cada suscripción (25/12/2026): t, su hora (s); fin: 1 si ya se dio de baja. Los que llegan repetidos o desordenados no cambian nada.
 CREATE TABLE IF NOT EXISTS avisos_stripe (ref TEXT PRIMARY KEY, pid TEXT NOT NULL, t INTEGER NOT NULL, fin INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS desistimientos (pid TEXT NOT NULL, t INTEGER NOT NULL, subs TEXT NOT NULL);

@@ -75,6 +75,24 @@ async function aviso(req, env, ahora, db) {
   }
 }
 
+// Stripe deja abierta un día cada página de pago: con dos (otra pestaña, otro móvil, volver atrás) se podía pagar dos veces y quedar una suscripción sin gestionar.
+// Antes de abrir otra se cierran las anteriores; si una ya está pagada y su aviso no ha llegado, se espera. Devuelve su cliente, por si `clientes` aún no lo tiene.
+async function cierraAnteriores(env, db, pid, ahora) {
+  const real = /^[sr]k_live_/.test(env.STRIPE_SECRET || ''), L = (await db.prepare('SELECT sesion FROM consentimientos WHERE pid = ?1 AND t > ?2 ORDER BY t DESC LIMIT 5').bind(pid, ahora - 25 * 36e5).all()).results;
+  let cliente;
+  for (const { sesion } of L) {
+    if (sesion.startsWith(real ? 'cs_test_' : 'cs_live_')) continue;   // de antes de pasar a cobrar de verdad: con esta clave no existe
+    const s = await stripe(env, 'checkout/sessions/' + sesion, null, 'GET');
+    if (s.status === 'open') await stripe(env, `checkout/sessions/${sesion}/expire`);
+    if (s.status !== 'complete') continue;
+    cliente ??= s.customer;
+    const fin = await db.prepare('SELECT fin FROM avisos_stripe WHERE ref = ?1').bind(s.subscription).first();
+    if (!fin?.fin && !await db.prepare('SELECT 1 AS si FROM licencias WHERE pid = ?1 AND ref = ?2 AND hasta > ?3').bind(pid, s.subscription, ahora).first())
+      throw new Fallo(409, 'Tu pago está en camino: no hace falta pagar otra vez. Vuelve a abrir la web en unos minutos.');
+  }
+  return cliente;
+}
+
 export async function atenderPago(req, env, { ahora, responder, origenes }) {
   const db = env.DB, ruta = new URL(req.url).pathname.slice('/pago'.length);
   try {
@@ -106,12 +124,12 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       if ((await doc(`duenos/${y.pid}`, y.sesion))?.uid !== y.uid) throw new Fallo(403, 'Para contratar, protege antes tu perfil con Google.');
       if (await impago(db, y.pid)) throw new Fallo(409, 'Tienes un cobro pendiente. Cambia la tarjeta en «Gestionar suscripción».');
       const ya = (await db.prepare('SELECT producto FROM licencias WHERE pid = ?1 AND hasta > ?2').bind(y.pid, ahora).all()).results.map(x => x.producto);
-      if (PRODUCTOS[b.producto].some(p => ya.includes(p))) throw new Fallo(409, 'Ya tienes eso contratado. Puedes cambiarlo en «Gestionar suscripción».');
+      if (PRODUCTOS[b.producto].some(p => ya.includes(p))) throw new Fallo(409, 'Ya tienes eso contratado.');
       const precio = (await stripe(env, 'prices', { 'lookup_keys[]': PRECIO[b.producto], active: 'true' }, 'GET')).data[0];
       if (!precio) throw new Fallo(503, 'Ese producto no está a la venta ahora.');
       const iva = (await stripe(env, 'tax_rates', { active: 'true', limit: '100' }, 'GET')).data.find(t => t.metadata?.app === 'test-bombero');
       if (!iva) throw new Fallo(503, 'Los pagos aún no están preparados.');
-      const c = await cliente(), s = await stripe(env, 'checkout/sessions', {
+      const antes = await cierraAnteriores(env, db, y.pid, ahora), c = await cliente() || antes, s = await stripe(env, 'checkout/sessions', {
         mode: 'subscription', locale: 'es', 'allowed_payment_method_types[0]': 'card', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1', 'line_items[0][tax_rates][0]': iva.id,
         client_reference_id: y.pid, 'subscription_data[metadata][pid]': y.pid, 'subscription_data[metadata][producto]': b.producto, ...(await esAdmin(y) && { 'subscription_data[metadata][admin]': '1' }),
         'custom_text[submit][message]': 'Has pedido empezar ya: al usarlo pierdes el derecho a desistir en 14 días. Puedes darte de baja cuando quieras en Perfil.',
