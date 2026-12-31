@@ -1,12 +1,10 @@
 // Comunidad (servidor/src/comunidad.js) con una base SQLite de verdad y Firebase simulado.
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
-import srv from '../servidor/src/index.js';import {lunes} from '../servidor/src/comunidad.js';
+import {baseDatos} from './servidor-prueba.js';
+import test from 'node:test';import assert from 'node:assert/strict';import srv from '../servidor/src/index.js';import {lunes} from '../servidor/src/comunidad.js';
 const AHORA=Date.UTC(2026,11,16,11),SEMANA=7*864e5;   // miércoles 16/12
-const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
+const {sq,DB}=baseDatos();
 // D1 usa ?1, ?2 repetibles, igual que SQLite.
-const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},_(){return sq.prepare(this.s)},async all(){return {results:this._().all(num(this.s,this.a))}},async first(){return this._().get(num(this.s,this.a))??null},async run(){const r=this._().run(num(this.s,this.a));return {...r,meta:{changes:Number(r.changes)}}}});
-const env={DB:{prepare:prep,async batch(L){sq.exec('BEGIN');try{const R=[];for(const x of L)R.push(await x.run());sq.exec('COMMIT');return R}catch(e){sq.exec('ROLLBACK');throw e}}}};
+const env={DB};
 const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const otra=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b=x=>Buffer.from(x).toString('base64url');

@@ -24,7 +24,7 @@ export async function tirada(pid, dia) {
 }
 // te[2]: el texto del temario de las de bienvenida se abre siempre, como en la demo.
 const abreTexto = q => { if (q.te && (q.id === GANCHO || BIENVENIDA.includes(q.id))) q.te[2] = 1; return q; };
-const sol = q => abreTexto(q) && Object.fromEntries(SOLUCION.filter(k => k in q).map(k => [k, q[k]]));
+export const sol = q => abreTexto(q) && Object.fromEntries(SOLUCION.filter(k => k in q).map(k => [k, q[k]]));
 // Cuándo se dio una respuesta de antes: la hora que diga el dispositivo, si es de ese día. No vale otra.
 const cuando = (t, dia) => { const de = Date.parse(dia + 'T00:00:00Z') - 2 * 36e5; return Number.isFinite(t) && t >= de && t < de + 864e5 ? t : de + 14 * 36e5; };
 const entrada = r => ({ id: r.id, a: r.a, t: r.t, ...(r.wa != null && { wa: r.wa }), ...(r.esc && { esc: 1 }), ...(r.sab && { sab: r.sab }) });

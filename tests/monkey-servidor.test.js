@@ -1,4 +1,5 @@
 // Sincronización de Monkey en Cloudflare (servidor/src/monkey.js), con SQLite de verdad y Firebase simulado (18/12/2026).
+import {firma,jwk} from './servidor-prueba.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
 import srv from '../servidor/src/index.js';import {JUNTAR_CON,JUNTAR_TRAS,PAGINA} from '../servidor/src/monkey.js';
 
@@ -6,10 +7,7 @@ import srv from '../servidor/src/index.js';import {JUNTAR_CON,JUNTAR_TRAS,PAGINA
 function d1(){const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));let leidas=0;
   const st=(sql,a=[])=>({bind:(...b)=>st(sql,b),_sql:sql,_a:a,first:async()=>{const r=sq.prepare(sql).all(...a);leidas+=r.length;return r[0]??null},all:async()=>{const r=sq.prepare(sql).all(...a);leidas+=r.length;return {results:r}},run:async()=>{sq.prepare(sql).run(...a);return {}}});
   return {sq,leidas:()=>leidas,DB:{prepare:sql=>st(sql),batch:async L=>{sq.exec('BEGIN');try{const out=L.map(s=>({results:sq.prepare(s._sql).all(...s._a)}));sq.exec('COMMIT');return out}catch(e){sq.exec('ROLLBACK');throw e}}}};}
-const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
-const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
-async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
-  return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
+const sesion=firma;
 const FB={};for(const n of [1,2])Object.assign(FB,{[`devices/u${n}`]:{pid:'p'+n,key:'k'+n},[`perfiles/k${n}`]:{pid:'p'+n,nombre:'N'+n},[`devices/u${n}b`]:{pid:'p'+n,key:'k'+n}});
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
 const T=Date.UTC(2026,11,18,16);

@@ -1,13 +1,9 @@
 // Notas del dueño (servidor/src/notas.js), con SQLite real y Firebase simulado.
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
-import srv from '../servidor/src/index.js';
-const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
-const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){sq.prepare(this.s).run(num(this.s,this.a));return {}}});
-const env={DB:{prepare:prep,async batch(L){for(const p of L)await p.run();}}},AHORA=Date.UTC(2026,11,22,10);
-const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
-const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
-async function sesion(uid){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:AHORA/1000-10,exp:AHORA/1000+3600}));return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
+import {baseDatos,firma,jwk} from './servidor-prueba.js';
+import test from 'node:test';import assert from 'node:assert/strict';import srv from '../servidor/src/index.js';
+const {sq,DB}=baseDatos();
+const env={DB},AHORA=Date.UTC(2026,11,22,10);
+const sesion=uid=>firma(uid,AHORA);
 const FB={'devices/u1':{pid:'p1',key:'k1'},'perfiles/k1':{pid:'p1',nombre:'Pedro'},'devices/u2':{pid:'p2',key:'k2'},'perfiles/k2':{pid:'p2',nombre:'Otra'}};
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
 sq.exec("INSERT INTO maz_duenos VALUES ('p1')");

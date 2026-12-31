@@ -1,11 +1,9 @@
 // Pregunta del día corregida en el servidor (servidor/src/dia.js), con SQLite real y Firebase simulado como en test-tab.test.js.
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
-import srv from '../servidor/src/index.js';import {tirada} from '../servidor/src/dia.js';
+import {baseDatos,firma,jwk} from './servidor-prueba.js';
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import srv from '../servidor/src/index.js';import {tirada} from '../servidor/src/dia.js';
 
-const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
-const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){const r=sq.prepare(this.s).run(num(this.s,this.a));return {meta:{changes:Number(r.changes)}}}});
-const env={DB:{prepare:prep,async batch(L){for(const p of L)await p.run();}}};
+const {sq,DB}=baseDatos();
+const env={DB};
 // Miércoles 16/12 a las 12:30 en Madrid: abiertas las de 9 a 12. Ayer, martes, completo.
 const AHORA=Date.UTC(2026,11,16,11,30),HOY='2026-12-16',AYER='2026-12-15';
 const Q=id=>({id,t:'ACS',d:'normal',q:'P'+id,o:['a','b','c'],o4:'d',c:id%3,que:'Q'+id,porque:'X'+id,ojo:'O'+id,rec:'R'+id,ta:'T'+id,fallo:['E0','E1','E2'],cv:['P'],f:'F'});
@@ -13,10 +11,7 @@ for(let id=1;id<=24;id++)sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id
 sq.prepare('INSERT INTO plan VALUES (?,?)').run(AYER,JSON.stringify([1,2,3,4,5,6,7,8,9,10,11,12]));
 sq.prepare('INSERT INTO plan VALUES (?,?)').run(HOY,JSON.stringify([13,14,15,16,17,18,19,20,21,22,23,24]));
 
-const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
-const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
-async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
-  return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
+const sesion=firma;
 const FB={};for(const n of [1,2,3,4,5])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
 const RK={p3:['2026-12-14']};   // semanas de cada uno en rk/todo
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});

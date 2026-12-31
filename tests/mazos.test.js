@@ -1,6 +1,6 @@
 // Mazos de la plataforma, de punta a punta: .apkg inventado → scripts/mazos-servidor.mjs → servidor (SQLite real, Firebase simulado) → Monkey.
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {DatabaseSync} from 'node:sqlite';
-import srv from '../servidor/src/index.js';import {generar} from '../scripts/mazos-servidor.mjs';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,expande,TOPE_NUEVAS} from '../monkey/plataforma.js';import {TOPE} from '../servidor/src/mazos.js';import {datos as datosLarga} from '../monkey/larga.js';
+import {baseDatos,firma,jwk} from './servidor-prueba.js';
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import srv from '../servidor/src/index.js';import {generar} from '../scripts/mazos-servidor.mjs';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,expande,TOPE_NUEVAS} from '../monkey/plataforma.js';import {TOPE} from '../servidor/src/mazos.js';import {datos as datosLarga} from '../monkey/larga.js';
 const LARGA='<!--larga {"p":"¿Está?","e":"Una [escena].","l":["Uno"],"f":[["a",1,""],["b",0,"No."]],"x":["¿Cuál?",["a","b","c"],0]}-->';
 let hay=true;try{await import('fake-indexeddb/auto');}catch{hay=false;}
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mazos-')),AHORA=Date.UTC(2026,11,16,11),DIA=864e5,N=130;
@@ -11,13 +11,9 @@ async function publica(version,cambia=x=>x,quita=[]){const de=path.join(tmp,'apk
   const {blob}=await exportApkg({deckIds:new Set(['d']),decks:[deck],cards,notes:[],templates:[],media,getMedia:async id=>new Blob(['imagen '+id]),today:'2026-01-01'});
   fs.writeFileSync(path.join(de,'Prueba α.apkg'),Buffer.from(await blob.arrayBuffer()));
   return (await generar(de,path.join(tmp,'pub'),{demo:null,elegidos:['Prueba α'],indice:[{nombre:'Prueba α.apkg',mazo:'Prueba α',tipo:'principal',tarjetas:cards.length,version}]}))[0];}
-const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
-const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},_(){return sq.prepare(this.s)},async all(){return {results:this._().all(num(this.s,this.a))}},async first(){return this._().get(num(this.s,this.a))??null},async run(){return this._().run(num(this.s,this.a))}});
-const env={DB:{prepare:prep},ASSETS:{async fetch(u){const f=path.join(tmp,'pub',new URL(u).pathname);return fs.existsSync(f)?new Response(fs.readFileSync(f)):new Response('',{status:404})}}};
-const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
-const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b=x=>Buffer.from(x).toString('base64url');
-async function sesion(uid,ahora){const t=b(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));return t+'.'+b(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))))}
+const {sq,DB}=baseDatos();
+const env={DB,ASSETS:{async fetch(u){const f=path.join(tmp,'pub',new URL(u).pathname);return fs.existsSync(f)?new Response(fs.readFileSync(f)):new Response('',{status:404})}}};
+const sesion=firma;
 const FB={'admins/u9':{pid:'p9'}};for(const n of [1,2,3,9]){FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n};FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n}}
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('{}',{status:404})};
 async function pide(n,ruta,datos,ahora=AHORA){const h={authorization:'Bearer '+await sesion('u'+n,ahora)};

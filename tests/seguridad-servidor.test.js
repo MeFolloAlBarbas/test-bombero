@@ -1,5 +1,6 @@
 // Lo que intentaría alguien con malas intenciones (revisión de seguridad, 25/12/2026): peticiones a la vez para saltarse los topes, soluciones antes de
 // tiempo, perfiles con un identificador puesto a mano, avisos de Stripe desordenados y llenar la base de datos. SQLite real y Firebase simulado.
+import {firma,jwk} from './servidor-prueba.js';
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { DatabaseSync } from 'node:sqlite';
 import srv from '../servidor/src/index.js'; import { TOPE, TOPE_RAP } from '../servidor/src/test.js'; import { TOPE_CLAVES, TOPE_ENVIOS, TOPE_LETRAS } from '../servidor/src/monkey.js';
 import { tirada } from '../servidor/src/dia.js'; import { SIN_ESTUDIAR } from '../servidor/src/mazos.js'; import { TEMAS, EXAMENES, reservada } from '../test-reglas.js'; import { sqlBorrar } from '../scripts/borrar.mjs';
@@ -18,10 +19,7 @@ let id = 0; for (const t of TEMAS) for (let k = 0; k < 30; k++) { id++; sq.prepa
   sq.prepare('INSERT INTO rapidas VALUES (?, ?)').run(id, JSON.stringify({ q: 'R', o: ['a', 'b', 'c'], c: 0 })); sq.prepare('INSERT INTO textos VALUES (?, ?)').run(id, JSON.stringify(['Art. 1', '', 'Ley', 'La {solución}'])); }
 sq.exec(esquema);   // rehace los índices, como cada carga
 
-const par = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
-const jwk = { ...await crypto.subtle.exportKey('jwk', par.publicKey), kid: 'k1' }, b64 = x => Buffer.from(x).toString('base64url');
-async function sesion(uid, ahora) { const t = b64(JSON.stringify({ alg: 'RS256', kid: 'k1' })) + '.' + b64(JSON.stringify({ aud: 'test-bombero-7268b', iss: 'https://securetoken.google.com/test-bombero-7268b', sub: uid, iat: ahora / 1000 - 10, exp: ahora / 1000 + 3600 }));
-  return t + '.' + b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', par.privateKey, new TextEncoder().encode(t)))); }
+const sesion=firma,b64=x=>Buffer.from(x).toString('base64url');
 const FB = {}, persona = (n, pid = 'p' + n) => { FB['devices/u' + n] = { pid, key: 'k' + n }; FB['perfiles/k' + n] = { pid, nombre: 'N' + n }; }; for (let n = 1; n <= 9; n++) persona(n);
 let claves = 0; globalThis.fetch = async u => { u = String(u); if (u.includes('/jwk/')) { claves++; return Response.json({ keys: [jwk] }); } const d = FB[decodeURIComponent(u.split('/documents/')[1])];
   return d ? Response.json({ fields: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, { stringValue: v }])) }) : new Response('{}', { status: 404 }); };

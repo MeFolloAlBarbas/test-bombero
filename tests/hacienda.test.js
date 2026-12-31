@@ -1,4 +1,5 @@
 // Panel → Hacienda: servidor/src/hacienda.js, hacienda-reglas.js y hacienda-libros.js.
+import {baseDatos,firma,jwk} from './servidor-prueba.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,15 +10,11 @@ import { tareas, pendiente, aviso as avisa, plazo, triMas, faltanDe, recargo } f
 import { libro, filasGastos, filasVentas } from '../hacienda-libros.js';
 
 let HOY; const AHORA = Date.UTC(2026, 11, 18, 11), SECRETO = 'whsec_prueba';
-const sq = new DatabaseSync(':memory:'); sq.exec(fs.readFileSync(new URL('../servidor/schema.sql', import.meta.url), 'utf8'));
-const num = (s, a) => Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m => m[1]))].map(n => [`?${n}`, a[n - 1]]));
-const prep = s => ({ s, a: [], bind(...a) { return { ...this, a }; }, _() { return sq.prepare(this.s); }, async all() { return { results: this._().all(num(this.s, this.a)) }; }, async first() { return this._().get(num(this.s, this.a)) ?? null; }, async run() { return this._().run(num(this.s, this.a)); } });
-const env = { DB: { prepare: prep, async batch(L) { for (const x of L) await x.run(); } }, STRIPE_SECRET: 'sk_test_x', STRIPE_WEBHOOK_SECRET: SECRETO };
+const {sq,DB}=baseDatos();
+const env = { DB, STRIPE_SECRET: 'sk_test_x', STRIPE_WEBHOOK_SECRET: SECRETO };
 
 // Firebase simulado: u1 tiene el perfil protegido con Google; u2 no.
-const par = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
-const jwk = { ...await crypto.subtle.exportKey('jwk', par.publicKey), kid: 'k1' }, b = x => Buffer.from(x).toString('base64url');
-async function sesion(uid) { const t = b(JSON.stringify({ alg: 'RS256', kid: 'k1' })) + '.' + b(JSON.stringify({ aud: 'test-bombero-7268b', iss: 'https://securetoken.google.com/test-bombero-7268b', sub: uid, iat: HOY / 1000 - 10, exp: HOY / 1000 + 3600 })); return t + '.' + b(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', par.privateKey, new TextEncoder().encode(t)))); }
+const sesion=uid=>firma(uid,HOY);
 const FB = { 'duenos/p1': { uid: 'u1' } }; for (const n of [1, 2]) { FB[`devices/u${n}`] = { pid: 'p' + n, key: 'k' + n }; FB[`perfiles/k${n}`] = { pid: 'p' + n, nombre: 'N' + n }; }
 const aStripe = [];
 globalThis.fetch = async (u, o = {}) => {

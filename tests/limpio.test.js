@@ -1,6 +1,6 @@
 // Juego limpio (servidor/src/limpio.js): qué salta y, sobre todo, qué no. SQLite real y Firebase simulado, como en open.test.js.
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
-import srv from '../servidor/src/index.js';import {calcados,aciertaFuera} from '../servidor/src/limpio.js';import {TEMAS} from '../test-reglas.js';
+import {baseDatos,firma,jwk} from './servidor-prueba.js';
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import srv from '../servidor/src/index.js';import {calcados,aciertaFuera} from '../servidor/src/limpio.js';import {TEMAS} from '../test-reglas.js';
 
 // Azar repetible.
 const azar=n=>()=>{n|=0;n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
@@ -18,15 +18,12 @@ test('fallos calcados: quien copia sale; en 40 Open de gente honrada, casi nadie
 test('salir de la página solo cuenta si acierta bastante más que sin salir',()=>{
   assert.equal(aciertaFuera(14,15,60,100),true);assert.equal(aciertaFuera(9,15,60,100),false);assert.equal(aciertaFuera(5,6,70,100),false,'pocas');assert.equal(aciertaFuera(20,21,1,2),true);assert.equal(aciertaFuera(6,6,3,3),false);});
 
-const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
-const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){const r=sq.prepare(this.s).run(num(this.s,this.a));return {meta:{changes:Number(r.changes)}}}});
-const env={DB:{prepare:prep,async batch(L){for(const p of L)await p.run()}}},H=(d,h,m=0)=>Date.UTC(2027,0,d,h-1,m);
+const {sq,DB}=baseDatos();
+const env={DB},H=(d,h,m=0)=>Date.UTC(2027,0,d,h-1,m);
 let id=0;for(const t of TEMAS)for(let k=0;k<6;k++){id++;sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,q:`P${id}`,o:['a','b','c'],c:id%3,t,src:{m:'x'}}))}
 sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
 for(let d=4;d<=28;d++)sq.prepare('INSERT INTO plan VALUES (?,?)').run(`2027-01-${String(d).padStart(2,'0')}`,JSON.stringify(Array.from({length:12},(_,h)=>(d-4)*7+h+1)));
-const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']),jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
-async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))))}
+const sesion=firma;
 const FB={'admins/u9':{pid:'p9'}};for(let n=1;n<=9;n++){FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n};FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n}}
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
 async function pide(n,ruta,datos,ahora,est=200){const h={authorization:'Bearer '+await sesion('u'+n,ahora)},r=await srv.fetch(datos?new Request('https://x'+ruta,{method:'POST',headers:h,body:JSON.stringify({yo:'p'+n,...datos})}):new Request(`https://x${ruta}?yo=p${n}`,{headers:h}),env,{},()=>ahora),j=await r.json();assert.equal(r.status,est,JSON.stringify(j));return j}

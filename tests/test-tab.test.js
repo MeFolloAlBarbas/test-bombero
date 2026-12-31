@@ -1,6 +1,6 @@
 // Pestaña Test: reglas (test-reglas.js), servidor (servidor/src/test.js, con SQLite real y Firebase simulado) y sus puntos para la carta.
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
-import '../progreso.js';import '../cartas.js';
+import {baseDatos,firma,jwk} from './servidor-prueba.js';
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import '../progreso.js';import '../cartas.js';
 import srv from '../servidor/src/index.js';import {TOPE,TOPE_RAP,TEXTO_LIMITE,NUEVAS_SEMANA} from '../servidor/src/test.js';import {TEMA,RAP} from '../servidor/src/demo.js';
 import {EXAMENES,BLOQUES,TEMAS,EN_ESPERA,CUANTAS,temaDe,reservada,cola,elegir,corregir,puntua,flojos,duelo,duResponde,duTanda} from '../test-reglas.js';
 
@@ -68,20 +68,15 @@ test('puntos de la carta: por día y sin perder nada entre dispositivos',()=>{
   const f=globalThis.Progreso.fusionar,A={test:{1:['a',1,1]}},B={test:{2:['b',1,1]}};assert.deepEqual(f(A,B).test,f(B,A).test);assert.ok(!('test' in f({},{})));});
 
 // ---- Servidor
-const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
-const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){const r=sq.prepare(this.s).run(num(this.s,this.a));return {...r,meta:{changes:Number(r.changes)}}}});
-const env={DB:{prepare:prep}},AHORA=Date.UTC(2026,11,18,11),DIA=864e5;
+const {sq,DB}=baseDatos();
+const env={DB},AHORA=Date.UTC(2026,11,18,11),DIA=864e5;
 let id=0;const pon=x=>{id++;sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,d:'normal',q:`P${id}`,o:['a','b','c'],c:id%3,o4:'d',que:'',porque:'',ojo:'',rec:'',f:'',src:{m:'x'},dt:['z'],...x}));return id;};
 for(const t of TEMAS)for(let k=0;k<30;k++)pon({t});
 for(const [i,t] of EXAMENES.bcm.TEMAS.entries())for(let k=1;k<=12;k++)sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(901000+i*1000+k,JSON.stringify({id:901000+i*1000+k,t,q:'P',o:['a','b','c','d'],c:3,porque:'',rec:'',f:'',src:{m:'cm'}}));
 const especial=pon({t:'ACS',int:1}),manana=pon({t:'ACS'}),ayer=pon({t:'ACS',ex:1}),hoy=pon({t:'ACS'}),fuera=pon({t:'ACS',ex:1,fuera:'2026-12-18'});
 sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));   // rehace el índice, como cada carga
 for(const [f,ids] of [['2026-12-17',[ayer]],['2026-12-18',[hoy]],['2026-12-19',[manana]]])sq.prepare('INSERT INTO plan VALUES (?,?)').run(f,JSON.stringify(ids));
-const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
-const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
-async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
-  return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
+const sesion=firma;
 const FB={'admins/u9':{pid:'p9'}};for(const n of [1,2,9]){FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n};FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n}}
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
 async function pide(n,ruta,datos,ahora=AHORA,est=200){const h={authorization:'Bearer '+await sesion('u'+n,ahora)};

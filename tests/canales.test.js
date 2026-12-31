@@ -1,14 +1,9 @@
 // De dónde llega la gente nueva (25/12/2026): suma por canal y paso, sin guardar quién (servidor/src/canales.js, con SQLite real y Firebase simulado).
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
-import srv from '../servidor/src/index.js';
-const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
-const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){return sq.prepare(this.s).run(num(this.s,this.a))}});
-const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
-const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
-async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
-  return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
-const env={DB:{prepare:prep}},HOY=Date.UTC(2027,0,20,11),FB={'admins/u9':{pid:'persona9'}};for(const n of [1,9]){FB[`devices/u${n}`]={pid:'persona'+n,key:'k'+n};FB[`perfiles/k${n}`]={pid:'persona'+n,nombre:'N'+n}}
+import {baseDatos,firma,jwk} from './servidor-prueba.js';
+import test from 'node:test';import assert from 'node:assert/strict';import srv from '../servidor/src/index.js';
+const {sq,DB}=baseDatos();
+const sesion=firma;
+const env={DB},HOY=Date.UTC(2027,0,20,11),FB={'admins/u9':{pid:'persona9'}};for(const n of [1,9]){FB[`devices/u${n}`]={pid:'persona'+n,key:'k'+n};FB[`perfiles/k${n}`]={pid:'persona'+n,nombre:'N'+n}}
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
 const pide=async(uid,datos)=>{const headers=uid?{authorization:'Bearer '+await sesion(uid,HOY)}:{};return srv.fetch(datos?new Request('https://x/canal',{method:'POST',headers,body:JSON.stringify(datos)}):new Request('https://x/canal?yo=persona'+uid?.slice(1),{headers}),env,{},()=>HOY)};
 const suma=async(de,dia,paso,est=200)=>assert.equal((await pide('anonimo',{de,dia,paso})).status,est,[de,dia,paso].join());

@@ -1,18 +1,13 @@
 // El widget de Android (servidor/src/widget.js), con SQLite real y Firebase simulado.
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
-import srv from '../servidor/src/index.js';
-const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
-const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){const r=sq.prepare(this.s).run(num(this.s,this.a));return {meta:{changes:Number(r.changes)}}}});
-const env={DB:{prepare:prep,async batch(L){for(const p of L)await p.run();}}};
+import {baseDatos,firma,jwk} from './servidor-prueba.js';
+import test from 'node:test';import assert from 'node:assert/strict';import srv from '../servidor/src/index.js';
+const {sq,DB}=baseDatos();
+const env={DB};
 const AHORA=Date.UTC(2026,11,16,9,30),HOY='2026-12-16',H=36e5;   // miércoles, 10:30 en Madrid
 for(let id=1;id<=24;id++)sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,t:'ACS',q:'<b>P'+id+'</b> &lt; 3',o:['a','b','c'],c:0,que:'Q',porque:'X',rec:'<mark>R'+id+'</mark>',...(id===24&&{iv:1})}));
 sq.prepare('INSERT INTO plan VALUES (?,?)').run(HOY,JSON.stringify([13,14,15,16,17,18,19,20,21,22,23,24]));sq.prepare('INSERT INTO plan VALUES (?,?)').run('2026-12-17',JSON.stringify([1,2,3,4,5,6,7,8,9,10,11,12]));
 sq.exec("INSERT INTO maz_duenos VALUES ('p1'); INSERT INTO maz_duenos VALUES ('p3')");
-const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
-const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
-async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
-  return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
+const sesion=firma;
 const FB={};for(const n of [1,2,3])FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n},FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n};
 // Marta, 5 netas; Rubén, 0,34; Zoe, -0,99. «fuera» ya no está en el ranking. La correcta es siempre la 0.
 for(const [p,n,A] of [['x','Marta',[0,0,0,0,0,null]],['y','Rubén',[0,1,1]],['z','Zoe',[1,2,1]],['fuera','Expulsado',[0,0,0,0,0,0,0]]]){sq.prepare('INSERT INTO com_gente (uid,pid,nombre,t) VALUES (?,?,?,1)').run('u'+p,p,n);A.forEach((a,i)=>sq.prepare('INSERT INTO dia_resp (pid,dia,hora,id,a,t) VALUES (?,?,?,?,?,1)').run(p,'2026-12-14',9+i,1+i,a));}

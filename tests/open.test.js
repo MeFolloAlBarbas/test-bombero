@@ -1,6 +1,6 @@
 // Open (18/12/2026): fechas (dia.js), nota con reserva (test-reglas.js) y servidor (servidor/src/open.js, con SQLite real y Firebase simulado).
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {DatabaseSync} from 'node:sqlite';
-import '../dia.js';
+import {baseDatos,firma,jwk} from './servidor-prueba.js';
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import '../dia.js';
 import srv from '../servidor/src/index.js';
 import {TEMAS,corregirOpen,hojaEquipo} from '../test-reglas.js';
 const Dia=globalThis.Dia;
@@ -20,16 +20,11 @@ test('examen del equipo: dos aciertos, acierto; dos fallos, fallo aunque no coin
   assert.deepEqual(hojaEquipo([[0,0,0,n,2,n,1],[0,0,1,n,2,1,2],[0,1,2,1,n,0,n]],c),[0,0,-1,n,2,n,-1],'trío');
   assert.deepEqual(corregirOpen([0,-1,null,...Array(92).fill(0)],Array(95).fill(0)),{ok:88,ko:1,bl:1,nota:9.74},'el -1 resta como cualquier fallo');});
 
-const sq=new DatabaseSync(':memory:');sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
-const num=(s,a)=>Object.fromEntries([...new Set([...s.matchAll(/\?(\d+)/g)].map(m=>m[1]))].map(n=>[`?${n}`,a[n-1]]));
-const prep=s=>({s,a:[],bind(...a){return {...this,a}},async all(){return {results:sq.prepare(this.s).all(num(this.s,this.a))}},async first(){return sq.prepare(this.s).get(num(this.s,this.a))??null},async run(){return sq.prepare(this.s).run(num(this.s,this.a))}});
-const env={DB:{prepare:prep,async batch(L){sq.exec('BEGIN');try{for(const x of L)await x.run();sq.exec('COMMIT')}catch(e){sq.exec('ROLLBACK');throw e}}}},H=(d,h,m=0)=>Date.UTC(2027,0,d,h-1,m);   // hora de Madrid en enero
+const {sq,DB}=baseDatos();
+const env={DB},H=(d,h,m=0)=>Date.UTC(2027,0,d,h-1,m);   // hora de Madrid en enero
 let id=0;for(const t of TEMAS)for(let k=0;k<6;k++){id++;sq.prepare('INSERT INTO preguntas VALUES (?,?)').run(id,JSON.stringify({id,q:`P${id}`,o:['a','b','c'],c:id%3,t,que:'Q',porque:'P',ojo:'O',rec:'R',f:'F',src:{m:'x'},dt:['z']}))}
 sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));   // rehace el índice, como cada carga
-const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
-const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
-async function sesion(uid,ahora){const t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
-  return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
+const sesion=firma;
 const FB={'admins/u9':{pid:'p9'}};for(const n of [1,2,3,9]){FB[`devices/u${n}`]={pid:'p'+n,key:'k'+n};FB[`perfiles/k${n}`]={pid:'p'+n,nombre:'N'+n}}
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
 async function pide(n,ruta,datos,ahora,est=200){const h=n?{authorization:'Bearer '+await sesion('u'+n,ahora)}:{};

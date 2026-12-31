@@ -1,5 +1,6 @@
 // Sincronización de Monkey con la nube de Cloudflare (18/12): el cliente de verdad (monkey/sync.js) contra el servidor de verdad
 // (servidor/src/monkey.js) sobre SQLite, y Firestore simulado para el paso desde Firebase.
+import {firma,jwk} from './servidor-prueba.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSync,historialPorDias} from '../monkey/sync.js';
@@ -46,10 +47,7 @@ import {DatabaseSync} from 'node:sqlite';import fsn from 'node:fs';import srvCF 
 function d1(){const sq=new DatabaseSync(':memory:');sq.exec(fsn.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));
   const st=(sql,a=[])=>({bind:(...b)=>st(sql,b),_sql:sql,_a:a,first:async()=>sq.prepare(sql).all(...a)[0]??null,all:async()=>({results:sq.prepare(sql).all(...a)}),run:async()=>{sq.prepare(sql).run(...a);return {}}});
   return {sq,DB:{prepare:sql=>st(sql),batch:async L=>{sq.exec('BEGIN');try{const out=L.map(s=>({results:sq.prepare(s._sql).all(...s._a)}));sq.exec('COMMIT');return out}catch(e){sq.exec('ROLLBACK');throw e}}}};}
-const par=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
-const jwk={...await crypto.subtle.exportKey('jwk',par.publicKey),kid:'k1'},b64=x=>Buffer.from(x).toString('base64url');
-async function sesion(uid){const ahora=Date.now(),t=b64(JSON.stringify({alg:'RS256',kid:'k1'}))+'.'+b64(JSON.stringify({aud:'test-bombero-7268b',iss:'https://securetoken.google.com/test-bombero-7268b',sub:uid,iat:ahora/1000-10,exp:ahora/1000+3600}));
-  return t+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',par.privateKey,new TextEncoder().encode(t))));}
+const sesion=uid=>firma(uid,Date.now());
 const FB={'devices/uA':{pid:'p',key:'k'},'devices/uB':{pid:'p',key:'k'},'devices/uC':{pid:'p',key:'k'},'perfiles/k':{pid:'p',nombre:'Pedro'}};
 globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.json({keys:[jwk]});const d=FB[decodeURIComponent(u.split('/documents/')[1])];return d?Response.json({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{stringValue:v}]))}):new Response('',{status:404})};
 // Lo mismo que window.MonkeyNube en index.html: añade yo y la sesión, y da error con el texto del servidor.
