@@ -6,6 +6,7 @@ import { TEMA_BCM, BIENVENIDA_BCM } from './demo.js';
 import { porTemaDe } from './test.js';
 import { duAcaba, apuntaVista } from './duelo.js';
 import { SOLUCION, tirada } from './dia.js';
+import { responde, comodin } from './respuesta.js';
 import { suma, puntosDe } from './nivel.js';
 import { atenderDesempateBcm } from './desempate-bcm.js';
 import { EXAMENES } from '../../test-reglas.js';
@@ -123,39 +124,28 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
     return { dia: fecha, r: t, com: await comodines(db, pid) };
   }
   if (metodo !== 'POST' || ruta !== '/responder' && ruta !== '/comodin') throw new Fallo(404, 'no encontrado');
-  const h = b.hora, o = b.o, i = Dia.HORAS.indexOf(h);
-  if (b.dia !== fecha) throw new Fallo(409, 'Este día ya ha terminado: la pregunta solo se podía responder ese día.');
-  if (!ids || i < 0) throw new Fallo(400, 'Esa hora no existe.');
-  if (h > hora) throw new Fallo(403, 'Esa pregunta aún no ha salido.');
-  if (ruta === '/responder' && o !== null && !(Number.isInteger(o) && o >= 0 && o < 4)) throw new Fallo(400, 'Respuesta no válida.');
-  const [q] = await trae(db, [ids[i]]); if (!q) throw new Fallo(404, 'No se encuentra la pregunta.');
-  if (ruta === '/responder' && b.id != null && b.id !== q.id) throw new Fallo(409, 'Esta pregunta ha cambiado. Vuelve a abrirla.');
-  const mia = () => db.prepare('SELECT id, a FROM bcm_dia_resp WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first(), gastado = () => db.prepare('SELECT t, x FROM bcm_gasto WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first();
-  // Escudo o 50/50, uno por pregunta y antes de responderla. El 50/50 tacha dos de las tres falsas.
-  if (ruta === '/comodin') {
-    if (!['esc', 'f50'].includes(b.t)) throw new Fallo(400, 'Datos no válidos.');
-    if (await mia()) throw new Fallo(409, 'Esa pregunta ya está respondida.');
-    if (!await gastado()) {
-      const x = b.t === 'f50' ? JSON.stringify([0, 1, 2, 3].filter(v => v !== q.c).sort(() => Math.random() - 0.5).slice(0, 2)) : null;
-      // Se cuentan y se gasta en una sola orden: a la vez en dos preguntas, uno ganado valía dos veces.
-      await db.prepare(`INSERT INTO bcm_gasto (pid, dia, hora, t, x) SELECT ?1, ?2, ?3, ?4, ?5 WHERE (SELECT COUNT(*) FROM bcm_tir WHERE pid = ?1 AND r = ?6) > (SELECT COUNT(*) FROM bcm_gasto WHERE pid = ?1 AND t = ?4)
-        ON CONFLICT DO NOTHING`).bind(pid, fecha, h, b.t, x, Object.keys(PREMIO).find(r => PREMIO[r] === b.t)).run();
-    }
-    const g = await gastado(); if (!g) throw new Fallo(403, 'No te quedan comodines de ese tipo.'); if (g.t !== b.t) throw new Fallo(409, 'En esa pregunta ya has usado un comodín.');
-    return { t: g.t, ...(g.t === 'f50' && { x: JSON.parse(g.x) }), com: await comodines(db, pid) };
-  }
-  const g = await gastado(), salva = g?.t === 'esc' && o !== null && o !== q.c;
-  const repetida = async () => { await conVotos(db, [q]); return { ya: true, e: entrada(await mia(), await gastado()), q, x: await puntosDe(db, pid), sem: await notaSemana(db, pid, fecha, hora) }; };
-  if (await mia()) return repetida();
-  const r = await db.prepare('INSERT INTO bcm_dia_resp (pid, dia, hora, id, a, ok, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING').bind(pid, fecha, h, q.id, salva ? null : o, o === null || salva ? null : o === q.c ? 1 : 0, ahora).run();
-  if (!r.meta?.changes) return repetida();   // dos dispositivos a la vez: vale la primera, y la otra no va a Test ni al duelo
-  if (salva) await db.prepare('UPDATE bcm_gasto SET x = ?4 WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h, JSON.stringify(o)).run();
-  if (o !== null) await db.prepare(`INSERT INTO bcm_dia_conteo (id, o${o}) VALUES (?1, 1) ON CONFLICT (id) DO UPDATE SET o${o} = o${o} + 1`).bind(q.id).run();   // o: ya comprobado, de 0 a 3
+  const gastado = h => db.prepare('SELECT t, x FROM bcm_gasto WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first();
+  const T = {   // lo propio de la Comunidad al responder (respuesta.js)
+    ids: () => ids, pregunta: async id => (await trae(db, [id]))[0], conteo: 'bcm_dia_conteo',
+    mia: async h => { const r = await db.prepare('SELECT id, a FROM bcm_dia_resp WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first(); return r && entrada(r, await gastado(h)); },
+    gasto: async h => { const g = await gastado(h); return g && { t: g.t, x: g.x && JSON.parse(g.x) }; },
+    guarda: async (h, q, e) => {
+      const r = await db.prepare('INSERT INTO bcm_dia_resp (pid, dia, hora, id, a, ok, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING').bind(pid, fecha, h, q.id, e.a, e.a === null ? null : e.a === q.c ? 1 : 0, e.t).run();
+      if (r.meta?.changes && 'wa' in e) await db.prepare('UPDATE bcm_gasto SET x = ?4 WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h, JSON.stringify(e.wa)).run();
+      return !!r.meta?.changes;
+    },
+    // Se cuentan y se gasta en una sola orden: a la vez en dos preguntas, uno ganado valía dos veces.
+    gasta: (h, t, x) => db.prepare(`INSERT INTO bcm_gasto (pid, dia, hora, t, x) SELECT ?1, ?2, ?3, ?4, ?5 WHERE (SELECT COUNT(*) FROM bcm_tir WHERE pid = ?1 AND r = ?6) > (SELECT COUNT(*) FROM bcm_gasto WHERE pid = ?1 AND t = ?4)
+        ON CONFLICT DO NOTHING`).bind(pid, fecha, h, t, x && JSON.stringify(x), Object.keys(PREMIO).find(r => PREMIO[r] === t)).run(),
+  };
+  if (ruta === '/comodin') return { ...await comodin(T, b, { fecha, hora, opciones: 4 }), com: await comodines(db, pid) };
+  const o = b.o, { ya, e, q } = await responde(T, b, { db, fecha, hora, ahora });
   await conVotos(db, [q]);
+  if (ya) return { ya, e, q, x: await puntosDe(db, pid), sem: await notaSemana(db, pid, fecha, hora) };
   // Cuenta también en Test: acertarla allí antes de 21 días no vuelve a sumar en el ranking, y el fallo va a su duelo.
   if (o !== null) await apuntaVista(db, pid, q.id, o === q.c, Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5));
   // Los fallos y las en blanco (-1), al duelo desde mañana, como en el Ayuntamiento.
   await duAcaba(db, y, 'bcm', Dia.keyOf(Dia.parse(fecha) + 864e5), (await porTemaDe(env, fecha, ahora)).ap, [q.id], [o ?? -1], [q.c]);
   const lleno = (await db.prepare('SELECT COUNT(*) AS n FROM bcm_dia_resp WHERE dia = ?1 AND pid = ?2').bind(fecha, pid).first()).n === Dia.HORAS.length;
-  return { e: entrada(await mia(), await gastado()), q, sem: await notaSemana(db, pid, fecha, hora), x: await suma(db, pid, (o === q.c ? 10 : 0) + (lleno ? 20 : 0)) };
+  return { e, q, sem: await notaSemana(db, pid, fecha, hora), x: await suma(db, pid, (o === q.c ? 10 : 0) + (lleno ? 20 : 0)) };
 }
