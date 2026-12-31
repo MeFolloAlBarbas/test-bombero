@@ -2840,7 +2840,7 @@ async function rachaPantalla(){run=null;homeBtn.hidden=true;
 let VG=null;const traeVg=unaVez(()=>import('./viga-pantalla.js?v='+APPV));
 addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#viga"]'))traeVg().catch(()=>{})},{passive:true});
 async function vigaPantalla(){run=null;homeBtn.hidden=true;
-  if(!VG&&!await abrePantalla(async()=>{const m=await traeVg();return VG??=m.crear({app,cruz:CRUZ})},()=>location.hash==='#viga','Abriendo la viga…','No se ha podido abrir la viga.',vigaPantalla))return;
+  if(!VG&&!await abrePantalla(async()=>{const m=await traeVg();return VG??=m.crear({app,cruz:CRUZ,comparte})},()=>location.hash==='#viga','Abriendo la viga…','No se ha podido abrir la viga.',vigaPantalla))return;
   if(location.hash==='#viga')VG.abrir()}
 // En Hoy, donde estaba el regalo (Pedro, 25/12, 17:41): la llama con las dos medias caras y los días. Con varias, la que más prisa tiene. Lo del día solo vale si es de hoy.
 function rachaIcono(){return '';/* fuera de Hoy mientras se arregla (Pedro, 25/12, 18:11) */if(OPOID!=='madrid'||!haySesion())return '';const d=rdDato(),hoy=madrid().key,v=d?.hoy===hoy,he=heHecho(),desc=dow(hoy)===0||!hasDay(hoy);
@@ -3272,7 +3272,7 @@ function repasoLista(){
     repasoLista.L=L;repasoLista.falta=falta}
   return [...tarjetasLista().map(x=>({c:'tj',id:'q:'+x.q.id,tema:x.q.t,t:caraFallo(x),img:!!qimg(x.q),ver:()=>verFallo(x)})),...repasoLista.L];
 }
-const vigaFila=()=>OPOID==='madrid'?`<a href="#viga"><span>La viga<small>Cómo mejorar en la prueba de la maza</small></span>${FLE}</a>`:'';
+const vigaFila=()=>OPOID==='madrid'?`<a href="#viga"><span>Cómo follarte la viga<small>Técnica y entreno para la prueba de la maza</small></span>${FLE}</a>`:'';
 const repasoFila=()=>`<a href="#repaso"><span>Repaso<small>Erratas, parecidos, normas y lo que guardas</small></span><small>${repasoLista().length||''}</small>${FLE}</a>`;
 // Una de Repaso en la portada, en un orden distinto cada día. Las que llevan imagen, solo en la lista: aquí no caben.
 // Las cortas primero (Pedro, 23/12: «las largas hacen que quede todo feo»); las largas, en medio: hacia delante o hacia atrás, se ven antes todas las cortas.
