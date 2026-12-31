@@ -829,14 +829,15 @@ header .tabs{left:0;top:0;bottom:0;width:232px;box-sizing:border-box;flex-direct
 header .tabs a,header .tabs a[aria-current]{min-height:52px;gap:15px;padding:0 14px;border-radius:12px;font-size:17px;text-align:left;color:var(--ink)}
 header .tabs a[aria-current]{font-weight:700}header .tabs a:hover{background:var(--card)}
 header .tabs a[href="#perfil"]{margin-top:auto}
+header .tabs a[href$="test"]::before{margin-inline:-5px}   /* «90/0» es más ancho que los demás iconos: que no empuje su nombre */
 /* Apartados de Monkey, bajo su nombre (Pedro, 22/12) */
 .mk-lat[hidden]{display:none}.mk-lat:not([hidden]),.mk-va{position:relative;display:flex;flex-direction:column;margin:0 0 6px 27px;border-left:1px solid var(--line)}
 .mk-va{position:absolute;left:16px;right:16px;pointer-events:none}
 :is(.mk-lat,.mk-va) button{height:40px;white-space:nowrap;padding:0 12px 0 20px;border:0;border-radius:0 10px 10px 0;background:none;color:var(--mut);font:400 15.5px var(--bt);text-align:left;cursor:pointer}.mk-lat button:hover{color:var(--ink);background:var(--card)}
-:is(.mk-lat,.mk-va) button[aria-current]{position:relative;color:var(--ink);font-weight:600}:is(.mk-lat,.mk-va) button[aria-current]::after{content:"";position:absolute;left:-2px;top:9px;width:3px;height:22px;border-radius:2px;background:var(--nvac)}
+:is(.mk-lat,.mk-va) button[aria-current]{position:relative;color:var(--ink);font-weight:600}:is(.mk-lat,.mk-va) button[aria-current]::after{content:"";position:absolute;left:-2px;top:50%;translate:0 -50%;width:3px;height:22px;border-radius:2px;background:var(--nvac)}
 body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area) .mk-lat,body.tt-r .mk-lat{display:none}
 body:has(.monkey-app[data-aviso="1"]) .mk-lat [data-sec=settings]::before{content:"";float:right;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#e0a43a}
-@media(max-height:660px){:is(.mk-lat,.mk-va) button{height:33px}:is(.mk-lat,.mk-va) button[aria-current]::after{top:6px}}
+@media(max-height:660px){:is(.mk-lat,.mk-va) button{height:33px}}
 body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area){padding-left:76px}
 body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area) header .tabs{width:76px;padding-inline:14px}
 body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area) header .tabs a{width:48px;min-height:48px;padding:0;gap:0;justify-content:center;font-size:0}
@@ -1821,7 +1822,7 @@ const conTest=()=>OPOID==='madrid'&&(!!PIDT()||invitado())&&(testSi()||demoTest(
 const MQ_ANCHO=matchMedia('(min-width:1000px)');
 // Apartados de Monkey bajo su nombre, en el menú lateral del ordenador. Pulsan el botón de la fila de Monkey (secsHTML, en monkey/main.js); si aún
 // no está, Monkey lo abre al terminar de cargar. Se pintan aquí para que estén desde el primer momento y el menú no dé un salto.
-const MK_LAT=[['library','Mazos'],['search','Buscar'],['tarjetas','Tarjetas'],['plan','Tu plan'],['statistics','Cómo vas'],['settings','Ajustes']];
+const MK_LAT=[['library','Mazos'],['plan','Tu plan'],['statistics','Cómo vas'],['tarjetas','Tarjetas'],['search','Buscar'],['settings','Ajustes']];
 window.MkLateral=(cual='library')=>{const L=[...document.querySelectorAll('.mk-lat button')],de=L.find(b=>b.hasAttribute('aria-current')),a=L.find(b=>b.dataset.sec===cual);if(!a||a===de)return;de?.removeAttribute('aria-current');a.setAttribute('aria-current','page');desliza(de,a,'::after')};
 // Los apartados se despliegan (Pedro, 24/12): lo de debajo se aparta deslizándose, ellos entran en cascada y los que se van se funden (.mk-va, una copia).
 // Solo transform y opacity: Monkey carga a la vez y, animando la altura, iría a tirones.
