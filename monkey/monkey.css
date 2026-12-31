@@ -793,7 +793,8 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-quedan span{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--mut)}
 .monkey-app .mk-quedan button{flex:none}
 .monkey-app .mk-fin :is(.mk-primary,.mk-secondary),.monkey-app .mk-quedan button{border-radius:999px;padding-inline:20px}
-.monkey-app .mk-tem{color:var(--nvac)}.monkey-app .mk-tem:disabled{visibility:hidden}
+/* Con su nombre: el libro solo no decía a dónde lleva (Pedro, 31/12) */
+.monkey-app .mk-est-cab .mk-tem{position:relative;display:flex;align-items:center;gap:7px;width:auto;height:36px;min-height:36px;margin:4px 4px 4px 0;padding:0 14px 0 11px;border-radius:999px;background:color-mix(in srgb,var(--nvac) 18%,var(--card));color:var(--nvac);font:600 15px/1 var(--bt)}.mk-tem b{font-weight:600}.mk-tem::after{content:"";position:absolute;inset:-4px 0}@media(hover:hover){.monkey-app .mk-est-cab .mk-tem:hover:not(:disabled){background:color-mix(in srgb,var(--nvac) 28%,var(--card));color:var(--nvac)}}.monkey-app .mk-tem:disabled{visibility:hidden}
 /* Cómo funciona Monkey (guia.js, 30/12): a pantalla completa en el móvil y en una hoja fija en el ordenador, para que los botones no cambien de sitio. */
 .monkey-app .mk-guia>section{display:flex;overflow:hidden;flex-direction:column;box-sizing:border-box;width:100%;height:100%;padding:max(8px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));background:var(--bg,#fff);color:var(--ink,#222)}
 @media(min-width:600px){.monkey-app .mk-guia>section{width:480px;height:min(720px,calc(100dvh - 32px));padding:12px 28px 24px;border:1px solid var(--mk-line);border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}}
