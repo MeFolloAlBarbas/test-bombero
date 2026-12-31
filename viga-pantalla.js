@@ -69,13 +69,13 @@ const papel=(()=>{let d='';for(let x=50;x<=330;x+=10)d+=`M${x} -40V250`;for(let 
 const e=(x,y,L,px,py,der,m)=>{const s=m?'m':'';return `<text class="${s}" x="${x}" y="${y}">${L.map((t,i)=>`<tspan x="${x}" dy="${i?13:0}">${t}</tspan>`).join('')}</text><path class="c${m?' cm':''}" d="M${der?x-4:x} ${der?y-3:y+L.length*13-8}${der?'':`h${Math.max(...L.map(t=>t.length))*5}`}L${px} ${py}"/><circle class="p${m?' pm':''}" cx="${px}" cy="${py}" r="2.200"/>`};
 const arco=()=>{let d='';for(let u=.62;u<1;u+=.01){const [x,y]=cabezaMaza(u);d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
 const COTAS=[
-  ()=>`<path class="c" stroke-dasharray="4 3" d="M${CARA+.5} 172V236"/>${e(58,158,['Talones, un poco','detrás de la cara'],190,227)}${e(58,96,['Lumbares y','femorales'],184,119,0,1)}`,
-  ()=>`${e(58,104,['Glúteos'],172,134,0,1)}${e(58,68,['Espalda alta'],201,94,0,1)}${e(270,152,['Resbala','un palmo'],249,128,1)}${e(244,186,['Fija'],222,132,1)}`,
-  ()=>`<path class="c" stroke-dasharray="4 3" d="${arco()}"/>${[.62,.70,.76,.80,.91,.955].map((u,i)=>{const [x,y,a]=cabezaMaza(u);return `<rect opacity="${.35+i*.1}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})" x="-3.700" y="-8.500" width="7.400" height="17" rx="1.300" fill="none" stroke="var(--nvac)" stroke-width="1.200"/>`}).join('')}${e(58,96,['Dorsales'],194,109,0,1)}${e(58,132,['Abdomen'],192,136,0,1)}<path class="c" stroke-dasharray="4 3" d="M176 138V78"/><path class="c" d="M176 90A49 49 0 0 1 199 96"/><text class="t" x="181" y="83">50°</text>`,
+  ()=>`<path class="c" stroke-dasharray="4 3" d="M${CARA+.5} 172V236"/>${e(58,158,['Talones, un poco','detrás de la cara'],190,227)}${e(58,96,['Lumbares y','femorales'],184,119,0,1)}<path class="c" stroke-dasharray="4 3" d="M170 138V76"/><path class="c" d="M170 88A54 54 0 0 1 211 107"/><text class="t" x="176" y="81">50°</text>`,
+  ()=>`${e(58,104,['Glúteos'],180,134,0,1)}${e(58,68,['Espalda alta'],198,92,0,1)}${e(276,122,['Resbala','un palmo'],248,93,1)}${e(254,168,['Fija'],225,120,1)}`,
+  ()=>`<path class="c" stroke-dasharray="4 3" d="${arco()}"/>${[.62,.70,.76,.80,.91,.955].map((u,i)=>{const [x,y,a]=cabezaMaza(u);return `<rect opacity="${.35+i*.1}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})" x="-3.700" y="-8.500" width="7.400" height="17" rx="1.300" fill="none" stroke="var(--nvac)" stroke-width="1.200"/>`}).join('')}${e(58,96,['Dorsales'],189,122,0,1)}${e(58,140,['Cuádriceps'],196,163,0,1)}${e(58,176,['Rodillas','dobladas'],208,184)}`,
   ()=>`${e(58,164,['Primero,','la viga'],120,203)}${e(262,206,['Después,','el pie'],218,226,1)}`];
 const COTAS_MAL=[
   ()=>`${e(262,176,['Delante de','los pies'],234,204,1)}${e(58,96,['Lumbares,','de más'],186,119)}`,
-  ()=>`${e(262,64,['Demasiado','alta'],246,34,1)}${e(58,68,['Hombros'],192,86)}`,
+  ()=>`${e(262,64,['Demasiado','alta'],204,38,1)}${e(58,68,['Hombros'],190,88)}`,
   ()=>`${e(58,96,['Tronco','quieto'],186,110)}${e(238,176,['Todo a','los brazos'],222,112,1)}`,
   ()=>`${e(232,186,['Apoyada','y empujando'],180,214,1)}<path class="c" stroke-width="2" d="M150 192H112"/><path class="p" d="M104 192l11-5.500v11z"/>`];
 
@@ -105,7 +105,7 @@ export function crear(h){
     <h3>Plana, siempre</h3><p>Se oye: plana suena seco; de canto, a roce.</p><div class="vg-2"><div><div class="vg-lam">${contacto()}</div><p><b>Plana</b>Toda la cara empuja y la viga sale recta</p></div><div><div class="vg-lam">${contacto(1)}</div><p><b>De canto</b>La maza gira, la viga se tuerce y roza el carril</p></div></div>${fuentes()}`}
   function ataTecnica(){const s=$('.vg-d'),fondo=`<path class="q" d="${papel}"/>`,carril='<rect x="0" y="226" width="360" height="10" fill="var(--ace2)"/><path fill="var(--line)" d="M0 236h360v1.500H0z"/>';let u=PARADA[fase];   // golpes dados y por dónde va el siguiente
     const pon=(v,q)=>{u=v;const x=estado(v);let m='';for(let k=(x.d*(Math.floor(v)+x.paso))%10-10;k<380;k+=10)m+=`M${k.toFixed(1)} 229v3.500`;s.innerHTML=fondo+golpe(x,undefined,'',!q)+carril+`<path d="${m}" stroke="var(--surf)" opacity=".7"/>`+(q?COTAS[fase]():'')};
-    const ponMal=(k,q)=>{const a=estado(u),b=ERRORES[fase],c=CARA-a.av+a.d*a.paso,z=(m,n)=>m+(n-m)*k,act={};for(const g of new Set([...Object.keys(a.act),...Object.keys(b.act)]))act[g]=z(a.act[g]||0,b.act[g]||0);s.innerHTML=fondo+golpe({p:a.p.map((v,i)=>z(v,b.p[i])),act,imp:z(a.imp,0),pies:a.pies.map(q=>q.map(v=>z(v,0)))},z(c,b.cara))+carril+(q?`<g class="mal">${COTAS_MAL[fase]()}</g>`:'')};
+    const ponMal=(k,q)=>{const a=estado(u),b=ERRORES[fase],c=CARA-a.av+a.d*a.paso,z=(m,n)=>m+(n-m)*k,act={};for(const g of new Set([...Object.keys(a.act),...Object.keys(b.act)]))act[g]=z(a.act[g]||0,b.act[g]||0);s.innerHTML=fondo+golpe({p:a.p.map((v,i)=>z(v,b.p[i])),act,pies:a.pies.map(q=>q.map(v=>z(v,0)))},z(c,b.cara))+carril+(q?`<g class="mal">${COTAS_MAL[fase]()}</g>`:'')};
     // Hasta la postura elegida se llega siguiendo el golpe, nunca marcha atrás. vueltas: golpes enteros de más. Los rótulos, solo con el dibujo quieto.
     const va=(vueltas,ms)=>{const a=PARADA[fase],de=u,l=((a-de)%1+1)%1+vueltas;if(quieto())return pon(de+l,1);mueve('g',ms*Math.max(l,.15),k=>pon(de+l*k,k===1))},cambia=()=>{marca('[data-e]',mal);marca('[data-f]',fase);$('.vg-x').innerHTML=texto()};
     pon(u,1);
