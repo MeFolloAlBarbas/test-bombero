@@ -157,6 +157,7 @@ Como mucho hay un botón principal por pantalla.
 
 ## Registro de cambios
 
+- **31/12/2026 · Tablas en Monkey** (`.mk-tb`, Pedro: «prefiero las tablas»): una línea bajo las puertas, sin caja. Dentro, los temas en una fila de texto con la raya de siempre (en el móvil se desliza) y las tablas sin recuadros: línea fina cada cinco filas, números en 600 alineados a la derecha, cabecera que se queda arriba al bajar y fila que se marca al tocarla. En `--nvac`, lo que ya está en una tarjeta.
 - **30/12/2026 · Después de responder, primero lo que se aprende** (Pedro): en Hoy y en Test al practicar, el enunciado baja a 16 px y apagado, con lo que lo decide en su color (`--cv`, sin subrayar); quedan solo la buena y la marcada; el truco va grande y sin caja, y el porqué, ya abierto. Lo que estaba se desliza a su sitio (`deslizar`). En simulacros, repasos y días anteriores, como antes.
 - **25/12/2026 · Monkey, sin restos del diseño anterior** (Pedro: «busca más cosas que se quedasen sin rediseñar»): la cabecera del estudio también al editar, crear, sincronizar, abrir un bloque o una extensión y acabar un mazo; las ventanas de importar, con los colores de la web (antes grises, también de día); los menús de cuatro o más opciones, en filas; fuera las mayúsculas de los avisos.
 - **24/12/2026 · Sin cuenta** (`.iv*`): la portada es la primera pregunta; al acabar, la cifra grande, la tira y el botón de Google relleno con `--ink` (el único así: es lo que se pide). Arriba a la derecha, «Entrar» en texto en vez de la foto. El PIN, plegado.
