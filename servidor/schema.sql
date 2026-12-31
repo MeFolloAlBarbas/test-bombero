@@ -83,6 +83,8 @@ CREATE TABLE IF NOT EXISTS escenas (id INTEGER NOT NULL, n INTEGER NOT NULL, j T
 CREATE TABLE IF NOT EXISTS dia_pasos (pid TEXT NOT NULL, dia TEXT NOT NULL, hora INTEGER NOT NULL, n INTEGER NOT NULL, a INTEGER NOT NULL, PRIMARY KEY (pid, dia, hora, n));
 CREATE TABLE IF NOT EXISTS dia_tir (pid TEXT NOT NULL, dia TEXT NOT NULL, r TEXT NOT NULL, PRIMARY KEY (pid, dia));
 CREATE TABLE IF NOT EXISTS dia_gasto (pid TEXT NOT NULL, k TEXT NOT NULL, t TEXT NOT NULL, x TEXT, PRIMARY KEY (pid, k));
+-- Cuántos han marcado cada opción de cada pregunta de Hoy, sin saber quién (31/12/2026). Antes, en Firestore («votos»): allí queda lo contado hasta entonces y lo de quien no tiene cuenta, y se suma.
+CREATE TABLE IF NOT EXISTS dia_conteo (id INTEGER PRIMARY KEY, o0 INTEGER NOT NULL DEFAULT 0, o1 INTEGER NOT NULL DEFAULT 0, o2 INTEGER NOT NULL DEFAULT 0, o3 INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dia_traspaso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
 -- El widget de Android (25/12/2026, servidor/src/widget.js): cod, lo que se escribe en Perfil; h, la huella de su llave (NULL hasta que el widget se presenta).
 CREATE TABLE IF NOT EXISTS widgets (cod TEXT PRIMARY KEY, pid TEXT NOT NULL, h TEXT, t INTEGER NOT NULL);
@@ -161,7 +163,7 @@ CREATE TABLE IF NOT EXISTS canales (dia TEXT NOT NULL, de TEXT NOT NULL, paso TE
 -- ({i: su posición, porque}), aparte para que no viaje con ellas antes del ranking. Y la que señala cada uno al terminar.
 CREATE TABLE IF NOT EXISTS open_preguntas (fecha TEXT NOT NULL, n INTEGER NOT NULL, j TEXT NOT NULL, PRIMARY KEY (fecha, n));
 CREATE TABLE IF NOT EXISTS open_senaladas (fecha TEXT NOT NULL, pid TEXT NOT NULL, i INTEGER NOT NULL, por TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (fecha, pid));
--- Votación del Open (25/12/2026): 0, todos contra todos; 1, en equipos de 3.
+-- RETIRADA el 31/12/2026 (Pedro): ya no se escribe ni se lee. Votación del Open (25/12/2026): 0, todos contra todos; 1, en equipos de 3.
 CREATE TABLE IF NOT EXISTS open_votos (pid TEXT PRIMARY KEY, v INTEGER NOT NULL, t INTEGER NOT NULL);
 -- Equipos del Open: en cuál está cada uno. El equipo es su código, el del enlace; sin nadie dentro, no existe.
 CREATE TABLE IF NOT EXISTS open_equipos (pid TEXT PRIMARY KEY, codigo TEXT NOT NULL, t INTEGER NOT NULL);

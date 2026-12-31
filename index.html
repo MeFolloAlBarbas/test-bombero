@@ -3524,14 +3524,16 @@ async function readmitir(pid){
   const n=d.exists()&&Cuenta.norm(d.data().nombre||'');if(n)await fs.setDoc(fs.doc(db,'nombres',n),{creado:Date.now()}).catch(()=>{});   // lo recupera; si ya lo usa otro, las reglas no dejan pisarlo
 }
 // ===== porcentajes de respuesta de todos =====
+// Con cuenta los cuenta el servidor al responder y solo los da después (31/12). En Firestore queda lo contado hasta entonces y lo de quien no tiene cuenta: se suman.
 async function votar(qid,o){
-  const yo=PID||(FS&&invitado()?'i-'+FS.uid:'');if(!FS||!yo)return;const {fs,db}=FS;   // sin cuenta también se vota (Pedro, 27/12): uno por sesión anónima
+  if(!FS||!invitado())return;const yo='i-'+FS.uid,{fs,db}=FS;   // sin cuenta también se vota (Pedro, 27/12): uno por sesión anónima
   try{const b=fs.writeBatch(db);b.set(fs.doc(db,'votos',String(qid),'quien',yo),{});b.set(fs.doc(db,'votos',String(qid)),{['o'+o]:fs.increment(1)},{merge:true});await b.commit()}catch(e){}
 }
 // mia: lo que ha respondido quien mira. Si su voto no ha llegado a la nube, sin contarlo aquí acertaba y veía un 0 % en la correcta (Pedro, 24/12).
-async function votosEn(els,qid,mia=Object.values(S.daily).flatMap(d=>Object.values(d||{})).find(e=>e?.id==qid)?.a){
+async function votosEn(els,qid,mia=Object.values(S.daily).flatMap(d=>Object.values(d||{})).find(e=>e?.id==qid)?.a,del=null){
   if(!els.length)return;let v={};const est=byId(qid)?.est;
-  try{if(FS){const sn=await FS.fs.getDoc(FS.fs.doc(FS.db,'votos',String(qid)));if(sn.exists())v={...sn.data()}}}catch(e){if(!est)return}
+  const [a,b]=await Promise.allSettled([FS?FS.fs.getDoc(FS.fs.doc(FS.db,'votos',String(qid))):null,del||(invitado()?null:diaApi('/votos?id='+qid).then(x=>x.v))]);
+  if(a.status==='rejected'&&b.status==='rejected'&&!est)return;if(a.value?.exists())v={...a.value.data()};(b.value||[]).forEach((n,i)=>{if(n)v['o'+i]=(v['o'+i]||0)+n});
   if(mia!=null&&!v['o'+mia])v['o'+mia]=1;
   const tot=[0,1,2,3].reduce((t,i)=>t+(v['o'+i]||0),0);
   // q.est: lo que se acierta en preguntas parecidas de Hoy (mismo tema y dificultad), repartido entre las opciones (suma 100), y cuántas respuestas hay detrás. Solo hasta tener 20 respuestas de verdad, siempre con su aviso y sin mezclarlas (Pedro, 24/12).
@@ -3597,11 +3599,11 @@ async function answer(o){
     if(run!==r){if(!(S.daily[k]||{})[h]){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save()}return}   // se salió antes de la contestación: el servidor ya la tiene, aquí también
     {const cw=document.getElementById('cw');if(cw)cw.remove()}
     if(x.ya){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save();aviso('Ya la respondiste en otro dispositivo');go('dia-'+k);return}
-    answerYa(o,x.e);return;
+    answerYa(o,x.e,x.v);return;
   }
   answerYa(o);
 }
-function answerYa(o,ent){
+function answerYa(o,ent,del){
   const {q}=run.qs[run.i],blank=o===null,ok=o===q.c,antes=cartasHay()?miNivel():null;
   if(run.mode==='dia'){
     const {k,h}=run.ctx;
@@ -3616,7 +3618,7 @@ function answerYa(o,ent){
   save();if(run.mode==='dia')flushCloud();
   const pts=suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   pintaResp(q,o,{texto:pts,res:run.escFail?chu(`<strong>El escudo te ha salvado</strong>. ${pts}`,'manc','sola'):undefined,
-    votos:els=>{if(!suelta)(run.mode==='dia'&&!blank?votar(q.id,o):Promise.resolve()).finally(()=>votosEn(els,q.id,o))},
+    votos:els=>{if(!suelta)(run.mode==='dia'&&!blank?votar(q.id,o):Promise.resolve()).finally(()=>votosEn(els,q.id,o,del))},
     boton:suelta?'Seguir':pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sigue:()=>{location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')}});
   subeNivel(antes);
 }

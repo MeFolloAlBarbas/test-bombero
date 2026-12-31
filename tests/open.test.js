@@ -58,14 +58,6 @@ test('servidor: apuntarse antes; examen de 10:00 a 20:00, una vez, sin la buena 
   assert.equal((await pide(3,'/ranking?fecha=2027-01-30',null,H(30,21))).yo,null);
   const m=await pide(0,'',null,H(31,10));assert.equal(m.fecha,'2027-02-27');assert.equal(m.anterior,'2027-01-30');});
 
-test('votación del Open: un voto por persona, que se puede cambiar; el recuento, solo a quien ha votado; se cierra al acabar el último día',async()=>{
-  const T=Date.UTC(2027,0,10,22,59);await pide(0,'/voto',null,T,401);
-  assert.deepEqual(await pide(1,'/voto',null,T),{v:null});for(const v of [2,'1',null])await pide(1,'/voto',{v},T,400);
-  assert.deepEqual(await pide(1,'/voto',{v:0},T),{v:0,n:[1,0]});await pide(2,'/voto',{v:1},T);assert.deepEqual(await pide(3,'/voto',null,T),{v:null},'sin votar no se ve cómo va');
-  assert.deepEqual(await pide(1,'/voto',{v:1},T),{v:1,n:[0,2]},'cambia el suyo, no suma otro');
-  await pide(1,'/votos',null,T,403);assert.deepEqual((await pide(9,'/votos',null,T)).lista.map(x=>x.nombre+x.v).sort(),['N11','N21'],'quién ha votado qué, solo al administrador');
-  await pide(3,'/voto',{v:0},T+6e4,409);assert.deepEqual((await pide(1,'/voto',null,T+6e4)).n,[0,2]);});
-
 test('equipos: se cierran al empezar el primero; a las 21:00, dúos y tríos aparte, y las votaciones, solo a los suyos',async()=>{
   const f='2027-03-27',A=(h,m=0)=>Date.UTC(2027,2,27,h-1,m),eq=async(n,ruta,datos,ahora,est=200)=>{const r=await srv.fetch(new Request('https://x/equipo'+ruta,{method:'POST',headers:{authorization:'Bearer '+await sesion('u'+n,ahora)},body:JSON.stringify({yo:'p'+n,...datos})}),env,{},()=>ahora),j=await r.json();assert.equal(r.status,est,JSON.stringify(j));return j};
   const {equipo}=await eq(1,'/modo',{n:3},A(9));assert.equal(equipo.n,3);await eq(2,'/unirse',{c:equipo.codigo},A(9));await eq(3,'/unirse',{c:equipo.codigo},A(9));

@@ -27,9 +27,6 @@ function panelCopia(L){const c=document.getElementById('panCopia'),r=document.ge
 async function panelCanales(){let r;try{r=(await servidorApi('/canal',null,'')).lista}catch(e){return}const el=document.getElementById('panCanales');if(!el||!r.length)return;
   const N={directo:'Directo',invita:'Enlaces de invitar',otro:'Otro',wa:'WhatsApp',tg:'Telegram',ig:'Instagram',tt:'TikTok',ca:'Cartel',ac:'Academia',fi:'Físicas',te:'Temario',go:'Buscadores'},nom=d=>(N[d]||N[d.slice(0,2)]||d)+(/\d/.test(d)?' '+d.slice(2):'');
   el.innerHTML=`<h3>De dónde llegan<small>Gente nueva, 8 semanas</small></h3><div class="pan-v">${r.map(x=>`<p><b>${esc(nom(x.de))}: ${x.llega}</b><br>${x.responde} responden, ${x.cuenta} crean cuenta${x.antes?`, vuelven ${x.vuelve} de ${x.antes}`:''}</p>`).join('')}</div>`}
-// Quién ha votado qué en la votación del Open (Pedro, 25/12, 11:55).
-async function panelVotos(){let r;try{r=(await servidorApi('/open/votos',null,'')).lista}catch(e){return}const el=document.getElementById('panVotos');if(!el||!r.length)return;
-  el.innerHTML=`<h3>Votación del Open<small>${r.length} ${r.length===1?'persona':'personas'}</small></h3><div class="pan-v">${['Todos contra todos','En equipos de 3'].map((t,k)=>{const L=r.filter(x=>x.v===k);return `<p><b>${t}: ${L.length}</b>${L.length?'<br>'+L.map(x=>esc(x.nombre)).join(', '):''}</p>`}).join('')}</div>`}
 function panelAdmin(L,st){
   const now=madrid(),today=now.key,m=monday(today),wk=weekDays(m);
   const open=dow(today)!==0&&hasDay(today)?hrs(today).filter(h=>abre(h)<=now.hour).length:0;
@@ -115,7 +112,7 @@ async function admin(msg){
 function pintaPanel(L,st,BQ,msg){
   const P=panelAdmin(L,st);pintaPanel.de=JSON.stringify(P)+BQ.length;
   P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
-  P.personas='<div id="panLimpio"></div><div id="panCanales"></div><div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div><h3>De quién es una copia</h3><p class="note">Pega aquí el texto de una tarjeta que haya aparecido fuera. Solo sirve si se copió el texto, no con capturas ni si se escribió a mano.</p><textarea id="panCopia" rows="2" aria-label="Texto de la tarjeta copiada" placeholder="Pega el texto" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);font:16px/1.4 var(--bt);resize:vertical"></textarea><p class="note" id="panCopiaR" role="status"></p>'+P.personas;
+  P.personas='<div id="panLimpio"></div><div id="panCanales"></div><div id="panDemos"></div><div id="panTopes"></div><h3>De quién es una copia</h3><p class="note">Pega aquí el texto de una tarjeta que haya aparecido fuera. Solo sirve si se copió el texto, no con capturas ni si se escribió a mano.</p><textarea id="panCopia" rows="2" aria-label="Texto de la tarjeta copiada" placeholder="Pega el texto" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);font:16px/1.4 var(--bt);resize:vertical"></textarea><p class="note" id="panCopiaR" role="status"></p>'+P.personas;
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
   <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
@@ -155,7 +152,7 @@ function pintaPanel(L,st,BQ,msg){
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{if(b.dataset.s==='hacienda')return go('hacienda');PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;entra(app.querySelector('.pan>section:not([hidden])'),0,8);elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
-  panelLimpio();panelCanales();panelVotos();panelDemos();panelTopes(L);panelCopia(L);
+  panelLimpio();panelCanales();panelDemos();panelTopes(L);panelCopia(L);
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);

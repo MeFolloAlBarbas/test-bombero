@@ -92,6 +92,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
       return responder({ st: (await semana(db, m, hasta < dom ? hasta : dom, ahora)).st });
     }
     const pregunta = async id => JSON.parse((await db.prepare('SELECT j FROM preguntas WHERE id = ?1').bind(id).first())?.j || 'null');
+    const conteo = async id => { const x = await db.prepare('SELECT o0, o1, o2, o3 FROM dia_conteo WHERE id = ?1').bind(id).first(); return x ? [x.o0, x.o1, x.o2, x.o3] : [0, 0, 0, 0]; };
     const estreno = async () => (await db.prepare('SELECT dia FROM dia_nuevo WHERE pid = ?1').bind(pid).first())?.dia;
     // Las de bienvenida, como /datos: solo las horas abiertas y sin solución. Antes de su día, todas cerradas. Pasado, null.
     async function bienvenida(dia) {
@@ -132,6 +133,15 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
       const ids = [...new Set([...nuevas.results, ...corregidas.results].map(x => x.id))];
       const banco = ids.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all()).results.map(x => JSON.parse(x.j)) : [];
       return responder({ hasta: fecha, c: ultima?.n || 0, banco });
+    }
+    // Cuántos han marcado cada opción: solo de una ya respondida o de un día pasado.
+    if (req.method === 'GET' && ruta === '/votos') {
+      const id = +url.searchParams.get('id'); if (!Number.isInteger(id)) throw new Fallo(400, 'Datos no válidos.');
+      if (!await db.prepare('SELECT 1 AS si FROM dia_resp WHERE pid = ?1 AND id = ?2 LIMIT 1').bind(pid, id).first()) {
+        const van = (await db.prepare('SELECT ids FROM plan WHERE fecha >= ?1').bind(fecha).all()).results.flatMap(x => JSON.parse(x.ids));
+        if (BIENVENIDA.includes(id) || van.includes(id) || !await db.prepare('SELECT 1 AS si FROM plan p, json_each(p.ids) i WHERE i.value = ?1 LIMIT 1').bind(id).first()) throw new Fallo(403, 'Respóndela primero.');
+      }
+      return responder({ v: await conteo(id) });
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
 
@@ -175,8 +185,8 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
       const r = await db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, wa, esc, sab, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT DO NOTHING')
         .bind(pid, fecha, h, q.id, e.a, e.wa ?? null, e.esc ? 1 : 0, e.sab ?? null, e.t).run();
       if (!r.meta?.changes && r.changes !== 1) { const otra = await mia(h); if (otra) return responder({ ya: true, e: entrada(otra), sol: sol(q) }); }   // dos dispositivos a la vez: vale la primera
-      await Promise.all([apuntaAparato(db, pid, b.ap, ahora), apuntaDia(db, pid, fecha, h, b.f)]);
-      return responder({ e, sol: sol(q) });
+      await Promise.all([apuntaAparato(db, pid, b.ap, ahora), apuntaDia(db, pid, fecha, h, b.f), o !== null && db.prepare(`INSERT INTO dia_conteo (id, o${o}) VALUES (?1, 1) ON CONFLICT (id) DO UPDATE SET o${o} = o${o} + 1`).bind(q.id).run()]);
+      return responder({ e, sol: sol(q), v: await conteo(q.id) });
     }
 
     // Una decisión de la intervención: sin `o`, por dónde va. Con el primer fallo ya queda respondida (fallada), para que dejarla a medias no la salve; se puede acabar igual.

@@ -44,6 +44,13 @@ test('responder: solo hoy, con la hora abierta, una vez; devuelve la solución',
   assert.deepEqual(Object.keys((await pide(2,'')).e),[],'cada uno ve lo suyo');
   await pide(2,'/responder',{dia:HOY,hora:9,o:0},{yo:'p1',est:403});});
 
+test('porcentajes: cuántos han marcado cada opción, solo tras responder o de un día pasado; en blanco y repetida no cuentan',async()=>{
+  assert.deepEqual((await pide(1,'/votos?id=13')).v,[0,1,0,0],'la suya de antes; en blanco no suma');assert.deepEqual((await pide(1,'/votos?id=14')).v,[0,0,0,0]);
+  await pide(2,'/votos?id=13',null,{est:403});await pide(2,'/votos?id=17',null,{est:403});await pide(2,'/votos?id=9999',null,{est:403});await pide(2,'/votos?id=x',null,{est:400});
+  const {BIENVENIDA:B}=await import('../servidor/src/dia.js');await pide(2,'/votos?id='+B[0],null,{est:403});
+  assert.deepEqual((await pide(2,'/votos?id=1')).v,[0,0,0,0],'la de ayer, sí');
+  assert.deepEqual((await pide(5,'/responder',{dia:HOY,hora:9,o:1})).v,[0,2,0,0],'con la respuesta llega el recuento, la suya incluida');await pide(5,'/responder',{dia:HOY,hora:9,o:0});assert.deepEqual((await pide(5,'/votos?id=13')).v,[0,2,0,0]);});
+
 test('tirada: la del servidor, la misma que antes calculaba la web; el domingo no hay',async()=>{
   const r=await pide(2,'/tirada',{});assert.equal(r.r,await tirada('p2',HOY));
   await pide(2,'/tirada',{},{ahora:Date.UTC(2026,11,20,11),est:403});});
