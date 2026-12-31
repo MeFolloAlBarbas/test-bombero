@@ -5,6 +5,7 @@ import { Fallo, quien, esAdmin, semanasRk, sinCuenta } from './persona.js';
 import { semana } from './semana.js';
 import { atenderHoyBcm, sinCuentaBcm } from './hoy-bcm.js';
 import { BIENVENIDA, GANCHO } from './demo.js';
+import { apuntaAparato, apuntaDia } from './limpio.js';
 export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo', 'te', 'oj', 'est', 'cv'];   // lo que no viaja de una pregunta de hoy hasta responderla
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
 const PRIMER_DIA = '2026-11-20';
@@ -174,6 +175,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
       const r = await db.prepare('INSERT INTO dia_resp (pid, dia, hora, id, a, wa, esc, sab, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT DO NOTHING')
         .bind(pid, fecha, h, q.id, e.a, e.wa ?? null, e.esc ? 1 : 0, e.sab ?? null, e.t).run();
       if (!r.meta?.changes && r.changes !== 1) { const otra = await mia(h); if (otra) return responder({ ya: true, e: entrada(otra), sol: sol(q) }); }   // dos dispositivos a la vez: vale la primera
+      await Promise.all([apuntaAparato(db, pid, b.ap, ahora), apuntaDia(db, pid, fecha, h, b.f)]);
       return responder({ e, sol: sol(q) });
     }
 

@@ -2825,7 +2825,7 @@ async function paginaTemario(){run=null;homeBtn.hidden=true;const k=location.has
   if(location.hash!==k)return;app.innerHTML=`<section class="cam">${cab}${h}</section>`;if(foco){app.querySelector('.cam nav [aria-current]').focus({preventScroll:true});for(const x of app.querySelectorAll('.cam>nav~*'))entra(x,pags.indexOf(k)?28:-28)}llegaViaje(app,app.querySelectorAll('.cam>:not(h2)'))}
 async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
   if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
-  if(!OPEN&&!(OPEN=await abrePantalla(async()=>(await traeOpen()).crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:()=>'https://mefollolaviga.es/open',equipo:()=>eqDato()?(eqDato().n===2?'Mi dúo':'Mi trío'):modDato()?.n===1?'Vas en Solo · Cambiar':'Elegir Solo, Dúos o Tríos',reglas:reglasOpen,entregado:()=>traeCartas(),
+  if(!OPEN&&!(OPEN=await abrePantalla(async()=>(await traeOpen()).crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:()=>'https://mefollolaviga.es/open',equipo:()=>eqDato()?(eqDato().n===2?'Mi dúo':'Mi trío'):modDato()?.n===1?'Vas en Solo · Cambiar':'Elegir Solo, Dúos o Tríos',reglas:reglasOpen,entregado:()=>traeCartas(),aparato,fuera:FUERA,cuenta:()=>PID,
       api:(r,d)=>servidorApi('/open'+r,d,'El Open no responde ahora.'),
       publico:async()=>{let r;try{r=await apiFetch('/open',{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'El Open no responde ahora.');return j},
       leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')}),()=>location.hash==='#open','Abriendo el Open…','No se ha podido abrir el Open.',openPantalla)))return;
@@ -3376,6 +3376,7 @@ function show(){
   document.getElementById('blank').onclick=()=>answer(null);
   avisoQ();
   if(run.mode==='dia'&&run.ctx){
+    if(!invitado())FUERA.mira(fueraDia());
     const id=run.ctx.k+'-'+run.ctx.h,t=(S.tach||{})[id];
     const tachar=xs=>xs.forEach(v=>{const b=app.querySelector(`#ops .op[data-o="${v}"]`);if(b)b.classList.add('tach')});
     if(t)tachar(t);
@@ -3571,6 +3572,18 @@ function fiesta(k){
 // Pregunta del día (12/12): antes de guardar se mira la cuenta un momento (como mucho 1,5 s) por si esa hora ya se respondió
 // en otro dispositivo; si es así, no vale una segunda respuesta. Y la respuesta se sube enseguida para que los demás la vean.
 // Desde el 19/12 la corrige el servidor (/dia/responder): la respuesta y la explicación no están en el navegador hasta responder.
+// Juego limpio (31/12): cuánto se sale de la página con una pregunta sin responder delante. Va al servidor con la respuesta y solo lo ve el administrador (servidor/src/limpio.js).
+// Se guarda en el navegador, por si se cierra la web entretanto. Menos de 5 s no cuenta. q: «cuenta|día|cuál».
+const FUERA=(()=>{let q='';const lee=()=>{try{return JSON.parse(lsGet('fuera'))||{}}catch(e){return {}}},pon=x=>lsSet('fuera',JSON.stringify(x));
+  const sale=fijo=>{if(!q)return;const x=lee();if(!x.q)pon({...x,q,t:Date.now(),...(fijo&&{fijo:1})});else if(fijo)pon({...x,fijo:1})};   // fijo: sigue en la web, pero en otra pantalla; no se acaba al tocar
+  const vuelve=ya=>{const x=lee();if(!x.q||!ya&&(x.fijo||document.hidden||!document.hasFocus()))return;const s=Math.round((Date.now()-x.t)/1e3),d=x.d||{};if(s>=5){const [n,m]=d[x.q]||[0,0];d[x.q]=[n+1,m+s]}pon({d})};
+  document.addEventListener('visibilitychange',()=>document.hidden?sale():vuelve());addEventListener('blur',()=>sale());addEventListener('focus',()=>vuelve());
+  addEventListener('hashchange',()=>setTimeout(()=>{if(q&&!run&&location.hash!=='#open')sale(1)}));
+  return {sale,mira(n){vuelve(true);q=n;const d=lee().d;if(n&&d){const hoy='|'+madrid().key+'|';for(const k in d)if(!k.includes(hoy))delete d[k];pon({d})}},de:n=>lee().d?.[n],
+    todas:p=>Object.fromEntries(Object.entries(lee().d||{}).filter(([k])=>k.startsWith(p)).map(([k,v])=>[k.slice(p.length),v]))}})();
+// Un número al azar de este navegador: dice si dos cuentas responden desde el mismo sitio. No sale de ningún dato del aparato.
+const aparato=()=>{try{return localStorage.getItem('bm-aparato')||(localStorage.setItem('bm-aparato',crypto.randomUUID()),localStorage.getItem('bm-aparato'))}catch(e){return ''}};
+const fueraDia=()=>`${PID}|${run.ctx.k}|${run.ctx.h}`;
 async function answer(o){
   if(run&&run.mode==='dia'&&run.ctx){
     if(run.va)return;const r=run,{k,h}=r.ctx,{q}=r.qs[r.i];
@@ -3578,9 +3591,9 @@ async function answer(o){
     if((S.daily[k]||{})[h]){go('dia-'+k);return}
     const bs=app.querySelectorAll('#ops .op,#blank');r.va=true;bs.forEach(b=>b.disabled=true);
     const toc=app.querySelector(o===null?'#blank':`#ops .op[data-o="${o}"]`);toc?.classList.add('va');   // la tocada se marca ya: corregirla tarda lo que tarde el servidor
-    let x;try{x=invitado()?{e:Dia.responder({},k,h,{id:q.id,opcion:o,correcta:q.c}),sol:Object.fromEntries(['c','que','porque','ojo','rec','ta','fallo','te','oj','est','cv'].filter(z=>z in q).map(z=>[z,q[z]]))}:await diaApi('/responder',{dia:k,hora:h,id:q.id,o,...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
+    let x;try{x=invitado()?{e:Dia.responder({},k,h,{id:q.id,opcion:o,correcta:q.c}),sol:Object.fromEntries(['c','que','porque','ojo','rec','ta','fallo','te','oj','est','cv'].filter(z=>z in q).map(z=>[z,q[z]]))}:await diaApi('/responder',{dia:k,hora:h,id:q.id,o,ap:aparato(),f:FUERA.de(`${PID}|${k}|${h}`),...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
     catch(e){r.va=false;toc?.classList.remove('va');if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)recargarDatos().then(()=>SOLUCIONES.traerHoy());return}
-    toc?.classList.remove('va');SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
+    FUERA.mira('');toc?.classList.remove('va');SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
     if(run!==r){if(!(S.daily[k]||{})[h]){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save()}return}   // se salió antes de la contestación: el servidor ya la tiene, aquí también
     {const cw=document.getElementById('cw');if(cw)cw.remove()}
     if(x.ya){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save();aviso('Ya la respondiste en otro dispositivo');go('dia-'+k);return}

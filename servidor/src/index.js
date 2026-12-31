@@ -14,6 +14,7 @@ import { atenderFotos } from './fotos.js'; // /fotos: las miniaturas de perfil
 import { atenderCartas } from './cartas.js'; // /cartas: las que se ganan por entrar en una fecha
 import { atenderDia, SOLUCION } from './dia.js'; // /dia: responder la pregunta del día, tirada y comodines
 import { atenderCanal } from './canales.js'; // /canal: de dónde llega la gente nueva y hasta dónde sigue
+import { atenderLimpio } from './limpio.js'; // /limpio: señales de trampas, para el Panel
 import { atenderPago } from './pago.js'; // /pago: Stripe
 import { quien } from './persona.js';
 import { atenderWidget } from './widget.js'; // /widget: el widget de Android
@@ -107,6 +108,7 @@ export default {
     if (url.pathname === '/fotos' && req.method === 'POST') return atenderFotos(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (url.pathname === '/cartas') return atenderCartas(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/monkey(\/|$)/.test(url.pathname)) return atenderMonkey(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });
+    if (url.pathname === '/limpio' && req.method === 'GET') return atenderLimpio(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (url.pathname === '/canal') return atenderCanal(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/pago(\/|$)/.test(url.pathname)) return atenderPago(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status), origenes: ORIGENES });
     if (/^\/mazos(\/|$)/.test(url.pathname)) return atenderMazos(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status), cabeceras: cabeceras(req) });

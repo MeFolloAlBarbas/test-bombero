@@ -14,6 +14,10 @@ async function panelDemos(){let r;try{r=await window.MonkeyMazos('/demos')}catch
 async function panelTopes(L){let r;try{r=(await window.MonkeyMazos('/descargas')).lista}catch(e){return}const el=document.getElementById('panTopes');if(!el)return;
   const A=r.filter(x=>x.mazos+x.test>=3);
   el.innerHTML=`<h3>Cerca del tope diario<small>Días, de 14</small></h3>${A.length?`<div class="pf-lista">${A.map(x=>`<div>${esc((L.find(p=>p.pid===x.pid)||{}).n||x.pid)}<span>${[x.mazos&&'Tarjetas '+x.mazos,x.test&&'Test '+x.test].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`:'<p class="note">Nadie ha llegado 3 días o más.</p>'}`}
+// Juego limpio (31/12): señales de trampas en Hoy y en el último Open. Es para mirar, no una prueba: aquí no se expulsa a nadie.
+async function panelLimpio(){let r;try{r=await servidorApi('/limpio',null,'')}catch(e){return}const el=document.getElementById('panLimpio');if(!el)return;
+  const parte=(t,L,no)=>`<p><b>${t}</b></p>${L.length?L.map(x=>`<p>${esc(x.nombre)}<br>${x.por.map(esc).join('<br>')}</p>`).join(''):`<p>${no}</p>`}`;
+  el.innerHTML=`<h3>Juego limpio<small>Para mirar, no es una prueba</small></h3><div class="pan-v">${parte('Hoy, últimos 28 días',r.hoy,'Nada raro.')}${r.fecha?parte(`Open del ${+r.fecha.slice(8)}/${+r.fecha.slice(5,7)}`,r.open,'Nada raro.'):''}</div>`}
 // De qué cuenta salió un texto copiado de los mazos (30/12): solo viajan las marcas, no el texto.
 function panelCopia(L){const c=document.getElementById('panCopia'),r=document.getElementById('panCopiaR');if(!c)return;
   c.oninput=async()=>{const t=c.value;if(!t.trim()){r.textContent='';return}const M=[...new Set(t.match(/[\u200c\u200d\u2060]{16}/g)||[])].slice(0,60);
@@ -111,7 +115,7 @@ async function admin(msg){
 function pintaPanel(L,st,BQ,msg){
   const P=panelAdmin(L,st);pintaPanel.de=JSON.stringify(P)+BQ.length;
   P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
-  P.personas='<div id="panCanales"></div><div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div><h3>De quién es una copia</h3><p class="note">Pega aquí el texto de una tarjeta que haya aparecido fuera. Solo sirve si se copió el texto, no con capturas ni si se escribió a mano.</p><textarea id="panCopia" rows="2" aria-label="Texto de la tarjeta copiada" placeholder="Pega el texto" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);font:16px/1.4 var(--bt);resize:vertical"></textarea><p class="note" id="panCopiaR" role="status"></p>'+P.personas;
+  P.personas='<div id="panLimpio"></div><div id="panCanales"></div><div id="panVotos"></div><div id="panDemos"></div><div id="panTopes"></div><h3>De quién es una copia</h3><p class="note">Pega aquí el texto de una tarjeta que haya aparecido fuera. Solo sirve si se copió el texto, no con capturas ni si se escribió a mano.</p><textarea id="panCopia" rows="2" aria-label="Texto de la tarjeta copiada" placeholder="Pega el texto" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);font:16px/1.4 var(--bt);resize:vertical"></textarea><p class="note" id="panCopiaR" role="status"></p>'+P.personas;
   P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
   <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
   <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
@@ -151,7 +155,7 @@ function pintaPanel(L,st,BQ,msg){
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{if(b.dataset.s==='hacienda')return go('hacienda');PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;entra(app.querySelector('.pan>section:not([hidden])'),0,8);elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
-  panelCanales();panelVotos();panelDemos();panelTopes(L);panelCopia(L);
+  panelLimpio();panelCanales();panelVotos();panelDemos();panelTopes(L);panelCopia(L);
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);

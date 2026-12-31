@@ -175,6 +175,11 @@ CREATE TABLE IF NOT EXISTS open_evita (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY
 -- Con quién hizo cada uno cada Open. Se apunta el equipo entero cuando empieza el primero, y desde ahí está cerrado. '' es sin equipo.
 CREATE TABLE IF NOT EXISTS open_alineacion (fecha TEXT NOT NULL, pid TEXT NOT NULL, codigo TEXT NOT NULL, PRIMARY KEY (fecha, pid));
 CREATE INDEX IF NOT EXISTS open_alineacion_codigo ON open_alineacion (fecha, codigo);
+-- Juego limpio (31/12/2026, servidor/src/limpio.js): ap, un número al azar de cada navegador, y con qué cuentas ha respondido. Y cuántas veces (n) y segundos (s) se
+-- salió de la página con una pregunta delante: en Hoy, una fila solo si se salió; en el Open, una por persona, {posición: [veces, segundos]}.
+CREATE TABLE IF NOT EXISTS aparatos (ap TEXT NOT NULL, pid TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (ap, pid));
+CREATE TABLE IF NOT EXISTS dia_fuera (dia TEXT NOT NULL, pid TEXT NOT NULL, hora INTEGER NOT NULL, n INTEGER NOT NULL, s INTEGER NOT NULL, PRIMARY KEY (dia, pid, hora));
+CREATE TABLE IF NOT EXISTS open_fuera (fecha TEXT NOT NULL, pid TEXT NOT NULL, j TEXT NOT NULL, PRIMARY KEY (fecha, pid));
 -- Racha compartida (25/12/2026): a invitó, b entró con el enlace (NULL: aún nadie). n, los días seguidos hasta `dia`; ta y tb, el último día que cada uno dio un toque.
 CREATE TABLE IF NOT EXISTS rachas (codigo TEXT PRIMARY KEY, a TEXT NOT NULL, b TEXT, n INTEGER NOT NULL DEFAULT 0, dia TEXT NOT NULL, ta TEXT, tb TEXT, t INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS rachas_a ON rachas (a);

@@ -19,7 +19,7 @@ export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),aqui=()=>location.hash==='#open';
   let D=null,R=null,vista='portada',reloj=0,subido='';
   const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}">${c==='opn'?`<a class="cruz" href="#inicio" aria-label="Cerrar">${X}</a>`:''}${html}</div>`;document.body.classList.toggle('tt-r',c==='re')/* en el examen y en el repaso, sin el menú: tapaba «Siguiente» */};
-  const deja=()=>{clearInterval(reloj);reloj=0;if(R)sube();R=null;vista='portada';document.body.classList.remove('tt-r');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove())};
+  const deja=()=>{clearInterval(reloj);reloj=0;if(R){h.fuera?.sale(1);sube()}R=null;vista='portada';document.body.classList.remove('tt-r');document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove())};
   addEventListener('hashchange',()=>{if(!aqui())deja()});
   function ventana(html,titulo){const d=document.createElement('dialog');d.className='tt-d';d.setAttribute('aria-label',titulo);d.innerHTML=html;d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>setTimeout(()=>d.remove(),220);document.body.append(d);d.showModal();return d}
   async function comparte(){const f=D?.fecha,t=`Open gratis${f?` el sábado ${+f.slice(8)} de ${mes(f)}`:''}, con los temas nuevos: 95 preguntas en 95 minutos, como el examen oficial. Apúntate:`;
@@ -62,25 +62,27 @@ export function crear(h){
     const hora=t=>new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const d=ventana(`<h2>Apuntados al Open del ${+D.fecha.slice(8)} de ${mes(D.fecha)}</h2><p>${r.lista.length} ${r.lista.length===1?'persona':'personas'}</p><ol class="opn-ap">${r.lista.map(x=>`<li><span>${esc(x.nombre)}</span><small>${x.entrego?'Entregado':x.empezo?'Haciéndolo':hora(x.t)}</small></li>`).join('')}</ol><button type="button" class="btn sec">Cerrar</button>`,'Apuntados');
     d.querySelector('.btn').onclick=()=>d.close()}
-  function confirma(b){const d=ventana(`<h2>¿Empiezas el Open?</h2><p>Tienes ${D.minutos} minutos desde ahora. El reloj no se para, aunque cierres la web. Solo se puede hacer una vez.</p>${D.impugnable?`<p>${AVISO}</p><p class="opn-im">${BA}<span>Si sospechas de alguna, márcala con la bandera y sigue: al final las verás juntas.</span></p>`:''}<button type="button" class="btn">Empezar</button><button type="button" class="btn sec">Ahora no</button>`,'Empezar el Open'),[a,c]=d.querySelectorAll('.btn');
+  function confirma(b){const d=ventana(`<h2>¿Empiezas el Open?</h2><p>Tienes ${D.minutos} minutos desde ahora. El reloj no se para, aunque cierres la web. Solo se puede hacer una vez.</p><p>Hazlo sin salir de esta pantalla: si sales, queda anotado en qué pregunta y cuánto tiempo.</p>${D.impugnable?`<p>${AVISO}</p><p class="opn-im">${BA}<span>Si sospechas de alguna, márcala con la bandera y sigue: al final las verás juntas.</span></p>`:''}<button type="button" class="btn">Empezar</button><button type="button" class="btn sec">Ahora no</button>`,'Empezar el Open'),[a,c]=d.querySelectorAll('.btn');
     a.onclick=()=>{d.close();empieza(b)};c.onclick=()=>d.close()}
 
   // ----- Examen
   async function empieza(b){b.disabled=true;
-    try{const r=await h.api('/empezar',{}),k='open-'+r.fecha,m=h.leer(k)||{};
-      R={...r,k,a:m.a||r.a||Array(r.preguntas.length).fill(null),ord:m.ord||r.preguntas.map(()=>[0,1,2].sort(()=>Math.random()-.5)),i:m.i||0,s:m.s||[]};subido=JSON.stringify(r.a);
+    try{const r=await h.api('/empezar',{ap:h.aparato?.()}),k='open-'+r.fecha,m=h.leer(k)||{};
+      R={...r,k,a:m.a||r.a||Array(r.preguntas.length).fill(null),ord:m.ord||r.preguntas.map(()=>[0,1,2].sort(()=>Math.random()-.5)),i:m.i||0,s:m.s||[]};subido=JSON.stringify([r.a,fuera()]);
       vista='examen';clearInterval(reloj);reloj=setInterval(tic,500);pregunta()}
     catch(e){h.aviso(e.message);b.disabled=false}}
+  // Juego limpio (31/12): en qué preguntas se ha salido de la página, y cuánto (FUERA, en index.html). Salir a otra pantalla de la web también cuenta.
+  const fk=()=>`${h.cuenta?.()}|${R.fecha}|o`,fuera=()=>h.fuera?.todas(fk());
   const guarda=()=>h.guardar(R.k,{a:R.a,ord:R.ord,i:R.i,s:R.s});
   // Cada 2 minutos y al salir, lo que haya cambiado va al servidor: si el móvil se apaga, cuenta lo guardado.
-  async function sube(){const a=JSON.stringify(R.a);if(a===subido)return;try{await h.api('/guardar',{a:R.a});subido=a}catch(e){}}
+  async function sube(){const f=fuera(),a=JSON.stringify([R.a,f]);if(a===subido)return;try{await h.api('/guardar',{a:R.a,f});subido=a}catch(e){}}
   let ultima=0;function tic(){if(!R)return;const s=Math.max(0,Math.ceil((R.limite-Date.now())/1e3)),e=$('#opRj');if(e){e.textContent=mmss(s);e.classList.toggle('poco',s<300)}
     if(!s){entrega(true);return}if(Date.now()-ultima>12e4){ultima=Date.now();sube()}}
   const hechas=()=>R.a.filter(x=>x!==null).length;
   function hoja(){return `<div class="tt-hj" style="--rm:48;--rd:32;--cd:3">${R.a.map((a,i)=>`<button type="button" data-i="${i}" ${i===R.i?'aria-current="true"':''} aria-label="Pregunta ${i+1}${a!==null?', contestada':''}${i>=90?', de reserva':''}"><b>${i+1}</b>${R.ord[i].map(o=>`<i class="${o===a?'m':''}"></i>`).join('')}</button>`).join('')}</div>`}
   // «La intervención» (Pedro, 24/12): cinco seguidas sobre un mismo aviso, que se lee encima de cada una.
   const escena=(L,i)=>{const s=L[i].escena;if(!s)return '';const g=L.map((q,k)=>q.escena===s?k:-1).filter(k=>k>=0);return `<div class="opn-es"><b>La intervención <span>${g.indexOf(i)+1} de ${g.length}</span></b><p>${esc(s)}</p></div>`};
-  function pregunta(){const i=R.i,q=R.preguntas[i],n=R.preguntas.length,a=R.a[i],ult=i===n-1;guarda();
+  function pregunta(){const i=R.i,q=R.preguntas[i],n=R.preguntas.length,a=R.a[i],ult=i===n-1;guarda();h.fuera?.mira(fk()+i);
     raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="opX" aria-label="Salir">${X}</button><b aria-label="Pregunta ${i+1} de ${n}">${i+1} <span>/ ${n}</span></b><div>${D.impugnable&&i<90?`<button type="button" id="opSo" class="opn-so" aria-pressed="${R.s.includes(i)}" aria-label="Me parece la que está mal" title="Me parece la que está mal">${BA}</button>`:''}<time id="opRj" role="timer" aria-label="Tiempo que queda">${mmss(Math.max(0,Math.ceil((R.limite-Date.now())/1e3)))}</time></div></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas()/n})"></i></div>
       ${i>=90?'<p class="opn-r">De reserva: solo cuenta si se anula alguna</p>':''}${escena(R.preguntas,i)}<div class="tt-en"><p class="enun">${esc(q.q)}</p></div>${h.img(q)}
       <div class="tt-op">${R.ord[i].map((o,k)=>`<button type="button" class="op${a===o?' sel':''}" data-o="${o}" aria-pressed="${a===o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
@@ -94,7 +96,7 @@ export function crear(h){
     a.onclick=()=>{d.close();entrega()};b.onclick=()=>d.close()}
   function salir(){const d=ventana(`<h2>¿Quieres salir?</h2><p>El reloj sigue corriendo. Puedes volver y seguir mientras te quede tiempo.</p><button type="button" class="btn">Seguir</button><button type="button" class="btn sec">Salir</button>`,'Salir'),[a,b]=d.querySelectorAll('.btn');a.onclick=()=>d.close();b.onclick=()=>{d.close();deja();portada()}}
   async function entrega(solo){if(entrega.va||!R)return;entrega.va=1;clearInterval(reloj);reloj=0;document.querySelectorAll('dialog.tt-d').forEach(d=>d.remove());
-    try{await h.api('/guardar',{a:R.a,entregar:true});const min=Math.max(1,Math.round((Date.now()-R.inicio)/6e4));h.guardar(R.k,D?.impugnable?{ord:R.ord,s:R.s}:null);h.entregado?.();const ex=R;R=null;vista='fin';const fin=k=>{
+    try{h.fuera?.mira('');await h.api('/guardar',{a:R.a,f:fuera(),entregar:true});const min=Math.max(1,Math.round((Date.now()-R.inicio)/6e4));h.guardar(R.k,D?.impugnable?{ord:R.ord,s:R.s}:null);h.entregado?.();const ex=R;R=null;vista='fin';const fin=k=>{
       raiz(`<h2 class="opn-f">Entregado</h2><p class="opn-h">${solo?'Se ha acabado el tiempo.':`Has tardado ${min} ${min===1?'minuto':'minutos'}.`}</p>${k>=0?`<p class="opn-h">Has señalado la ${k+1}.</p>`:''}<p class="opn-m">El ranking sale a las 21:00, cuando hayan acabado todos.</p>${casa('entrega','Buen trabajo. Ahora, a descansar.','gr')}<button type="button" class="btn sec opn-b" id="opVu">Volver</button>`,'opn');$('#opVu').onclick=portada};D?.impugnable?senala(ex,fin):fin()}
     catch(e){h.aviso(e.message);if(R&&Date.now()<R.limite){reloj=setInterval(tic,500);pregunta()}else{vista='fin';raiz(`<p class="opn-m" role="alert">${esc(e.message)}</p><button type="button" class="btn opn-b" id="opOt">Volver a intentarlo</button>`,'opn');$('#opOt').onclick=()=>entrega(solo)}}
     finally{entrega.va=0}}

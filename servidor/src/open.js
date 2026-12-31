@@ -5,6 +5,7 @@ import '../../dia.js';
 import { Fallo, quien, esAdmin } from './persona.js';
 import { porTemaDe } from './test.js';
 import { madrid } from './index.js';
+import { apuntaAparato, apuntaOpen } from './limpio.js';
 import { TEMAS, RESERVA, OPEN_MIN, elegir, corregirOpen, cuentanOpen, hojaEquipo } from '../../test-reglas.js';
 const Dia = globalThis.Dia, VIAJAN = ['id', 'q', 'o', 't', 'img', 'escena'], REPASO = [...VIAJAN, 'c', 'que', 'porque', 'ojo', 'rec', 'f'];
 const GRACIA = 12e4;   // lo que tarda en llegar la entrega hecha en el último segundo
@@ -157,6 +158,7 @@ export async function atenderOpen(req, env, { fecha, ahora, responder }) {
       }
       if (i.fin != null) throw new Fallo(409, 'Ya lo has entregado. El ranking sale a las 21:00.');
       const fin = limite(f, i.inicio); if (ahora > fin) throw new Fallo(409, 'Se ha acabado tu tiempo.');
+      await apuntaAparato(db, y.pid, b.ap, ahora);
       const x = await examen(env, f, ahora);
       return responder({ fecha: f, inicio: i.inicio, limite: fin, a: JSON.parse(i.a || 'null'), preguntas: (await preguntas(env, f, x.ids)).map(q => solo(q || {}, VIAJAN)) });
     }
@@ -165,6 +167,7 @@ export async function atenderOpen(req, env, { fecha, ahora, responder }) {
       if (i.fin != null) return responder({ entregado: true });   // ya llegó antes: no cuenta dos veces
       if (!respuestas(b.a)) throw new Fallo(400, 'Datos no válidos.');
       if (ahora > limite(f, i.inicio) + GRACIA) throw new Fallo(409, 'Se ha acabado tu tiempo.');
+      await apuntaOpen(db, f, y.pid, b.f);
       if (b.entregar) await corrige(env, f, [{ pid: y.pid, a: b.a, fin: ahora }]);
       else await db.prepare('UPDATE open_intentos SET a = ?3 WHERE fecha = ?1 AND pid = ?2 AND fin IS NULL').bind(f, y.pid, JSON.stringify(b.a)).run();
       return responder({ entregado: !!b.entregar });
