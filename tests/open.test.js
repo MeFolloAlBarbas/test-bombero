@@ -99,3 +99,21 @@ test('la que está mal a propósito: lista propia, se señala una vez al termina
   assert.deepEqual([I.i,I.q,I.porque,I.n,I.yo,I.dicen],[25,'Propia 26','SECRETO',2,7,undefined]);assert.equal(r.preguntas.length,95);
   const j=(await pide(9,`/ranking?fecha=${f}&jefe`,null,A(21))).impugnable;assert.deepEqual(j.dicen.map(x=>[x.nombre,x.i,x.por.length]),[['N1',25,140],['N2',7,10],['N3',25,0]],'lo que escribió cada uno, solo al administrador');assert.equal(j.yo,null);
   assert.equal((await pide(2,'/ranking?fecha=2027-01-30',null,A(21))).impugnable,undefined,'los de antes, sin ella');});
+
+test('Comunidad: su lista el mismo día, 140 y 6 de reserva con 4 opciones en 146 minutos, sin equipos y sin mezclarse con el del Ayuntamiento',async()=>{
+  const f='2027-06-26',A=(h,m=0)=>Date.UTC(2027,5,26,h-2,m),bcm=async(n,ruta,d,t,est)=>pide(n,d?ruta:ruta+(ruta.includes('?')?'&':'?')+'opo=bcm',d&&{...d,opo:'bcm'},t,est);
+  env.BCM_ABIERTA='no';await bcm(1,'',null,A(9),403);env.BCM_ABIERTA='si';
+  await bcm(1,'/empezar',{},A(10),503);assert.equal((await bcm(1,'',null,A(10))).intento,null,'sin lista no se saca de Test ni se gasta el intento');
+  const mete=sq.prepare('INSERT INTO open_preguntas VALUES (?,?,?)');for(let n=1;n<=146;n++)mete.run('bcm-'+f,n,JSON.stringify({id:920270626000+n,t:'8. Territorio',q:'Comunidad '+n,o:['a','b','c','d'],c:3,f:'F'}));mete.run('bcm-'+f,0,JSON.stringify({i:120,porque:'SECRETO'}));
+  await bcm(1,'/apuntar',{},A(9));assert.deepEqual([(await bcm(1,'',null,A(9))).apuntados,(await pide(1,'',null,A(9))).apuntados],[1,0],'apuntarse a uno no apunta al otro');
+  const i=await bcm(1,'',null,A(10));assert.deepEqual([i.fecha,i.preguntas,i.reserva,i.opciones,i.minutos,i.impugnable],[f,140,6,4,146,true]);
+  const e=await bcm(1,'/empezar',{},A(10));assert.deepEqual([e.preguntas.length,e.preguntas[145].q,e.limite-e.inicio,e.fecha],[146,'Comunidad 146',146*6e4,f]);assert.doesNotMatch(JSON.stringify(e),/SECRETO|"c":/);
+  const bien=Array(146).fill(3),a=bien.with(120,0).with(0,1);await bcm(1,'/guardar',{a:bien.slice(0,95)},A(11),400);await bcm(1,'/guardar',{a:bien.with(0,4)},A(11),400);await bcm(1,'/guardar',{a,entregar:true,f:{130:[1,9]}},A(11));
+  assert.deepEqual(JSON.parse(sq.prepare('SELECT j FROM open_fuera WHERE fecha=?').get('bcm-'+f).j),{130:[1,9]});assert.equal(sq.prepare('SELECT COUNT(*) n FROM open_alineacion WHERE fecha=?').get('bcm-'+f).n,0,'sin equipos');
+  assert.equal((await bcm(1,'/senalar',null,A(12))).preguntas.length,140);await bcm(1,'/senalar',{i:140,por:''},A(12),400);await bcm(1,'/senalar',{i:120,por:''},A(12));
+  await bcm(2,'/empezar',{},A(11));   // no entrega: en blanco
+  assert.equal((await pide(1,'/empezar',{},A(13))).preguntas.length,95,'se pueden hacer los dos');await pide(1,'/guardar',{a:Array(95).fill(3)},A(13),400);
+  const r=await bcm(1,`/ranking?fecha=${f}&repaso=1`,null,A(21)),m=await pide(1,`/ranking?fecha=${f}`,null,A(21));
+  assert.deepEqual(r.lista.map(x=>[x.nombre,x.ok,x.ko,x.bl,x.nota]),[['N1',139,1,0,9.9],['N2',0,0,140,0]],'anulada para todos, entra la 141');assert.deepEqual([r.preguntas.length,r.a.length,r.impugnable.i,r.impugnable.yo,r.equipos[2]?.total??0],[146,146,120,120,0]);
+  assert.equal(m.total,1);assert.equal(m.lista[0].bl,90);assert.equal((await bcm(1,`/ranking?fecha=${f}`,null,A(21,1))).total,2,'cada ranking en su memoria');
+  assert.equal((await bcm(1,'',null,A(34))).anterior,f);});

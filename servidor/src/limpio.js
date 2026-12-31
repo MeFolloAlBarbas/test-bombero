@@ -11,9 +11,9 @@ const suave = async p => { try { await p; } catch (e) { console.error(e); } };
 export const apuntaAparato = (db, pid, ap, ahora) => typeof ap === 'string' && /^[\w-]{16,40}$/.test(ap) && suave(db.prepare('INSERT INTO aparatos (ap, pid, t) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(ap, pid, ahora).run());
 export const apuntaDia = (db, pid, dia, hora, f) => parOk(f) && suave(db.prepare('INSERT INTO dia_fuera (dia, pid, hora, n, s) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO NOTHING').bind(dia, pid, hora, ...tope(f)).run());
 // f: {posición: [veces, segundos]}. Si se sigue en otro dispositivo, vale lo de cada uno en sus preguntas.
-export async function apuntaOpen(db, fecha, pid, f) {
+export async function apuntaOpen(db, fecha, pid, f, n) {   // n: preguntas de ese Open
   if (!f || typeof f !== 'object' || Array.isArray(f)) return;
-  const L = Object.entries(f).filter(([i, x]) => /^\d{1,2}$/.test(i) && +i < 95 && parOk(x)).map(([i, x]) => [+i, tope(x)]);
+  const L = Object.entries(f).filter(([i, x]) => /^\d{1,3}$/.test(i) && +i < n && parOk(x)).map(([i, x]) => [+i, tope(x)]);
   if (L.length) await suave(db.prepare('INSERT INTO open_fuera (fecha, pid, j) VALUES (?1, ?2, ?3) ON CONFLICT (fecha, pid) DO UPDATE SET j = json_patch(j, excluded.j)').bind(fecha, pid, JSON.stringify(Object.fromEntries(L))).run());
 }
 
