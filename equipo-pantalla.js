@@ -23,13 +23,12 @@ export const CSS=`html:has(body.eq-on){overflow:hidden;scrollbar-gutter:auto}
 export const FLECHA='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
 const LISO=`body:has(.eq.liso){min-height:100dvh}body:has(.eq.liso) header{visibility:hidden}.eq.liso{background:none;color:var(--ink)}.liso .eq-c :is(a,button),.eq.liso h1,.eq.liso p{color:inherit}.eq.liso h1{text-shadow:none}.eq.liso h1 span+span{color:var(--nvac)}.eq.liso p small{color:var(--mut)}
 .liso .eq-g{container-type:size}.liso .eq-g>div{width:min(80vw,336px,44dvh,90cqh)}.liso .eq-g>.mod{width:100%}.liso .eq-g>div::before{content:none}.liso .eq-w{border:1px solid var(--line);background:none;color:var(--ink)}.liso .eq-w+.eq-2 .eq-re,.liso .eq-2 .eq-re{border-color:transparent;color:var(--nvac)}.liso .eq-w:active{background:var(--nvacb)}.eq.liso :is(a,button):focus-visible{outline-color:var(--nvac)}
-.eq-g>div.mo{--w:min(80vw,336px,44dvh,90cqh);--g:calc(var(--w)*.1);height:calc(var(--w)*1.0517);transform-style:preserve-3d;transform-origin:50% calc(var(--w)*.5);transform:rotateX(16deg);transition:none;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}.mo:active{cursor:grabbing}
-.mo>*{-webkit-backface-visibility:hidden;backface-visibility:hidden}.mo>:is(div,svg){position:absolute;left:-2.87%;top:calc(var(--w)*-.0287);width:105.75%;height:calc(var(--w)*1.0575);transform:translateZ(calc(var(--g)*.5))}.mo>svg{transform:rotateY(180deg) translateZ(calc(var(--g)*.5))}
+.eq-g>div.mo{--w:min(80vw,336px,44dvh,90cqh);--g:calc(var(--w)*.1);height:calc(var(--w)*1.0517);transform-style:preserve-3d;transform-origin:50% calc(var(--w)*.5);transform:rotateX(8deg);transition:none}.eq-g:has(.mo){touch-action:none}
+.mo>*{-webkit-backface-visibility:hidden;backface-visibility:hidden}.mo>div{position:absolute;left:-2.87%;top:calc(var(--w)*-.0287);width:105.75%;height:calc(var(--w)*1.0575);transform:translateZ(calc(var(--g)*.5))}
 .eq-g .mo i{left:0;top:0;width:100%;margin:0;transition:none}.eq-g .mo>.calor{top:calc(var(--w)*-.0287);left:-2.87%;width:105.75%;background:radial-gradient(closest-side,#fffbe2,rgba(255,211,77,.95) 45%,rgba(255,138,31,0))}
 .eq-g .mo>b{position:absolute;left:calc(50% - var(--w)*.0352);top:calc(var(--w)*-.0287 - var(--g)*.5);width:calc(var(--w)*.0704);height:var(--g);transform:translateY(calc(var(--w)*.5287)) rotate(var(--k)) translateY(calc(var(--w)*-.5287)) rotateX(90deg)}`;
 // El canto de la moneda: 48 caras estriadas en redondo, con la luz arriba a la izquierda.
 const CANTO=Array.from({length:48},(_,i)=>`<b style="--k:${i*7.5}deg;background:repeating-linear-gradient(90deg,rgba(70,34,0,.38) 0 1.5px,transparent 1.5px 4px),hsl(${36+6*Math.cos((i*7.5+40)*Math.PI/180)} 92% ${43+15*Math.cos((i*7.5+40)*Math.PI/180)}%)"></b>`).join('');
-const CRUZ='<svg viewBox="-24 -24 368 368" aria-hidden="true"><clipPath id="eqx"><circle cx="160" cy="160" r="152"/></clipPath><circle cx="160" cy="160" r="168" fill="#ffd34d" stroke="url(#eqo)" stroke-width="32"/><image href="img/mascota-360.webp?v=3" x="-31" y="39" width="390" height="413" clip-path="url(#eqx)"/></svg>';
 // Las porciones de un trío (TRIO) y de un dúo (DUO): su camino, lo que se separan del centro, dónde va la cara (centro, lado del fondo difuminado y lado de la foto: en un trío, que el redondel que se ve en Perfil quepa entero), el ángulo de su nombre y el color de sus chispas.
 const TRIO=[{d:'M160 160L38.8 230A140 140 0 0 1 160 20Z',s:[-6,-3.5],c:[95,122,222,138],n:210,f:'#c2571c',k:['#ffb347','#fff','#ff7a1f']},
   {d:'M160 160L160 20A140 140 0 0 1 281.2 230Z',s:[6,-3.5],c:[225,122,222,138],n:330,f:'#b8326a',k:['#ff4fa0','#fff','#ffd34d']},
@@ -58,11 +57,10 @@ export function movimiento($){
   return {anima,vibra,golpe,chispas,confeti,limpia:()=>{ps=[]}};
 }
 
-// h: lo que pone index.html → app, esc, aviso, confirmar, sesion(), entrar(), pid(), api(ruta,datos), publico(ruta), cara(pid,nombre) → {f,ini}, fotos(), modos() (los tres botones para elegir), reglas(), enlace(código), leer(k), guardar(k,x), avisos() ('on', 'ask'…) y activa() (los del móvil)
+// h: lo que pone index.html → inclina(e,aplica), app, esc, aviso, confirmar, sesion(), entrar(), pid(), api(ruta,datos), publico(ruta), cara(pid,nombre) → {f,ini}, fotos(), modos() (los tres botones para elegir), reglas(), enlace(código), leer(k), guardar(k,x), avisos() ('on', 'ask'…) y activa() (los del móvil)
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector('.eq '+s),aqui=()=>location.hash==='#equipo'&&!!app.querySelector('.eq');
   const {anima,vibra,golpe,chispas,confeti,limpia}=movimiento($);
-  const CARA=new DOMMatrix('rotateX(16deg)');let M=CARA;   // cómo está girada la moneda
   let P=TRIO,G=[],codigo='',busca=null,modo='',fundido=false,ocupado=false,pide=false,tm=[],vez=0;
   const luego=(ms,f)=>tm.push(setTimeout(()=>aqui()&&f(),ms));
   const deja=()=>{tm.forEach(clearTimeout);tm=[];limpia();ocupado=false;if(location.hash!=='#racha')document.body.classList.remove('eq-on')};
@@ -119,7 +117,7 @@ export function crear(h){
     const w=m==='equipo'?bus?'<button type="button" class="eq-w" data-para>Dejar de buscar</button>':!lleno?'<button type="button" class="eq-w" data-wa>Invitar por WhatsApp</button>':P===DUO&&busca===0?'<button type="button" class="eq-w" data-otro>Buscar a otro</button>':'':m!=='invita'?'':h.sesion()?'<button type="button" class="eq-w" data-no>Ahora no</button>':'<a class="eq-w" href="#inicio">Probar antes unas preguntas</a>';
     app.innerHTML=`<style>${CSS}${LISO}</style><section class="eq liso" aria-label="Equipo para el Open"><div class="eq-e"><div class="eq-c"><a href="#inicio" aria-label="Volver">${FLECHA}</a>${m==='equipo'?'<button type="button" data-salir>Salir del equipo</button>':''}</div>
       <h1><span>${a} </span><span>${b}</span></h1><div class="eq-g">${m==='crear'?h.modos():`<div${fundido?' class="mo"':''}>${circulo(falta)}</div>`}</div><div class="eq-b">${p?`<p>${p}</p>`:''}${v}${w}${m==='fallo'||m==='espera'?'':`<div class="eq-2">${m==='equipo'&&!lleno&&!bus?'<button type="button" class="eq-w eq-re" data-copia>Copiar enlace</button>':''}${m==='equipo'&&n<3&&!bus?`<button type="button" class="eq-w eq-re" data-pasa>${P===DUO?'Pasar a trío':'Pasar a dúo'}</button>`:''}<button type="button" class="eq-w eq-re" data-re>Cómo funciona</button></div>`}</div></div><div class="eq-f" aria-hidden="true"></div><canvas aria-hidden="true"></canvas></section>`;
-    const e=app.querySelector('.eq'),pon=(s,f)=>{const x=$(s);if(x)x.onclick=f};e.onpointermove=mueve;e.onpointerleave=e.onpointerup=suelta;pon('button.eq-v',principal);pon('[data-copia]',copia);pon('[data-wa]',invita);pon('[data-otro]',otro);pon('[data-para]',()=>manda('/buscar',{si:false}));pon('[data-no]',ahoraNo);pon('[data-re]',h.reglas);pon('[data-pasa]',()=>manda('/modo',{n:P===DUO?3:2}));app.querySelectorAll('.eq .mod button').forEach(b=>b.onclick=()=>h.sesion()?manda('/modo',{n:+b.dataset.n}):(document.body.classList.remove('eq-on'),h.entrar()));pon('[data-salir]',salir);M=CARA;atiende();
+    const e=app.querySelector('.eq'),pon=(s,f)=>{const x=$(s);if(x)x.onclick=f};e.onpointermove=mueve;e.onpointerleave=e.onpointerup=suelta;pon('button.eq-v',principal);pon('[data-copia]',copia);pon('[data-wa]',invita);pon('[data-otro]',otro);pon('[data-para]',()=>manda('/buscar',{si:false}));pon('[data-no]',ahoraNo);pon('[data-re]',h.reglas);pon('[data-pasa]',()=>manda('/modo',{n:P===DUO?3:2}));app.querySelectorAll('.eq .mod button').forEach(b=>b.onclick=()=>h.sesion()?manda('/modo',{n:+b.dataset.n}):(document.body.classList.remove('eq-on'),h.entrar()));pon('[data-salir]',salir);atiende();
     falta.forEach((i,k)=>luego(120+k*620,()=>entra(i,k===falta.length-1)))}
   // La cara en su sitio: la foto, casi entera y con las esquinas rellenas con ella misma difuminada (llenando la porción se perdían los lados), o, si no tiene, su inicial sobre el color de esa porción.
   function cara(x,i,z=1){const {f,ini}=h.cara(x.pid,x.nombre),[cx,cy,l,w]=P[i].c,s=l*z,q=`x="${cx-s/2}" y="${cy-s/2}" width="${s}" height="${s}"`;const m=w*z,o=m*.015,k=(v,e)=>`x="${cx-v/2+e}" y="${cy-v/2+e}" width="${v-2*e}" height="${v-2*e}"`;
@@ -139,30 +137,17 @@ export function crear(h){
       ${(P===DUO?['M160 -40H360V360H160Z']:['M160 160V-40H360V275.5Z','M160 160L360 275.5V360H-40V275.5Z']).map((d,i)=>`<mask id="eqm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320"><path d="${d}" fill="#fff" filter="url(#eqd)"/></mask>`).join('')}</defs>
       ${fundido?'':'<circle cx="160" cy="174" r="168" fill="none" stroke="#3c565d" stroke-width="32"/>'}<circle cx="160" cy="160" r="168" fill="#06222a" stroke="url(#${fundido?'eqo':'eqa'})" stroke-width="32"/>
       ${fundido?`<g class="z uno"><g clip-path="url(#eqt)">${cara(G[0],0,1.12)}${G.slice(1).map((x,i)=>`<g mask="url(#eqm${i})">${cara(x,i+1,1.14)}</g>`).join('')}</g><path d="M20 128A143 143 0 0 1 300 128C250 96 70 96 20 128Z" fill="url(#eqv)"/></g>`:`<g class="giro" style="transform-origin:160px 160px">${P.map((_,i)=>!G[i]||falta.includes(i)?hueco(i):'').join('')}${G.map(pieza).join('')}</g>`}
-      ${fundido?'':'<circle class="z calor" cx="160" cy="160" r="200" fill="url(#eqk)" style="opacity:0;pointer-events:none"/>'}<g pointer-events="none">${G.map(chapa).join('')}</g></svg><i class="aro"></i><i class="luz"></i>`;return fundido?`${CANTO}${CRUZ}<div>${dibujo}</div><i class="calor"></i>`:dibujo}
-  function atiende(){const m=$('.mo');if(m)inspecciona(m);app.querySelectorAll('.eq [data-p]').forEach(e=>e.onpointerdown=ev=>{if(ocupado)return;vibra(12);anima(e,[{transform:'scale(1)'},{transform:'scale(.86)',offset:.22},{transform:'scale(1.07)',offset:.55},{transform:'scale(.98)',offset:.8},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});chispas(ev.clientX,ev.clientY,16,P[e.dataset.p].k,6)});
+      ${fundido?'':'<circle class="z calor" cx="160" cy="160" r="200" fill="url(#eqk)" style="opacity:0;pointer-events:none"/>'}<g pointer-events="none">${G.map(chapa).join('')}</g></svg><i class="aro"></i><i class="luz"></i>`;return fundido?`${CANTO}<div>${dibujo}</div><i class="calor"></i>`:dibujo}
+  function atiende(){const m=$('.mo');if(m&&!m.va){m.va=true;inclina(m)}app.querySelectorAll('.eq [data-p]').forEach(e=>e.onpointerdown=ev=>{if(ocupado)return;vibra(12);anima(e,[{transform:'scale(1)'},{transform:'scale(.86)',offset:.22},{transform:'scale(1.07)',offset:.55},{transform:'scale(.98)',offset:.8},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});chispas(ev.clientX,ev.clientY,16,P[e.dataset.p].k,6)});
     app.querySelectorAll('.eq [data-h]').forEach(e=>e.onclick=principal)}
 
   // ----- Movimiento
   function mueve(ev){const g=$('.eq-g>div');if(!g||fundido||quieto())return;const x=ev.clientX/innerWidth-.5,y=ev.clientY/innerHeight-.5;g.style.transform=`rotateX(${-y*40}deg) rotateY(${x*52}deg)`;
     const a=$('.aro'),l=$('.luz');a.style.opacity=l.style.opacity=Math.min(1,Math.hypot(x,y)*4);a.style.transform=`rotate(${(x-y)*170}deg)`;l.style.backgroundPosition=`${50-x*45}% ${50-y*20}%`}
   function suelta(){const g=$('.eq-g>div');if(g&&!fundido){g.style.transform='';$('.aro').style.opacity=$('.luz').style.opacity=''}}
-  // Completo, es una moneda que se inspecciona (Pedro, 31/12): gira con el dedo hacia cualquier lado; al soltarla sigue con lo que llevaba y se para en la cara o la cruz, derecha. Tocarla le da la vuelta.
-  function inspecciona(m){m.style.transform=M;if(quieto())return;
-    const gira=(x,y)=>{const n=Math.hypot(x,y);if(n)M=new DOMMatrix().rotateAxisAngleSelf(-y/n,x/n,0,n).multiplySelf(M)};   // grados, sobre los ejes de la pantalla
-    const pon=()=>{m.style.transform=M;const x=M.m31,y=M.m32-CARA.m32,a=m.querySelector('.aro'),l=m.querySelector('.luz');a.style.opacity=l.style.opacity=Math.min(1,Math.hypot(x,y)*2.5);a.style.transform=`rotate(${(x-y)*110}deg)`;l.style.backgroundPosition=`${50-x*50}% ${50-y*25}%`};
-    let d=null,w=[0,0],ult=0,raf=0;const sigue=()=>{ult=performance.now();raf||=requestAnimationFrame(paso)};
-    function paso(t){raf=0;if(d||!m.isConnected)return;const q=Math.min(40,Math.max(0,t-ult));ult=t;
-      if(Math.hypot(...w)>.06){gira(w[0]*q,w[1]*q);w=w.map(v=>v*Math.exp(-q/350))}
-      else{const fin=M.m33>0?CARA:CARA.rotateAxisAngle(0,1,0,180),D=fin.multiply(M.inverse()),g=Math.acos(Math.max(-1,Math.min(1,(D.m11+D.m22+D.m33-1)/2)))*180/Math.PI;
-        if(g<.2){M=fin;return pon()}
-        M=(g>179?new DOMMatrix().rotateSelf(0,0,g*(1-Math.exp(-q/130))):new DOMMatrix().rotateAxisAngleSelf(D.m23-D.m32,D.m31-D.m13,D.m12-D.m21,g*(1-Math.exp(-q/130)))).multiplySelf(M)}
-      pon();raf=requestAnimationFrame(paso)}
-    const olvida=t=>{const q=Math.max(0,t-d.t);d.t+=q;d.u=d.u.map(v=>v*Math.exp(-q/80))};   // lo de hace un rato ya no cuenta
-    m.onpointerdown=e=>{if(d||e.button)return;m.setPointerCapture(e.pointerId);d={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,u:[0,0],va:false}};
-    m.onpointermove=e=>{if(e.pointerId!==d?.id)return;const x=e.clientX-d.x,y=e.clientY-d.y;if(!d.va&&Math.hypot(x,y)<6)return;if(!d.va){d.va=true;vibra(8)}olvida(e.timeStamp);d.u=[d.u[0]+x,d.u[1]+y];d.x=e.clientX;d.y=e.clientY;gira(x*.45,y*.45);pon()};
-    m.onpointerup=m.onpointercancel=e=>{if(e.pointerId!==d?.id)return;olvida(e.timeStamp);const v=Math.hypot(...d.u)/80*.45,k=Math.min(1,3/(v||1))/80*.45;
-      if(d.va)w=d.u.map(q=>q*k);else if(e.type==='pointerup'){w=[.574,0];vibra(12)}d=null;sigue()}}
+  // Completo, es una moneda y se inclina como las cartas de Perfil (Pedro, 31/12).
+  function inclina(m){h.inclina(m.parentElement,(t,x,y,quieto)=>{if(quieto)return;x-=.5;y-=.5;const a=m.querySelector('.aro'),l=m.querySelector('.luz');m.style.transform=`rotateX(${8-y*30}deg) rotateY(${x*38}deg)`;
+    a.style.opacity=l.style.opacity=Math.min(1,Math.hypot(x,y)*3);a.style.transform=`rotate(${(x-y)*170}deg)`;l.style.backgroundPosition=`${50-x*45}% ${50-y*20}%`})}
   const punto=(x,y)=>{const r=$('.eq-s').getBoundingClientRect(),z=r.width/348;return [r.left+(x+14)*z,r.top+(y+14)*z]};   // de las medidas del dibujo a la pantalla
   // Una porción cae desde delante de la pantalla y se encaja; con la última, todas se funden.
   function entra(i,ultima){const e=$(`[data-p="${i}"]`);if(!e)return;e.style.opacity=$(`[data-n="${i}"]`).style.opacity='';

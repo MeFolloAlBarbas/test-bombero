@@ -1718,32 +1718,37 @@ function cartaHtml(c){const f=(n,t)=>`<span><b>${n.toLocaleString('es-ES')}</b>$
 function ponCarta(p){if(OPOID==='bcm')return cbGuarda({p}).then(()=>{if(!HB.el?.isConnected)render()});S.carta={v:0,...S.carta,p,t:Date.now()};save();pushRank.flush();if(!run)render()}   // con una pregunta abierta no se repinta: se perdería la explicación
 const UNICA=14;   // solo la tiene una persona (Pedro, 30/12)
 const CARTA_POR={11:'Por entrar en Nochebuena o Navidad',12:'Por publicar una pregunta en la Comunidad',13:'Por hacer el primer Open, el 30 de enero de 2027',14:'Por ser la primera persona en comprar'};   // las de evento; las demás, por acertar. Lo lee cualquiera que abra la carta
+// Una carta o la moneda del equipo se inclinan y la luz las recorre: hacia el dedo o el ratón; si no, con la inclinación del móvil; y sin nada de eso, solas. Solo mientras «e» está en la página.
+// aplica(t,x,y,quieto,quieta): x e y, de 0 a 1; quieto, que no ha cambiado; quieta, con «reducir movimiento». sigue(): si ahora hace caso al dedo.
+function inclina(e,aplica,sigue=()=>true){
+  const quieta=matchMedia('(prefers-reduced-motion:reduce)').matches,entre=v=>Math.max(0,Math.min(1,v));let dedo=null,giro=null,base=null,x=.5,y=.5,t0=0;
+  // La postura de partida se va ajustando sola: da igual cómo se sujete el móvil.
+  const gira=ev=>{if(ev.beta==null||ev.gamma==null)return;const n=[ev.gamma,ev.beta];base||=n;if(Math.abs(n[0]-base[0])>60)base=n;base=base.map((b,i)=>b+(n[i]-b)*.01);giro=n.map((v,i)=>(v-base[i])/38)},oye=()=>addEventListener('deviceorientation',gira),calla=()=>removeEventListener('deviceorientation',gira),pide=window.DeviceOrientationEvent?.requestPermission;
+  const mueve=t=>{if(!e.isConnected)return calla();requestAnimationFrame(mueve);const k=1-Math.exp(-Math.min(60,t-(t0||t))/110),a=quieta?0:giro?.35:1;t0=t;
+    const [X,Y]=dedo||[entre(.5+a*.4*Math.sin(t/1150)+(giro?giro[0]:0)),entre(.5+a*.3*Math.sin(t/1700+1)+(giro?giro[1]:0))],quieto=Math.abs(X-x)+Math.abs(Y-y)<.0005;if(!quieto){x+=(X-x)*k;y+=(Y-y)*k}aplica(t,x,y,quieto,quieta)};
+  e.onpointermove=e.onpointerdown=ev=>{const r=e.getBoundingClientRect();if(sigue())dedo=[entre((ev.clientX-r.left)/r.width),entre((ev.clientY-r.top)/r.height)]};
+  e.onpointerleave=e.onpointercancel=()=>{dedo=null};
+  // En iPhone hay que pedir permiso, y solo al tocar. Chrome también tiene esa función, pero avisa sin pedirlo.
+  if(!quieta){oye();if(pide&&matchMedia('(pointer:coarse)').matches)e.addEventListener('click',()=>{if(!giro)pide.call(DeviceOrientationEvent).then(r=>{if(r==='granted'&&e.isConnected){calla();oye()}}).catch(()=>{})},{once:true})}
+  requestAnimationFrame(mueve)}
 // c: {p, id, n, ok, r, v}. nueva: llega boca abajo y se descubre al tocarla.
 function abreCarta(c,nueva){
   const bcm=OPOID==='bcm',gente=bcm?RKB.d?.filas||[]:RK.docs,mia=c.id===PID,puesta=mia&&cartaEst().p===c.p,otros=gente.filter(d=>d.id!==PID&&(bcm?Cartas.nivel(d.x||0).p:Cartas.ganadas(d.c))>=c.p).length,n=c.p>Cartas.MAX?Object.keys(EV[c.p]||{}).length:otros+((bcm?Cartas.nivel(bcmX()||0).p:cartasHay()?miNivel().p:0)>=c.p?1:0);
   const d=document.createElement('dialog');d.className='kd';d.tabIndex=-1;d.dataset.noswipe='';d.style.cssText=cartaFondo(c.p);d.setAttribute('aria-label',`Carta ${c.p}, ${Cartas.NOMBRES[c.p]}`);
   d.innerHTML=`<div class="kd-f"></div><p id="kdT" role="status">${nueva?'Toca para descubrirla':Cartas.NOMBRES[c.p]}</p><button type="button" class="kd-e" aria-label="${nueva?'Descubrir la carta':'Carta de '+esc(c.n)}"><div class="kd-g"><div class="kd-v${nueva?' tap':''}">${cartaHtml(c)}<div class="k-rev"><span>?</span></div></div></div></button>
   <p class="kd-d"><b>${CARTA_POR[c.p]||`Por acertar ${Cartas.preguntas(c.p).toLocaleString('es-ES',{useGrouping:'always'})} preguntas`}</b><br>${(c.p>Cartas.MAX||gente.length)&&n?c.p===UNICA?'Única: no habrá otra igual':n===1?'Solo la ha conseguido 1 persona':`La han conseguido ${n} personas`:''}</p><div class="nav kd-d">${mia?`<button type="button" class="btn" id="kdP">${puesta?'Quitármela':'Ponérmela'}</button>`:''}<button type="button" class="btn sec" id="kdC">${nueva?'Ahora no':'Cerrar'}</button></div>`;
-  const e=d.querySelector('.kd-e'),g=d.querySelector('.kd-g'),v=d.querySelector('.kd-v'),luz=d.querySelector('.k'),pie=d.querySelectorAll('.kd-d'),ver=x=>pie.forEach(p=>p.style.visibility=x?'':'hidden');
+  const e=d.querySelector('.kd-e'),g=d.querySelector('.kd-g'),v=d.querySelector('.kd-v'),luz=d.querySelector('.k'),pie=d.querySelectorAll('.kd-d'),ver=x=>pie.forEach(p=>p.style.visibility=x?'':'hidden'),quieta=matchMedia('(prefers-reduced-motion:reduce)').matches;let viva=null;
   if(nueva)ver(false);
   e.onclick=()=>{if(!v.classList.contains('tap'))return;v.classList.remove('tap');if(bcm)cbGuarda({v:c.p}).then(paintTabs);else if(c.p>Cartas.MAX)S.cev={...S.cev,[c.p]:1};else S.carta={p:0,t:0,...S.carta,v:Math.max((S.carta||{}).v||0,c.p)};save();paintTabs();document.getElementById('kdT').textContent=Cartas.NOMBRES[c.p];e.setAttribute('aria-label','Carta de '+c.n);ver(true);vib([30,40,60]);setTimeout(anima,950)};   // ya girada: prepararla puede parar la pantalla
-  // Se inclina y la luz la recorre: hacia el dedo o el ratón; si no, con la inclinación del móvil; y sin nada de eso, sola. Solo se mueve mientras está abierta.
-  const quieta=matchMedia('(prefers-reduced-motion:reduce)').matches,entre=v=>Math.max(0,Math.min(1,v));let dedo=null,giro=null,base=null,x=.5,y=.5,t0=0,viva=null;
-  const mueve=t=>{if(!d.isConnected)return;requestAnimationFrame(mueve);const k=1-Math.exp(-Math.min(60,t-(t0||t))/110),a=quieta?0:giro?.35:1;t0=t;
-    const [X,Y]=dedo||[entre(.5+a*.4*Math.sin(t/1150)+(giro?giro[0]:0)),entre(.5+a*.3*Math.sin(t/1700+1)+(giro?giro[1]:0))];const quieto=Math.abs(X-x)+Math.abs(Y-y)<.0005;if(!quieto){x+=(X-x)*k;y+=(Y-y)*k}if(viva&&!(quieta&&quieto))viva(quieta?0:t,x,y);if(quieto)return;
-    g.style.transform=`rotateX(${((.5-y)*30).toFixed(2)}deg) rotateY(${((x-.5)*38).toFixed(2)}deg)`;luz.style.setProperty('--x',(x*100).toFixed(1)+'%');luz.style.setProperty('--y',(y*100).toFixed(1)+'%')};
-  e.onpointermove=e.onpointerdown=ev=>{const r=e.getBoundingClientRect();if(!v.classList.contains('tap'))dedo=[entre((ev.clientX-r.left)/r.width),entre((ev.clientY-r.top)/r.height)]};
-  e.onpointerleave=e.onpointercancel=()=>{dedo=null};e.onmousedown=ev=>ev.preventDefault();   // tocarla no le da el foco: con la siguiente tecla saldría el marco
-  // La postura de partida se va ajustando sola: da igual cómo se sujete el móvil.
-  const inclina=ev=>{if(ev.beta==null||ev.gamma==null)return;const n=[ev.gamma,ev.beta];base||=n;if(Math.abs(n[0]-base[0])>60)base=n;base=base.map((b,i)=>b+(n[i]-b)*.01);giro=n.map((v,i)=>(v-base[i])/38)},oye=()=>addEventListener('deviceorientation',inclina),pide=window.DeviceOrientationEvent?.requestPermission;
-  // En iPhone hay que pedir permiso, y solo al tocar la carta. Chrome también tiene esa función, pero avisa sin pedirlo.
-  if(!quieta){oye();if(pide&&matchMedia('(pointer:coarse)').matches)e.addEventListener('click',()=>{if(!giro)pide.call(DeviceOrientationEvent).then(r=>{if(r==='granted'&&d.isConnected){removeEventListener('deviceorientation',inclina);oye()}}).catch(()=>{})},{once:true})}
+  inclina(e,(t,x,y,quieto,quieta)=>{if(viva&&!(quieta&&quieto))viva(quieta?0:t,x,y);if(quieto)return;
+    g.style.transform=`rotateX(${((.5-y)*30).toFixed(2)}deg) rotateY(${((x-.5)*38).toFixed(2)}deg)`;luz.style.setProperty('--x',(x*100).toFixed(1)+'%');luz.style.setProperty('--y',(y*100).toFixed(1)+'%')},()=>!v.classList.contains('tap'));
+  e.onmousedown=ev=>ev.preventDefault();   // tocarla no le da el foco: con la siguiente tecla saldría el marco
   // Pulsar fuera de la carta también cierra; no si se empezó a arrastrar en ella y se soltó fuera.
   let fuera=false;d.onpointerdown=ev=>{fuera=!ev.target.closest('button')};d.onclick=ev=>{if(fuera&&!ev.target.closest('button'))d.close()};
   d.querySelector('#kdC').onclick=()=>d.close();const P=d.querySelector('#kdP');if(P)P.onclick=()=>{d.close();ponCarta(puesta?0:c.p)};
-  d.onclose=()=>{d.remove();removeEventListener('deviceorientation',inclina);if(nueva&&location.hash==='#perfil')render()};
+  d.onclose=()=>{d.remove();if(nueva&&location.hash==='#perfil')render()};
   const mini=document.querySelector(`.kc [data-carta="${c.p}"],.kc [data-nueva="${c.p}"]`)?.getBoundingClientRect();   // en Perfil, la carta crece desde su sitio
-  document.body.appendChild(d);d.showModal();d.focus();requestAnimationFrame(mueve);   // el foco, a la ventana: en la carta saldría el marco azul (autofocus no basta en Chrome)
+  document.body.appendChild(d);d.showModal();d.focus();   // el foco, a la ventana: en la carta saldría el marco azul (autofocus no basta en Chrome)
   if(mini&&!quieta&&e.animate){const r=e.getBoundingClientRect();e.animate([{transform:`translate(${mini.left+mini.width/2-r.left-r.width/2}px,${mini.top+mini.height/2-r.top-r.height/2}px) scale(${mini.width/r.width})`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.16,1,.3,1)'})}
   // Encima de la imagen, la carta calculada en directo (cartas-motor.js); si el navegador no puede, se queda la imagen.
   // Boca abajo no se prepara: en un equipo con poca gráfica para la página varios segundos y el toque no llega (24/12).
@@ -2841,7 +2846,7 @@ const haySesion=()=>!!(NAME&&lsGet('key')),deEvento=(ruta,letra,falla)=>({app,es
   api:async(r,d,via)=>{for(let i=0;i<40&&!FS?.bound;i++)await new Promise(z=>setTimeout(z,500));return servidorApi(ruta+r,d,falla,via)},
   publico:async r=>{let x;try{x=await apiFetch(ruta+r,{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(j.error||falla),{estado:x.status});return j}});
 async function equipoPantalla(){run=null;homeBtn.hidden=true;
-  if(!EQ&&!await abrePantalla(async()=>{const m=await traeEq(),falla='Los equipos no responden ahora.',e=deEvento('/equipo','c',falla);return EQ??=m.crear({...e,modos:()=>modosHtml(true),reglas:reglasOpen,avisos:pushState,activa:()=>enablePush(false),
+  if(!EQ&&!await abrePantalla(async()=>{const m=await traeEq(),falla='Los equipos no responden ahora.',e=deEvento('/equipo','c',falla);return EQ??=m.crear({...e,inclina,modos:()=>modosHtml(true),reglas:reglasOpen,avisos:pushState,activa:()=>enablePush(false),
       // Lo que avisa al resto del equipo pasa por la función de Firebase, que manda los avisos al móvil. Si no contesta o no la hay (la web de reserva), va directo al servidor: se junta igual y se ve al abrir la web.
       api:(r,d)=>/^\/(buscar|unirse|salir)$/.test(r)?e.api(r,d,'/api').catch(x=>{if(x.estado<500&&x.message!==falla)throw x;return e.api(r,d)}):e.api(r,d)})},()=>location.hash==='#equipo','Abriendo el equipo…','No se ha podido abrir el equipo.',equipoPantalla))return;
   if(location.hash==='#equipo')EQ.abrir()}
