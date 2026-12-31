@@ -3238,9 +3238,9 @@ async function ivSuelta(dia,id,o){let g={};try{g=JSON.parse(lsGet('iv-inv'))||{}
 async function intervencion(q){const r=run,{k,h}=r.ctx,sigue=()=>run===r;let antes=null,ent=null;app.innerHTML=esq('Cargando la intervención…');
   try{const m=await import('./intervencion.js?v='+APPV);if(!sigue())return;
     await m.abrir({app,esc,q,sigue,aviso,pinta:paint,blanco:()=>answer(null),api:d=>invitado()?ivSuelta(k,q.id,d.o):diaApi('/paso',{dia:k,hora:h,id:q.id,...d}),
-      guarda:(e,sol)=>{SOLUCIONES.poner({[q.id]:sol});Object.assign(q,sol);if((S.daily[k]||{})[h])return;antes=cartasHay()?miNivel():null;ent=e;S.daily[k]=Object.assign({},S.daily[k],{[h]:e});record(q,e.a===q.c);save();flushCloud()},
+      guarda:(e,sol)=>{SOLUCIONES.poner({[q.id]:sol});Object.assign(q,sol);if((S.daily[k]||{})[h])return;antes=cartasHay()?miNivel():null;ent=e;S.daily[k]=Object.assign({},S.daily[k],{[h]:e});record(q,e.a===q.c);save();flushCloud();apuntaFiesta(k)},
       ya:x=>{SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save();aviso('Ya la respondiste en otro dispositivo');yaEstaba(k,h)},
-      resultado:ok=>{setTimeout(()=>{if(!sigue())return;if(ent)subeNivel(antes,document.getElementById('itvR'))},300);apuntaFiesta(k);return `<p class="res" id="itvR" role="status" style="color:var(${ok?'--okt':'--kot'});margin-bottom:14px">${ok?'+1 neta':'−0,33 netas'}</p>${q.porque}`},
+      resultado:ok=>{setTimeout(()=>{if(!sigue())return;if(ent)subeNivel(antes,document.getElementById('itvR'))},300);return `<p class="res" id="itvR" role="status" style="color:var(${ok?'--okt':'--kot'});margin-bottom:14px">${ok?'+1 neta':'−0,33 netas'}</p>${q.porque}`},
       acaba:()=>pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sale:()=>location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')})}
   catch(e){console.error(e);if(sigue())noAbre('No se ha podido abrir. Comprueba tu conexión.',()=>intervencion(q))}}
 // La pantalla de una pregunta de Hoy, la misma en las dos oposiciones (31/12): aquí solo está lo que se ve. Con qué se responde y dónde se guarda lo pone cada una:
