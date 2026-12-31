@@ -33,7 +33,7 @@ const enOrden = async (db, pid) => !await db.prepare('SELECT 1 AS si FROM maz_ac
 async function abierto(db, pid, m, lista) {
   if (!m?.p) return true;
   const { results } = await db.prepare('SELECT mazo, SUM(json_array_length(ids)) AS n FROM maz_entregas WHERE pid = ?1 GROUP BY mazo').bind(pid).all(), n = new Map(results.map(r => [r.mazo, r.n]));
-  return abiertos(lista.filter(x => x.p && (x.opo || '') === (m.opo || '')).map(x => ({ id: x.sk, nombre: x.mazo, p: x.p, nuevo: x.nuevo, quedan: x.o - (n.get(x.sk) || 0) }))).has(m.sk);
+  return abiertos(lista.filter(x => x.p && (x.opo || '') === (m.opo || '')).map(x => ({ id: x.sk, nombre: x.mazo, p: x.p, nuevo: x.nuevo, quedan: x.o - (n.get(x.sk) || 0) })), !!m.opo).has(m.sk);
 }
 
 // Cuántas de estas tarjetas constan estudiadas en Monkey (monkey.js): en la foto o en los envíos que aún no se han juntado, de cualquiera de las dos oposiciones.

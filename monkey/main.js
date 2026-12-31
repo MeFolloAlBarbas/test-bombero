@@ -115,7 +115,7 @@ const dichoNo=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]');}catch{re
 // Cambios de la biblioteca: memoria → pintar → guardar → sincronizar, en monkey/coleccion.js (tests/coleccion.test.js).
 const coleccion=crearColeccion({cache,almacen:{guardar:(t,f)=>putOne(db,t,f),cambiar:(t,L)=>cambiarFilas(db,t,L),editar:e=>guardarEdicion(db,e),borrar:L=>softDeleteMany(db,L),recuperar:L=>undoDeleteMany(db,L)},derivar:t=>{if(t==='settings')return topeVerde();cache.cards=[...cache.cards];/* lista nueva: lo calculado con la anterior (el techo) ya no vale */if(t==='papelera')arbol.rehacer();else rutasTarjetas();},pintar:()=>renderView(),sincronizar:()=>sync?.schedule()});
 // Lo que toca hoy: los límites del día y los números azul, rojo y verde, en monkey/hoy.js (tests/hoy.test.js). La lista de hoy la lleva monkey/sesion.js (tests/sesion.test.js) con esos mismos límites.
-const deHoy=crearHoy({cache,arbol,hoy:()=>todayKey(),ampliada:()=>sesion.fila?.day===todayKey()&&sesion.fila?.extended>0,primero:()=>esDueno()&&!alumno()});
+const deHoy=crearHoy({cache,arbol,hoy:()=>todayKey(),ampliada:()=>sesion.fila?.day===todayKey()&&sesion.fila?.extended>0,primero:()=>esDueno()&&!alumno(),bcm:()=>scopeAhora()==='bcm'});
 const sesionDeVerdad=crearSesion({cache,base:()=>db,reglas:{...deHoy,vigente:f=>vigente(f),traer:(tareas,porId)=>traerTexto(tareas,porId)}});
 // La demo se estudia con una sesión que no guarda nada (Pedro, 24/12: «es solo una demo de demostración, un teatrillo»). «sesion» es la que esté abierta.
 const teatro=crearTeatro({cartas:ids=>cache.cards.filter(c=>ids.has(c.deckId)&&!c.deletedAt&&!c.conflict).sort((a,b)=>(a.sourceOrder??0)-(b.sourceOrder??0)),hoy:()=>todayKey(),traer:(tareas,porId)=>traerTexto(tareas,porId)});
@@ -896,10 +896,10 @@ const topeNuevas=()=>cache.plataforma?.size&&!esDueno()?TOPE_NUEVAS:Infinity;
 const techoInicial=()=>{const s=cache.settings;return s.techoDia==null&&!s.schedulerChosen&&topeNuevas()<Infinity?800:Number(s.techoDia)||0;};
 function planPropuesto(){const mazos=datosMazos(),ids=mazosDentro(mazos),week=semanaInicial();
   return {mazos,ids,week,n:Math.min(topeNuevas(),nuevasPara(cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c)).length,metaJulio(),week))};}
-async function guia(estreno=false){const a=deHoy.temasAbiertos(),D=a&&cache.decks.filter(d=>a.ok.has(d.id)&&!d.extOf),ahora=D?.filter(d=>a.ahora.includes(d))||[];let plan=null;
+async function guia(estreno=false){const a=deHoy.temasAbiertos(),luego=a?.luego()||[],T=L=>L.map(d=>({nombre:sinAlfa(d.name),bloque:nomBloques()[arbol.bloqueDe(d)]}));let plan=null;
   if(estreno){const {ids,week,n}=planPropuesto(),r=prepararPlan(ids,{week})(n,techoInicial()),L=[1,2,3,4,5,6,0].filter(d=>Number(week[d]??1)>0);
     plan={n,semana:r.semana,fin:r.fin&&fmtFin(r.fin),julio:!!r.fin&&r.fin<=metaJulio(),dias:L.length===7?'Todos':L.length===6&&!L.includes(0)?'De lunes a sábado':`${L.length} a la semana`};}
-  return abrirGuia(root,{config:cache.settings,max:maxGap(),plan,temas:a&&{ahora:ahora.map(d=>({nombre:sinAlfa(d.name),bloque:nomBloques()[arbol.bloqueDe(d)]})),quedan:D.filter(d=>!a.ok.get(d.id)&&cache.cards.some(c=>c.deckId===d.id&&esNueva(c))).length},abre:sheetHistory,cierra:sheetHistoryDone});}
+  return abrirGuia(root,{config:cache.settings,max:maxGap(),plan,temas:a&&{facil:scopeAhora()!=='bcm',ahora:T(a.ahora.filter(d=>!d.extOf)),luego:T(luego.slice(0,3)),quedan:Math.max(0,luego.length-3)},abre:sheetHistory,cierra:sheetHistoryDone});}
 async function planInicial(){const s=cache.settings;if(deHoy.plan()||s.globalNewLimit!=null||cache.decks.some(d=>!d.deletedAt&&deHoy.limiteDeMazo(d)!=null))return;
   const {mazos,week,n}=planPropuesto();
   await guardarPlan({week,n,tope:maxGap(),techo:techoInicial(),modo:'vez',orden:mazos.map(m=>m.id),fuera:new Set()});
