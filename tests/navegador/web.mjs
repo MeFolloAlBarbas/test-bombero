@@ -1246,15 +1246,15 @@ await paso('«Estudiar» se llena mientras cargan los mazos, un toque antes de t
   await g.waitForFunction(()=>{const L=[...document.querySelectorAll('.mk-sheet-wrap button')];(L.find(b=>b.textContent.trim()==='Sí, hoy')||L.find(b=>b.dataset.g==='vale')||L.find(b=>b.dataset.g==='salta'))?.click();return !!L.find(b=>b.textContent.trim()==='Sí, hoy');},null,{polling:300});await g.waitForTimeout(1200);await d.limpia();
   let suelta=null,modo='para';await g.route(/workers\.dev\/mazos(\?|$)/,async r=>{if(r.request().method()==='OPTIONS')return r.fallback();if(modo==='para')await new Promise(x=>{suelta=x;});return modo==='error'?r.abort():r.fallback();});
   const abre=async()=>{suelta=null;await g.evaluate(()=>{localStorage.removeItem('mk-mazos-no');sessionStorage.clear();});await g.reload();await g.waitForSelector(B);await g.evaluate(()=>document.querySelectorAll('#maq,.maq-ov,body>.modal').forEach(x=>x.remove()));};
-  await abre();await g.waitForFunction(b=>Number(document.querySelector(b)?.style.getPropertyValue('--c'))>=.6,B);assert.ok(await lleno()<1);assert.equal(await g.getAttribute(B,'aria-disabled'),'true');await foto('va');
-  await abre();await g.waitForFunction(b=>Number(document.querySelector(b)?.style.getPropertyValue('--c'))>=.6,B);await g.evaluate(b=>document.querySelector(b).click(),B);assert.equal(await d.texto(B),'Abriendo…');assert.equal(await g.locator('.mk-reveal').count(),0,'aún no');
+  await abre();await g.waitForSelector(B+'.mk-carga');await g.waitForFunction(b=>Number(document.querySelector(b)?.style.getPropertyValue('--c'))>=.6,B);assert.ok(await lleno()<1);assert.equal(await g.getAttribute(B,'aria-disabled'),'true');await foto('va');
+  await abre();await g.waitForSelector(B+'.mk-carga');await g.waitForFunction(b=>Number(document.querySelector(b)?.style.getPropertyValue('--c'))>=.6,B);await g.evaluate(b=>document.querySelector(b).click(),B);assert.equal(await d.texto(B),'Abriendo…');assert.equal(await g.locator('.mk-reveal').count(),0,'aún no');
   while(!suelta)await g.waitForTimeout(50);suelta();await g.waitForSelector('.mk-reveal');
   // Al llenarse, el brillo lo recorre una vez y no deja nada puesto (30/12: «luz»).
-  modo='';await abre();
+  await abre();await g.waitForSelector(B+'.mk-carga');while(!suelta)await g.waitForTimeout(50);suelta();
   await g.waitForSelector(B+'.mk-llena',{state:'attached',timeout:6000});await g.waitForSelector(B+':not(.mk-llena):not(.mk-carga)');assert.equal(await d.texto(B),'Estudiar');
   modo='para';await abre();await g.waitForSelector(B+'.mk-carga');const t0=Date.now();await g.waitForSelector(B+':not(.mk-carga)',{timeout:9000});assert.ok(Date.now()-t0<8500,'parado, se suelta solo');assert.equal(await d.texto(B),'Estudiar');assert.equal(await g.getAttribute(B,'aria-disabled'),null);suelta?.();
-  modo='error';await abre();await g.waitForSelector(B+':not(.mk-carga)',{timeout:4500});
-  modo='';await abre();await g.waitForSelector(B+':not(.mk-carga)',{timeout:4500});await g.context().setOffline(true);await d.accion('settings');await d.ve('#inicio');await d.ve('#tarjetas',B);assert.equal(await g.locator(B+'.mk-carga').count(),0,'sin conexión se estudia ya');await g.evaluate(b=>document.querySelector(b).click(),B);await g.waitForSelector('.mk-reveal');await g.context().setOffline(false);
+  modo='error';await abre();await g.waitForSelector(B+':not(.mk-carga):not([aria-disabled])',{timeout:4500});
+  modo='';await abre();await g.waitForSelector(B+':not(.mk-carga):not([aria-disabled])',{timeout:4500});await g.context().setOffline(true);await d.accion('settings');await d.ve('#inicio');await d.ve('#tarjetas',B);assert.equal(await g.locator(B+'.mk-carga').count(),0,'sin conexión se estudia ya');await g.evaluate(b=>document.querySelector(b).click(),B);await g.waitForSelector('.mk-reveal');await g.context().setOffline(false);
   MZ.acceso=false;await g.context().close();});
 // Pedro, 25/12: «¿Empiezas hoy?» y le tocaban las 6.882. Sin guardar «Tu plan» se pone el propuesto, también a quien ya se había quedado sin él.
 await paso('con los mazos del temario y sin plan, hoy no tocan todas',async()=>{for(const ya of [false,true]){MZ.acceso=false;
