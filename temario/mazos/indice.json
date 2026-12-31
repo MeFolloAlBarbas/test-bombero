@@ -630,7 +630,7 @@
   "tipo": "principal",
   "tarjetas": 376,
   "actualizado": "2026-12-31",
-  "version": "1.17",
+  "version": "1.18",
   "cambios": "cambios/Equipos de Protección Individual α.json",
   "id": "1796064099781"
  },
@@ -750,7 +750,7 @@
   "tipo": "principal",
   "tarjetas": 183,
   "actualizado": "2026-12-31",
-  "version": "1.18",
+  "version": "1.19",
   "cambios": "cambios/Reglamento de Bomberos y Protección Civil α.json",
   "id": "1796064099401"
  },

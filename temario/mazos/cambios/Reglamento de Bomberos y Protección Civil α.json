@@ -614,6 +614,25 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.19",
+   "fecha": "2026-12-31",
+   "tipo": "menor",
+   "motivo": "Las palabras de la pregunta, en amarillo (Pedro, 31/12)",
+   "cuentas": {
+    "activas": 183
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2120442859461506",
+    "534015062462504",
+    "695760880773137"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
