@@ -5,7 +5,7 @@ const APP_CACHE = 'tbm-app-shell-v15';
 // Solo la carcasa de la app y Monkey. Sin decoder.wasm (2,5 MB: se descarga solo al importar un Anki moderno)
 // ni imágenes pesadas, para no cargar a todos los usuarios.
 const APP_FILES = [
-  'index.html','version.txt','manifest.webmanifest','firebase-config.js',
+  'index.html','hoy-bcm.js','version.txt','manifest.webmanifest','firebase-config.js',
   'monkey/main.js','monkey/core.js','monkey/storage.js','monkey/planner.js','monkey/note-editor.js',
   'monkey/search.js','monkey/enlaces.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/empaqueta-worker.js','monkey/sqlite-reader.js',
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
