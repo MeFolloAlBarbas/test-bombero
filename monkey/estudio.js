@@ -29,10 +29,10 @@ export function motor(DIM){   // DIM: dirección de la imagen → [ancho, alto]
     pon(mv?'arriba':'lado',mv?.84:.8,min,1).classList.add('roto');return {m:'',s:0,iw:min,cabe:false};}
   return elige;}
 const NOCHE='.st{--i:#e6eeee;--u:#97a8a8;--l:transparent;--v:#8fc9cb;--a:#f2d98a;--z:#a5e3f0;--m:#e6bdf2;--k:#f29a94;--n:#b9c6c6;--p:#152021;--h:#1a292a;--so:none}';
-// --pie: lo que ocupan los botones de abajo, que pone main.js encima del marco. Con la respuesta tapada, el panel llega hasta el final.
+// --pie: lo que ocupan los botones de abajo (--bo) y, si la tarjeta tiene animación, su franja (--an); los pone main.js encima del marco. Con la respuesta tapada, el panel llega hasta el final.
 export const estudioCss=noche=>`html body.ficha.est{overflow:hidden;font:400 20px/1.4 Barlow,system-ui,sans-serif!important}
-.st{--i:#132223;--u:#566768;--l:#d6e0de;--v:#2f6f73;--a:#7d5c00;--z:#0a6580;--m:#863a9b;--k:#b3362f;--n:#445657;--p:#fff;--h:#f8fbfa;--so:0 1px 3px rgba(19,34,35,.08);--pie:82px;display:flex;flex-direction:column;box-sizing:border-box;padding-bottom:var(--pie);color:var(--i);text-align:left;overflow-wrap:break-word}
-.st.mv{--pie:76px}${noche?`@media ${noche}{${NOCHE}}`:NOCHE}
+.st{--i:#132223;--u:#566768;--l:#d6e0de;--v:#2f6f73;--a:#7d5c00;--z:#0a6580;--m:#863a9b;--k:#b3362f;--n:#445657;--p:#fff;--h:#f8fbfa;--so:0 1px 3px rgba(19,34,35,.08);--bo:82px;--pie:calc(var(--bo) + var(--an,0px));display:flex;flex-direction:column;box-sizing:border-box;padding-bottom:var(--pie);color:var(--i);text-align:left;overflow-wrap:break-word}
+.st.mv{--bo:76px}.anima .st{--an:74px}${noche?`@media ${noche}{${NOCHE}}`:NOCHE}
 .st b{font-weight:600}.st .a{color:var(--a)}.st .z{color:var(--z)}.st .m{color:var(--m)}
 .zq{flex:none;display:flex;flex-direction:column;justify-content:safe flex-end;box-sizing:border-box;min-height:32%;padding:22px 48px 24px}.tema{font-size:17px;line-height:1.35;color:var(--u);margin-bottom:12px}
 .st .q{font-weight:500;letter-spacing:-.012em;line-height:1.2;text-wrap:pretty;font-size:calc(var(--q)*var(--s)*1px)}.st .q img{display:block;max-width:100%;max-height:var(--qi);margin:14px 0 0;border-radius:12px}
@@ -50,7 +50,7 @@ export const estudioCss=noche=>`html body.ficha.est{overflow:hidden;font:400 20p
 .st .r,.st .notas{overflow-wrap:normal}.st.roto :is(.r,.notas){overflow-wrap:anywhere}
 .ver{position:absolute;inset:0;width:100%;border:0;border-radius:inherit;background:none;color:var(--v);font:500 21px Barlow,system-ui,sans-serif;text-align:left;padding:24px 48px;display:none;align-items:flex-start;cursor:pointer;-webkit-tap-highlight-color:transparent}.ver:focus-visible{outline:2px solid var(--v);outline-offset:-5px}.mv .ver{font-size:19px;padding:18px 10px}
 .tapado .panel{margin-bottom:calc(var(--pie)*-1)}.tapado .ver{display:flex}.tapado .cu{visibility:hidden}@media(hover:hover){.tapado .panel:hover{background:var(--h)}}
-html.amp body.ficha.est{overflow:visible!important}.fallona .st{--pie:146px}.fallona .st.mv{--pie:172px}body.espera>*{visibility:hidden}.mirar .st.st{--pie:0px}`;
+html.amp body.ficha.est{overflow:visible!important}.fallona .st{--bo:146px}.fallona .st.mv{--bo:172px}body.espera>*{visibility:hidden}.mirar .st.st{--bo:0px}`;
 // Editar sobre la tarjeta: el HTML es el de Anki, sin tocar (dos campos separados por <hr id=answer>). Si es largo, se desplaza la página entera.
 export const EDITA_CSS=`html body.ficha.st{min-height:100vh;padding:0!important;background:none!important}.st{--e:36px}body.st #answer{display:none}
 .st>mk-f{display:block;padding:22px 48px 24px;border-radius:28px;font-weight:500;font-size:40px;line-height:1.2}

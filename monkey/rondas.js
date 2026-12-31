@@ -1,7 +1,7 @@
 // Orden del día por rondas (Pedro, 30/12: «ahora mismo todo es aleatorio y caótico»). Antes, de peor a mejor sabida y las nuevas al final. Solo decide qué sale
 // antes de lo que ya toca hoy: ni fechas, ni plazos, ni cuántas. Se decide en cada tarjeta con lo respondido hoy, así que vale igual para un mazo, una puerta o
 // todo, y al salir y volver sigue donde estaba. Funciones puras; las usa sesion.js. Pruebas en tests/rondas.test.js.
-import { abiertos as seAbren, filaDe } from './abiertos.js?v=1';
+import { abiertos as seAbren, filaDe, sitio as sitioDe } from './abiertos.js?v=1';
 import { dayNumber, fsrsR, localDayKey, masteryIndex } from './core.js?v=1';
 
 const RONDA = 20, GRUPO = 5;
@@ -73,10 +73,10 @@ export function turnos({ hay, cuantas, orden, puerta, visto = new Map(), hechas 
 /** En qué orden le van a llegar las tarjetas a quien compra los mazos y empieza de cero: un mazo por tarjeta (la tercera vez que sale «a», la tercera tarjeta de «a»).
  *  Los días son de 100 nuevas; con otro número cambia algo el reparto entre puertas, no el orden dentro de cada tema.
  *  mazos: los de abiertos.js, con «quedan» = todas las suyas. Lo usan Monkey (hoy.js) y el servidor (servidor/src/antes.js). */
-export function ordenComun(mazos, cuantas = Infinity) {
-  const L = mazos.map(m => ({ ...m })).sort((a, b) => a.p - b.p), de = new Map(L.map(m => [m.id, m])), out = [];
+export function ordenComun(mazos, cuantas = Infinity, bcm = false) {
+  const L = mazos.map(m => ({ ...m })).sort((a, b) => sitioDe(a.p, bcm) - sitioDe(b.p, bcm)), de = new Map(L.map(m => [m.id, m])), out = [];
   while (out.length < cuantas) {
-    const si = seAbren(L), hay = new Map(L.filter(m => si.has(m.id) && m.quedan).map(m => [m.id, m.quedan]));
+    const si = seAbren(L, bcm), hay = new Map(L.filter(m => si.has(m.id) && m.quedan).map(m => [m.id, m.quedan]));
     const { mazos: dia } = turnos({ hay, cuantas: 100, orden: L.map(m => m.id), puerta: id => filaDe(de.get(id).p, de.get(id).nuevo) });
     if (!dia.length) break;
     for (const id of dia) { de.get(id).quedan--; out.push(id); }

@@ -18,7 +18,7 @@ export async function antes(db, leer, { opo, vista, ahora }) {
     WHERE g.producto = ?1 AND NOT EXISTS (SELECT 1 FROM maz_duenos d WHERE d.pid = g.pid) AND NOT EXISTS (SELECT 1 FROM maz_acceso a WHERE a.pid = g.pid) GROUP BY 1, 2`).bind(opo ? 'bcm-mazos' : 'mazos').all();
   const suyos = new Set(L.map(m => m.sk)), total = {}, mas = new Map();
   for (const { pid, mazo, n } of results) if (suyos.has(mazo)) { total[pid] = (total[pid] || 0) + n; mas.set(mazo, Math.max(mas.get(mazo) || 0, n)); }
-  const orden = ordenComun(L.map(m => ({ id: m.sk, nombre: m.mazo, p: m.p, nuevo: m.nuevo, quedan: m.o })), Math.max(0, ...Object.values(total)) + TOPE), van = new Map();
+  const orden = ordenComun(L.map(m => ({ id: m.sk, nombre: m.mazo, p: m.p, nuevo: m.nuevo, quedan: m.o })), Math.max(0, ...Object.values(total)) + TOPE, !!opo), van = new Map();
   for (const sk of orden) van.set(sk, (van.get(sk) || 0) + 1);
   for (const [sk, m] of mas) for (let n = van.get(sk) || 0; n < m; n++) { orden.push(sk); van.set(sk, n + 1); }   // quien se ha centrado en un solo mazo
   const de = new Map(await Promise.all([...van.keys()].map(async sk => { const [ids, cambios] = await Promise.all([leer(sk + '/orden.json'), leer(sk + '/cambiadas.json')]); return [sk, { ids, cambios, i: 0 }]; })));

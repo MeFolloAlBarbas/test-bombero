@@ -604,8 +604,11 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-mia-ver img{max-width:100%;max-height:100%;min-width:min(86vw,520px);min-height:0;object-fit:contain;border-radius:14px;background:#fff}
 .monkey-app .mk-mia-ver>div{flex:none;display:flex;gap:10px}.monkey-app .mk-mia-ver button{width:auto;min-height:44px;padding:8px 20px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:#1b2627;box-shadow:none;color:#fff;font:600 15px var(--bt,Barlow,sans-serif);text-transform:none;letter-spacing:0;cursor:pointer}.monkey-app .mk-mia-ver button:focus-visible{outline:2px solid #8fc9cb;outline-offset:2px}
 @keyframes mkMia{from{opacity:0;transform:rotate(3deg) scale(.85)}}
-/* Animación de un mecanismo (animacion.js): en la esquina de abajo, para no tapar el enunciado, a todo color y con su triángulo; al tocarla, por pasos */
+/* Animación de un mecanismo (animacion.js): a todo color y con su triángulo; al tocarla, por pasos. En el buscador, en la esquina de abajo; al estudiar, una franja encima de los botones, en el hueco que le deja estudio.js (--an) */
 #app .monkey-app .mk-card-area .mk-mia.mk-anima{cursor:pointer;transform:none;background:#0b100f;top:auto;right:14px;bottom:14px}.monkey-app .mk-anima img{opacity:1}.monkey-app .mk-anima::after{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:rgba(15,21,20,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%23fff'/%3E%3C/svg%3E") center/24px no-repeat}
+.monkey-app .mk-study-controls>.mk-anima{position:relative;inset:auto;display:flex;align-items:center;gap:16px;width:100%;height:64px;margin:0 0 10px;padding:0 14px 0 0;border:0;border-radius:22px;background:color-mix(in srgb,var(--nvac) 22%,var(--card));color:var(--ink);font:600 18px/1.2 var(--bt,Barlow,sans-serif);text-align:left;transform:none;cursor:pointer}.monkey-app .mk-study-controls>.mk-anima b{font-weight:600}.monkey-app .mk-study-controls>.mk-anima:last-child{margin-bottom:0}
+.monkey-app .mk-study-controls>.mk-anima img{flex:none;width:100px;height:64px;background:#0b100f}.monkey-app .mk-study-controls>.mk-anima::after{position:static;flex:none;width:40px;height:40px;margin:0 0 0 auto;background:var(--nvac);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill-rule='evenodd' d='M0 0h40v40H0zM15.500 12.500v15l12.500-7.500z'/%3E%3C/svg%3E") center/100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill-rule='evenodd' d='M0 0h40v40H0zM15.500 12.500v15l12.500-7.500z'/%3E%3C/svg%3E") center/100%}
+@media(hover:hover){.monkey-app .mk-study-controls>.mk-anima:hover{transform:none;background:color-mix(in srgb,var(--nvac) 32%,var(--card))}}.monkey-app .mk-study-controls>.mk-anima:active{transform:scale(.985)}
 .monkey-app .mk-an{display:grid;place-items:center;background:rgba(6,11,11,.88);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto;outline:none}
 .mk-an .an-c{width:min(100%,560px);max-height:100%;overflow:auto;border-radius:24px;background:#182221;color:#eaf1f0;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:var(--bt,Barlow,sans-serif)}
 .mk-an .an-v{position:relative;aspect-ratio:1.3;background:#0b100f}.mk-an .an-d,.mk-an .an-d>*{display:block;width:100%;height:100%}.mk-an canvas{touch-action:none;cursor:grab}.mk-an canvas:active{cursor:grabbing}
@@ -790,7 +793,8 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-quedan span{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--mut)}
 .monkey-app .mk-quedan button{flex:none}
 .monkey-app .mk-fin :is(.mk-primary,.mk-secondary),.monkey-app .mk-quedan button{border-radius:999px;padding-inline:20px}
-.monkey-app .mk-tem{color:var(--nvac)}.monkey-app .mk-tem:disabled{visibility:hidden}
+/* Con su nombre: el libro solo no decía a dónde lleva (Pedro, 31/12) */
+.monkey-app .mk-est-cab .mk-tem{position:relative;display:flex;align-items:center;gap:7px;width:auto;height:36px;min-height:36px;margin:4px 4px 4px 0;padding:0 14px 0 11px;border-radius:999px;background:color-mix(in srgb,var(--nvac) 18%,var(--card));color:var(--nvac);font:600 15px/1 var(--bt)}.mk-tem b{font-weight:600}.mk-tem::after{content:"";position:absolute;inset:-4px 0}@media(hover:hover){.monkey-app .mk-est-cab .mk-tem:hover:not(:disabled){background:color-mix(in srgb,var(--nvac) 28%,var(--card));color:var(--nvac)}}.monkey-app .mk-tem:disabled{visibility:hidden}
 /* Cómo funciona Monkey (guia.js, 30/12): a pantalla completa en el móvil y en una hoja fija en el ordenador, para que los botones no cambien de sitio. */
 .monkey-app .mk-guia>section{display:flex;overflow:hidden;flex-direction:column;box-sizing:border-box;width:100%;height:100%;padding:max(8px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));background:var(--bg,#fff);color:var(--ink,#222)}
 @media(min-width:600px){.monkey-app .mk-guia>section{width:480px;height:min(720px,calc(100dvh - 32px));padding:12px 28px 24px;border:1px solid var(--mk-line);border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}}
@@ -812,7 +816,21 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-guia .mk-b-total{margin-bottom:16px}
 .mk-guia ul{list-style:none;margin:0;padding:0}.mk-guia li,.mk-g-plan>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:50px;border-top:1px solid var(--mk-line);font-size:16px}.mk-guia li b{font-weight:600}.mk-guia li span{color:var(--mut,#666);text-align:right;font-size:15px}
 .mk-g-colores li{transition:opacity .3s}.mk-g-colores li.ya{opacity:.45}.mk-g-colores b::before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:var(--mk-blue)}.mk-g-colores .learning b::before{background:var(--mk-red)}.mk-g-colores .review b::before{background:var(--mk-green)}
-.mk-g-temas .luego b{font-weight:400;color:var(--mut,#666)}
+/* Los temas, en un hilo que baja: los de ahora, puestos; los siguientes se van abriendo en su orden (Pedro, 31/12). */
+.mk-guia .mk-g-temas li{position:relative;box-sizing:border-box;min-height:42px;padding:4px 0 4px 28px;border:0}
+.mk-g-temas li b{line-height:1.25}.mk-g-temas li span{flex:none}
+.mk-g-temas li::before{content:"";position:absolute;z-index:1;left:2px;top:calc(50% - 6px);box-sizing:border-box;width:12px;height:12px;border-radius:50%;border:2px solid var(--nvac);background:var(--nvac)}
+.mk-g-temas li+li::after{content:"";position:absolute;left:7px;bottom:50%;width:2px;height:100%;background:var(--nvac);transform-origin:top}
+.mk-g-temas .luego::before{background:var(--bg,#fff)}
+.mk-g-temas .resto b{font-weight:400;color:var(--mut,#666)}.mk-g-temas .resto::before{border-color:var(--mk-line)}.mk-g-temas li.resto::after{background:var(--mk-line)}
+.mk-g-temas .luego::after{animation:mk-g-baja .5s calc(.9s + var(--k)*.75s) cubic-bezier(.4,0,.3,1) backwards}
+.mk-g-temas .luego::before{animation:mk-g-punto .4s calc(1.3s + var(--k)*.75s) cubic-bezier(.2,.9,.3,1.3) backwards}
+.mk-g-temas .luego>*{animation:mk-g-abre .4s calc(1.35s + var(--k)*.75s) cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes mk-g-baja{from{transform:scaleY(0)}}
+@keyframes mk-g-punto{from{transform:scale(0)}}
+@keyframes mk-g-abre{from{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.mk-g-temas .luego::before,.mk-g-temas .luego::after,.mk-g-temas .luego>*{animation:none}}
+@media(max-height:640px){.mk-g-temas .luego:not(.resto){display:none}}
 .mk-g-plan{margin:18px 0 0}.mk-g-plan>div{min-height:58px}.mk-g-plan dt small{display:block;font-size:14px;color:var(--mut,#666)}.mk-g-plan dd{margin:0;font-weight:600;text-align:right}
 .mk-g-cuerpo[data-p=plan] .mk-g-pie{flex-direction:row;justify-content:center}.monkey-app .mk-g-pie .mk-quiet{min-height:44px;font-size:16px}
 .mk-g-dudas details{border-top:1px solid var(--mk-line)}.mk-g-dudas summary{min-height:50px;display:flex;align-items:center;font-size:16px;font-weight:600;cursor:pointer;list-style:none}.mk-g-dudas summary::-webkit-details-marker{display:none}.mk-g-dudas p{margin:0 0 16px;font-size:16px;line-height:1.45;color:var(--mut,#666)}
