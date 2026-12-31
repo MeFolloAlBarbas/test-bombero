@@ -13,9 +13,10 @@ test('cada animación tiene su mecanismo, su miniatura y su sitio sin conexión'
 });
 test('la versión de la Comunidad cambia textos y pasos, no el dibujo del Ayuntamiento',async()=>{
   assert.ok(lee('firebase-messaging-sw.js').includes("'monkey/anim-bcm.js'"));
-  for(const n of NOMBRES_BCM){const M=await import(`../monkey/anim-${n}.js`),antes=M.dibuja(1),C=comunidad(n,M);assert.notDeepEqual(C.pasos,M.pasos,n);assert.ok(C.titulo&&C.pasos.length>1&&C.pasos.length<=M.pasos.length&&C.pasos.every(p=>p.length===2),n);if(C.fluye)assert.equal(C.fluye.length,C.pasos.length,n);
+  for(const n of NOMBRES_BCM){const M=await import(`../monkey/anim-${n}.js`),antes=M.dibuja(1),C=comunidad(n,M);assert.notDeepEqual(C.pasos,M.pasos,n);assert.ok(C.titulo&&C.pasos.length>1&&C.pasos.every(p=>p.length===2),n);if(C.fluye)assert.equal(C.fluye.length,C.pasos.length,n);
     for(let t=0;t<=C.pasos.length-1;t+=.25){const s=C.dibuja(t);assert.match(s,/^<svg [\s\S]*<\/svg>$/);assert.doesNotMatch(s,/NaN|undefined|Pleno desarrollo|Gas<|paracaídas|Obturador/);assert.equal((s.match(/<g[ >]/g)||[]).length,(s.match(/<\/g>/g)||[]).length,n+' '+t);}
     assert.equal(M.dibuja(1),antes);}
+  assert.ok(comunidad('cilindro',await import('../monkey/anim-cilindro.js')).modelo,'el bombín conserva su modelo 3D');
 });
 test('gorjas: con las placas arriba el pilar cabe por todos los pasos, y con ellas abajo por ninguno',async()=>{
   const {LIFT,est}=await import('../monkey/anim-gorjas.js');const cabe=t=>LIFT.map(l=>Math.abs(l*est(t).l-l)<=2);

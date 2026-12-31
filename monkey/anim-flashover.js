@@ -22,11 +22,14 @@ const TX=-108,TD=84,TY=-90,SU=40;
 // capa: grosor de los gases · cal: lo calientes que están · foco: altura de la llama · rad: radiación hacia abajo · todo: fuego generalizado · tem: temperatura
 export const est=t=>{const todo=ease((t-2.35)/.5);return{capa:mz(9,56,ease(t))+22*ease(t-1)+10*todo,cal:.15*ease(t)+.45*ease(t-1)+.4*todo,foco:24+20*ease(t)+10*ease(t-1)+8*todo,rad:ease((t-1.1)/.6)*(1-todo),piro:ease((t-1.3)/.6)*(1-todo),lengua:ease((t-1.6)/.4),todo,flujo:.35*ease(t)+.25*ease(t-1)+.4*todo};};
 const TEMP=u=>u<.4?86-10*(Math.exp(u*4.500)-1)/5.050:u<.6?76-14*ease((u-.4)/.2):62;
+// Con cinco fases (la Comunidad): la curva se encoge para que quepa el decrecimiento, y el rótulo dice solo la fase de ese momento
+const TEMP5=u=>TEMP(Math.min(1,u/.75))+17*ease((u-.72)/.26),FASES=[[.6,'Ignición',-98],[2.2,'Crecimiento',-88],[3.35,'Flashover',-30],[4.35,'Totalmente desarrollado',20],[9,'Decrecimiento',84]];
 const mezc=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(mz(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),k)).toString(16).padStart(2,'0')).join('');
-export const dibuja=t=>{const e=est(t),f=(t+flujo.n)*11,yn=TY+e.capa,ond=[];for(let x=TX;x<=TD;x+=8)ond.push([x,yn+Math.sin(x*.07+f*.5)*2.2]);
-  const u=[0,.2,.4,.6,.86],i=Math.min(3,Math.floor(t)),av=mz(u[i],u[i+1],t-i),cur=k=>Array.from({length:61},(_,j)=>[-122+244*k*j/60,TEMP(k*j/60)]),hum=mezc('#5a6261','#8a5030',e.cal);
+export const dibuja=(t,cinco)=>{const e=est(t),dec=cinco?ease(t-4):0,viva=1-.86*dec;e.cal*=1-.45*dec;e.lengua*=1-dec;e.foco*=viva;e.capa-=10*dec;
+  const f=(t+flujo.n)*11,yn=TY+e.capa,ond=[];for(let x=TX;x<=TD;x+=8)ond.push([x,yn+Math.sin(x*.07+f*.5)*2.2]);
+  const u=cinco?[0,.15,.3,.45,.68,.96]:[0,.2,.4,.6,.86],T=cinco?TEMP5:TEMP,i=Math.min(u.length-2,Math.floor(t)),av=mz(u[i],u[i+1],t-i),cur=k=>Array.from({length:61},(_,j)=>[-122+244*k*j/60,T(k*j/60)]),hum=mezc('#5a6261','#8a5030',e.cal);
   // Lenguas de gases inflamados pegadas al techo
-  const techo=(k,c)=>{const h=(e.lengua*15+e.todo*17)*k,L=[];for(let x=TX;x<=TD;x+=4){const b=Math.max(0,Math.min(1,(x-TX-12+60*e.todo)/50));L.push([x,TY+b*h*Math.max(.12,.55+.3*Math.sin(x*.16-f)+.32*Math.sin(x*.29-f*1.6))]);}return h<.5?'':`<path d="M${TX} ${TY}H${TD}V${n1(L[L.length-1][1])}L${pt(L.reverse())}Z" fill="${c}" opacity=".92"/>`;};
+  const techo=(k,c)=>{const h=(e.lengua*15+e.todo*17*(1-dec))*k,L=[];for(let x=TX;x<=TD;x+=4){const b=Math.max(0,Math.min(1,(x-TX-12+60*e.todo)/50));L.push([x,TY+b*h*Math.max(.12,.55+.3*Math.sin(x*.16-f)+.32*Math.sin(x*.29-f*1.6))]);}return h<.5?'':`<path d="M${TX} ${TY}H${TD}V${n1(L[L.length-1][1])}L${pt(L.reverse())}Z" fill="${c}" opacity=".92"/>`;};
   const vapor=(x,y)=>[0,1,2].map(k=>lin([0,1,2,3,4].map(j=>[x+k*9-9+Math.sin(f*.8+j*1.3+k)*2.200,y-3-j*4.500]),C,1.7,e.piro*.75)).join('');
   const mueble=(d,q)=>`<path d="${d}" fill="${mezc('#4d5d62','#2a1d17',q)}" stroke="${mezc(G2,C,Math.max(e.piro*.7,q))}" stroke-width="1.300" stroke-linejoin="round"/>`;
   return svg('Habitación en llamas vista de lado y curva de temperatura',`<clipPath id="hab"><rect x="${TX}" y="${TY}" width="${TD-TX}" height="${SU-TY}"/></clipPath>
@@ -37,11 +40,11 @@ export const dibuja=t=>{const e=est(t),f=(t+flujo.n)*11,yn=TY+e.capa,ond=[];for(
   ${corre([[-82,8],[-82,TY+9],[-50,TY+7],[TD,TY+10]],C,f,.55*(1-e.todo),9,2.200)}
   ${techo(1,C)}${techo(.55,A)}
   ${vapor(-15,20)}${vapor(51,23)}
-  ${[[-14,24,46],[50,26,42],[-60,40,30],[22,40,26],[76,40,26]].map(([x,y,h],k)=>llama(x,y,k<2?32:22,h*e.todo,f*1.2+k*1.7)).join('')}${llama(-82,23,24+4*e.todo,e.foco,f)}</g>
+  ${[[-14,24,46],[50,26,42],[-60,40,30],[22,40,26],[76,40,26]].map(([x,y,h],k)=>llama(x,y,k<2?32:22,h*e.todo*viva,f*1.2+k*1.7)).join('')}${llama(-82,23,24+4*e.todo,e.foco,f)}${dec?[[-98,-66],[-34,12],[34,68]].map(([a,b])=>corre([[a,37],[b,37]],C,f*.05,dec*(.7+.2*Math.sin(f*.4)),6,1.6)).join(''):''}</g>
   ${[-44,-4,36,66].map((x,k)=>{const y=yn+7+((f*1.5+k*3)%8);return lin([[x,y],[x-2,y+3],[x+2,y+7],[x,y+10]],C,2,e.rad)+fle(x,y+13,90,C,e.rad,.7);}).join('')}
   <path d="M${TD+3} -50V${TY-4}H${TX-4}V${SU+4}H130" fill="none" stroke="${G2}" stroke-width="6" stroke-linejoin="round"/>
   ${corre([[62,-42],[94,-42],[108,-49],[124,-60]],C,f,Math.max(0,e.flujo*1.3-.15),8,2.600)}${corre([[128,30],[94,30],[60,33],[-50,36]],Z,f*1.3,Math.min(1,e.flujo*1.2),9,2)}${fle(112,30,180,Z,ease(t))}
   ${txt(-40,-68,'Gases calientes',G4,'start',ease((t-.7)/.3)*(1-e.lengua))}${txt(107,20,'Aire',Z,'middle',ease(t))}
   ${lin([[TX,yn],[TD,yn]],'#fff',1.4,ease((t-.7)/.3)*(1-ease((t-1.3)/.3))*.9,'stroke-dasharray="4 4"')}${txt(-58,yn+14,'Plano neutro','#fff','start',ease((t-.7)/.3)*(1-ease((t-1.1)/.2)))}
-  ${lin(cur(1),G1,2)}${lin(cur(Math.max(.01,av)),C,2.600)}<circle cx="${n1(-122+244*av)}" cy="${n1(TEMP(av))}" r="4" fill="#fff"/>${lin([[-24.400,88],[-24.400,60]],G1,1)}${lin([[24.400,88],[24.400,60]],G1,1)}
-  ${txt(-122,98,'Crecimiento',t<2.2?G4:G2,'start')}${txt(0,98,'Flashover',t>=2.2&&t<3.35?G4:G2)}${txt(126,98,'Pleno desarrollo',t>=3.35?G4:G2,'end')}`);};
+  ${lin(cur(1),G1,2)}${lin(cur(Math.max(.01,av)),C,2.600)}<circle cx="${n1(-122+244*av)}" cy="${n1(T(av))}" r="4" fill="#fff"/>${(cinco?[-48.8,-12.2,53.7]:[-24.4,24.4]).map(x=>lin([[x,88],[x,60]],G1,1)).join('')}
+  ${cinco?FASES.filter((q,i)=>t<q[0]&&!(i&&t<FASES[i-1][0])).map(q=>txt(q[2],98,q[1],G4)).join(''):txt(-122,98,'Crecimiento',t<2.2?G4:G2,'start')+txt(0,98,'Flashover',t>=2.2&&t<3.35?G4:G2)+txt(126,98,'Pleno desarrollo',t>=3.35?G4:G2,'end')}`);};
