@@ -129,6 +129,7 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
   if (h > hora) throw new Fallo(403, 'Esa pregunta aún no ha salido.');
   if (ruta === '/responder' && o !== null && !(Number.isInteger(o) && o >= 0 && o < 4)) throw new Fallo(400, 'Respuesta no válida.');
   const [q] = await trae(db, [ids[i]]); if (!q) throw new Fallo(404, 'No se encuentra la pregunta.');
+  if (ruta === '/responder' && b.id != null && b.id !== q.id) throw new Fallo(409, 'Esta pregunta ha cambiado. Vuelve a abrirla.');
   const mia = () => db.prepare('SELECT id, a FROM bcm_dia_resp WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first(), gastado = () => db.prepare('SELECT t, x FROM bcm_gasto WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h).first();
   // Escudo o 50/50, uno por pregunta y antes de responderla. El 50/50 tacha dos de las tres falsas.
   if (ruta === '/comodin') {
@@ -144,14 +145,17 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
     return { t: g.t, ...(g.t === 'f50' && { x: JSON.parse(g.x) }), com: await comodines(db, pid) };
   }
   const g = await gastado(), salva = g?.t === 'esc' && o !== null && o !== q.c;
-  if (await mia()) { await conVotos(db, [q]); return { ya: true, e: entrada(await mia(), g), q, x: await puntosDe(db, pid), sem: await notaSemana(db, pid, fecha, hora) }; }
+  const repetida = async () => { await conVotos(db, [q]); return { ya: true, e: entrada(await mia(), await gastado()), q, x: await puntosDe(db, pid), sem: await notaSemana(db, pid, fecha, hora) }; };
+  if (await mia()) return repetida();
   const r = await db.prepare('INSERT INTO bcm_dia_resp (pid, dia, hora, id, a, ok, t) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING').bind(pid, fecha, h, q.id, salva ? null : o, o === null || salva ? null : o === q.c ? 1 : 0, ahora).run();
-  if (salva && r.meta?.changes) await db.prepare('UPDATE bcm_gasto SET x = ?4 WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h, JSON.stringify(o)).run();
-  if (o !== null && r.meta?.changes) await db.prepare(`INSERT INTO bcm_dia_conteo (id, o${o}) VALUES (?1, 1) ON CONFLICT (id) DO UPDATE SET o${o} = o${o} + 1`).bind(q.id).run();   // o: ya comprobado, de 0 a 3
+  if (!r.meta?.changes) return repetida();   // dos dispositivos a la vez: vale la primera, y la otra no va a Test ni al duelo
+  if (salva) await db.prepare('UPDATE bcm_gasto SET x = ?4 WHERE pid = ?1 AND dia = ?2 AND hora = ?3').bind(pid, fecha, h, JSON.stringify(o)).run();
+  if (o !== null) await db.prepare(`INSERT INTO bcm_dia_conteo (id, o${o}) VALUES (?1, 1) ON CONFLICT (id) DO UPDATE SET o${o} = o${o} + 1`).bind(q.id).run();   // o: ya comprobado, de 0 a 3
   await conVotos(db, [q]);
   // Cuenta también en Test: acertarla allí antes de 21 días no vuelve a sumar en el ranking, y el fallo va a su duelo.
   if (o !== null) await apuntaVista(db, pid, q.id, o === q.c, Math.round(Date.parse(fecha + 'T00:00:00Z') / 864e5));
-  await duAcaba(db, y, 'bcm', fecha, (await porTemaDe(env, fecha, ahora)).ap, [q.id], [o], [q.c]);
-  const lleno = r.meta?.changes && (await db.prepare('SELECT COUNT(*) AS n FROM bcm_dia_resp WHERE dia = ?1 AND pid = ?2').bind(fecha, pid).first()).n === Dia.HORAS.length;
-  return { e: entrada(await mia(), await gastado()), q, sem: await notaSemana(db, pid, fecha, hora), x: await suma(db, pid, r.meta?.changes ? (o === q.c ? 10 : 0) + (lleno ? 20 : 0) : 0) };
+  // Los fallos y las en blanco (-1), al duelo desde mañana, como en el Ayuntamiento.
+  await duAcaba(db, y, 'bcm', Dia.keyOf(Dia.parse(fecha) + 864e5), (await porTemaDe(env, fecha, ahora)).ap, [q.id], [o ?? -1], [q.c]);
+  const lleno = (await db.prepare('SELECT COUNT(*) AS n FROM bcm_dia_resp WHERE dia = ?1 AND pid = ?2').bind(fecha, pid).first()).n === Dia.HORAS.length;
+  return { e: entrada(await mia(), await gastado()), q, sem: await notaSemana(db, pid, fecha, hora), x: await suma(db, pid, (o === q.c ? 10 : 0) + (lleno ? 20 : 0)) };
 }

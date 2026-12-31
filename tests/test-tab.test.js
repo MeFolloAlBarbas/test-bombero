@@ -292,6 +292,14 @@ test('Hoy de la Comunidad de Madrid: solo el dueño; las 12 elegidas el primer d
   assert.deepEqual(s1.guardadas.map(x=>[x.q.id,x.a,x.q.c]),[[ids[0],mal(ids[0]),buena(ids[0])]],'con la que marcó, aunque la salvara el escudo');assert.deepEqual((await R('/guardar',MAR,{id:ids[0],si:false})).guard,{});
   sq.exec("UPDATE bcm_exp SET x=100 WHERE pid='p9'");assert.equal((await R('/carta',MAR,{p:1})).s,400);sq.exec("UPDATE bcm_exp SET x=2200 WHERE pid='p9'");assert.deepEqual((await R('/carta',MAR,{v:2})).carta,{p:0,v:2});assert.deepEqual((await R('/carta',MAR,{p:1})).carta,{p:1,v:2});assert.equal((await R('/carta',MAR,{p:3})).s,400);assert.deepEqual((await R('/carta',MAR,{v:1})).carta,{p:1,v:2},'lo descubierto no se tapa');
   assert.deepEqual((await G(9,MAR)).carta,{p:1,v:2});assert.equal((await G(9,MAR,'/test/ranking')).filas.find(q=>q.id==='p9').c,1);
+  // Dos dispositivos a la vez (31/12): vale la primera; la otra lo dice y no deja un acierto apuntado como fallo.
+  const du=()=>JSON.parse(sq.prepare("SELECT j FROM test_duelo WHERE pid='p9' AND opo='bcm'").get().j),D29=Date.parse('2026-12-29')/864e5,pr=env.DB.prepare;let n=0,suelta;const las2=new Promise(r=>{suelta=r});
+  env.DB.prepare=q=>{const x=pr(q);return /^SELECT id, a FROM bcm_dia_resp WHERE pid/.test(q)?{bind:(...a)=>({first:async()=>{const r=await x.bind(...a).first();if(++n===2)suelta();if(n<=2)await las2;return r}})}:x};
+  const dos=await Promise.all([buena(ids[8]),mal(ids[8])].map(o=>P(9,MAR,{dia:'2026-12-29',hora:17,id:ids[8],o})));env.DB.prepare=pr;assert.deepEqual(dos.map(x=>[!!x.ya,x.e.a]),[[false,buena(ids[8])],[true,buena(ids[8])]]);
+  assert.equal(ids[8] in du(),false);assert.equal(JSON.parse(sq.prepare("SELECT j FROM test_vistas WHERE pid='p9'").get().j)[ids[8]][0],1);
+  assert.equal((await P(9,MAR,{dia:'2026-12-29',hora:18,id:ids[8],o:0})).s,409,'la respuesta de otra pregunta no vale');
+  // El fallo y la en blanco, al duelo de mañana.
+  await P(9,MAR,{dia:'2026-12-29',hora:18,id:ids[9],o:mal(ids[9])});await P(9,MAR,{dia:'2026-12-29',hora:19,id:ids[10],o:null});assert.deepEqual([9,10].map(i=>du()[ids[i]]),[[mal(ids[9]),1,D29+1,0],[-1,1,D29+1,0]]);
   sq.exec("DELETE FROM bcm_tir;DELETE FROM bcm_gasto;DELETE FROM bcm_dia_resp WHERE dia='2026-12-29'");});
 
 test('desempate de la Comunidad de Madrid: un minuto, solo con empate y abierto, un intento, y los puntos los pone el servidor',async()=>{
