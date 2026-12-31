@@ -623,6 +623,27 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.9",
+   "fecha": "2026-12-31",
+   "tipo": "menor",
+   "motivo": "La palabra clave de la nota, en morado, y notas repasadas (Pedro, 31/12)",
+   "cuentas": {
+    "activas": 578
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1504333480838019",
+    "2764988953209973",
+    "2812536005623160",
+    "3288612067311510",
+    "716697295841456"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
