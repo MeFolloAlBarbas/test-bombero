@@ -61,6 +61,7 @@ function traeDatos(user){if(datos?.user===user&&!datos.vieja)return datos.p;cons
 // La web la llama al rato de abrirse, sin pintar nada: así, al entrar en Monkey, ya está leído.
 export async function adelanta(){const ctx=window.MonkeyContext?.()||{};if(!root&&!datos&&ctx.pid){await traeDatos(scopedUser(ctx));if(!root)mazosAlDia.alDia().catch(e=>console.warn('[Monkey] mazos de la plataforma:',e));}}
 export async function mount(target){
+  navigator.serviceWorker?.ready.then(r=>r.active?.postMessage('monkey-abierto')).catch(()=>{});   // guarda las animaciones y las palabras para usarlas sin conexión
   if(root&&root!==target)unmount();root=target;const ctx=window.MonkeyContext?.()||{};const user=scopedUser(ctx);
   if(!letraFicha)cargaLetra();leeOrden();leeDemoDe();
   if(!(db&&dbUser===user))pintarFoto(user);

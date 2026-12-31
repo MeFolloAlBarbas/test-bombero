@@ -9,12 +9,25 @@ const APP_FILES = [
   'monkey/main.js','monkey/core.js','monkey/storage.js','monkey/planner.js','monkey/note-editor.js',
   'monkey/search.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/empaqueta-worker.js','monkey/sqlite-reader.js',
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
-  'monkey/sync.js','monkey/gana.js','monkey/plan.js','monkey/arbol.js','monkey/hoy.js','monkey/comprobar.js','monkey/plataforma.js','monkey/aldia.js','monkey/apartadas.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/mnemo-palabras.json','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css',
-  'monkey/coleccion.js','monkey/sesion.js','monkey/rondas.js','monkey/guia.js','monkey/abiertos.js','monkey/teatro.js','monkey/colores.js','monkey/ficha.js','monkey/larga.js','monkey/animacion.js','monkey/anim-bcm.js','monkey/anim-nube.js','monkey/anim-polipasto.js','monkey/anim-zanja.js','monkey/anim-dosuno.js','monkey/anim-eddy.js','monkey/anim-rebufo.js','monkey/anim-venturib.js','monkey/anim-venturi.js','monkey/anim-entiba.js','monkey/anim-absorcion.js','monkey/anim-libera.js','monkey/anim-comba.js','monkey/anim-acometida.js','monkey/anim-dosleyes.js','monkey/anim-gorjas.js','monkey/anim-ascenso.js','monkey/anim-cilindro.js','monkey/anim-descenso.js','monkey/anim-bomba.js','monkey/anim-cruce.js','monkey/anim-equilibrio.js','monkey/anim-nudo.js','monkey/anim-anticaidas.js','monkey/anim-fraccio.js','monkey/anim-flecha.js','monkey/anim-silla.js','monkey/anim-pivotar.js','monkey/anim-porton.js','monkey/anim-rautek.js','monkey/anim-cuchara.js','monkey/anim-traccion.js','monkey/anim-acunado.js','monkey/anim-patin.js','monkey/anim-hidraulico.js','monkey/anim-pulmo.js','monkey/anim-cerrado.js','monkey/anim-diafragma.js','monkey/anim-guedel.js','monkey/anim-tabla.js','monkey/anim-generador.js','monkey/anim-sensor.js','monkey/anim-dostiempos.js','monkey/anim-fuste.js','monkey/anim-tala.js','monkey/anim-cisterna.js','monkey/anim-palanca.js','monkey/anim-pretensor.js','monkey/anim-mixta.js','monkey/anim-solar.js','monkey/anim-arco.js','monkey/anim-tiro.js','monkey/anim-sifon.js','monkey/anim-flashover.js','monkey/anim-enfria.js','monkey/anim-convect.js','monkey/anim-paso.js','monkey/anim-ariete.js','monkey/anim-cerrojo.js','monkey/anim-cerrojob.js','monkey/anim-apunta.js','monkey/anim-grietas.js','monkey/anim-colmena.js','monkey/anim-enjambre.js','monkey/anim-depura.js','monkey/anim-zonas.js','monkey/anim-volcado.js','monkey/anim-vertical.js','monkey/anim-satelite.js','monkey/anim-rastreo.js','monkey/anim-cuadrobt.js','monkey/anim-decalogo.js','monkey/animaciones.json','monkey/estudio.js','monkey/note-types.js','monkey/encuadre.js','monkey/ola.js',
+  'monkey/sync.js','monkey/gana.js','monkey/plan.js','monkey/arbol.js','monkey/hoy.js','monkey/comprobar.js','monkey/plataforma.js','monkey/aldia.js','monkey/apartadas.js','monkey/drive.js','monkey/reparto.js','monkey/mnemo.js','monkey/anki-export.js','monkey/sqlite-writer.js','monkey/territorio.js','monkey/territorio-app.js','monkey/territorio-app.css',
+  'monkey/coleccion.js','monkey/sesion.js','monkey/rondas.js','monkey/guia.js','monkey/abiertos.js','monkey/teatro.js','monkey/colores.js','monkey/ficha.js','monkey/larga.js','monkey/animaciones.json','monkey/estudio.js','monkey/note-types.js','monkey/encuadre.js','monkey/ola.js',
   'texto.js','dia.js','progreso.js','viaje.js','cartas.js','brasas.js','banco.js','soluciones.js','temas.js','cuenta.js','ranking.js','charla.js','quikchat.js','ascii.js','test-pantalla.js','cola.js','tanda.js','duelo-pantalla.js','intervencion.js','desempate-bcm.js','psico-facil.js','cubo3d.js','psico-mueve.js','test-pantalla.css','test-reglas.js',
   'monkey/vendor/zstd/wasm_exec.js','monkey/monkey.css',
   'fuentes/fuentes.css','fuentes/barlow-condensed-latin-400.woff2','fuentes/barlow-condensed-latin-600-italic.woff2','fuentes/barlow-condensed-latin-700.woff2','fuentes/barlow-condensed-latin-800.woff2','fuentes/barlow-latin-300.woff2','fuentes/barlow-latin-400.woff2','fuentes/barlow-latin-500.woff2','fuentes/barlow-latin-600.woff2','fuentes/barlow-latin-700.woff2',
   'img/favicon.png','img/icon-192.png','img/icon-512.png','img/menu-test.svg'
+];
+// Lo que pesa y solo usa Monkey, 300 KB: se guarda al abrirlo por primera vez (31/12), no a todo el que entra en la web.
+const MONKEY_FILES = [
+  'monkey/mnemo-palabras.json','monkey/animacion.js','monkey/anim-bcm.js','monkey/anim-nube.js','monkey/anim-polipasto.js','monkey/anim-zanja.js','monkey/anim-dosuno.js','monkey/anim-eddy.js',
+  'monkey/anim-rebufo.js','monkey/anim-venturib.js','monkey/anim-venturi.js','monkey/anim-entiba.js','monkey/anim-absorcion.js','monkey/anim-libera.js','monkey/anim-comba.js','monkey/anim-acometida.js',
+  'monkey/anim-dosleyes.js','monkey/anim-gorjas.js','monkey/anim-ascenso.js','monkey/anim-cilindro.js','monkey/anim-descenso.js','monkey/anim-bomba.js','monkey/anim-cruce.js','monkey/anim-equilibrio.js',
+  'monkey/anim-nudo.js','monkey/anim-anticaidas.js','monkey/anim-fraccio.js','monkey/anim-flecha.js','monkey/anim-silla.js','monkey/anim-pivotar.js','monkey/anim-porton.js','monkey/anim-rautek.js',
+  'monkey/anim-cuchara.js','monkey/anim-traccion.js','monkey/anim-acunado.js','monkey/anim-patin.js','monkey/anim-hidraulico.js','monkey/anim-pulmo.js','monkey/anim-cerrado.js','monkey/anim-diafragma.js',
+  'monkey/anim-guedel.js','monkey/anim-tabla.js','monkey/anim-generador.js','monkey/anim-sensor.js','monkey/anim-dostiempos.js','monkey/anim-fuste.js','monkey/anim-tala.js','monkey/anim-cisterna.js',
+  'monkey/anim-palanca.js','monkey/anim-pretensor.js','monkey/anim-mixta.js','monkey/anim-solar.js','monkey/anim-arco.js','monkey/anim-tiro.js','monkey/anim-sifon.js','monkey/anim-flashover.js',
+  'monkey/anim-enfria.js','monkey/anim-convect.js','monkey/anim-paso.js','monkey/anim-ariete.js','monkey/anim-cerrojo.js','monkey/anim-cerrojob.js','monkey/anim-apunta.js','monkey/anim-grietas.js',
+  'monkey/anim-colmena.js','monkey/anim-enjambre.js','monkey/anim-depura.js','monkey/anim-zonas.js','monkey/anim-volcado.js','monkey/anim-vertical.js','monkey/anim-satelite.js','monkey/anim-rastreo.js',
+  'monkey/anim-cuadrobt.js','monkey/anim-decalogo.js'
 ];
 const scopeURL = new URL('./', self.registration.scope);
 let colgadaHasta = 0;
@@ -24,8 +37,19 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(APP_CACHE);
     // Uno a uno: si falta algún archivo, el Service Worker se instala igual (los avisos no pueden depender de la caché).
-    await Promise.all(APP_FILES.map(f => cache.add(scoped(f)).catch(() => {})));
+    // Lo de Monkey, solo si ya lo tenía: así no se le queda en la versión anterior.
+    const conMonkey = await cache.match(scoped(MONKEY_FILES[0]), {ignoreSearch: true});
+    await Promise.all([...APP_FILES, ...(conMonkey ? MONKEY_FILES : [])].map(f => cache.add(scoped(f)).catch(() => {})));
     // No skipWaiting: una versión nueva espera a que se cierre la versión en uso.
+  })());
+});
+
+// Monkey avisa al abrirse (mount, en monkey/main.js). Solo se pide lo que falta.
+self.addEventListener('message', event => {
+  if (event.data !== 'monkey-abierto') return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(APP_CACHE);
+    await Promise.all(MONKEY_FILES.map(async f => { if (!(await cache.match(scoped(f), {ignoreSearch: true}))) await cache.add(scoped(f)).catch(() => {}); }));
   })());
 });
 
