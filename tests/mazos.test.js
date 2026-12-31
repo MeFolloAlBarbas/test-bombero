@@ -108,10 +108,10 @@ test('servidor: «Antes que nadie», lo que le puede salir mañana al más adela
     await ok(await antes(9,{sk:sks[0],id:'2',v:'1.3'}));await ok(await antes(9,{sk:sks[0],id:'1',v:''}));assert.equal((await lista()).length,TOPE-2);
     pon(sks[0],900,{2:['2026-12-16','1.4']});assert.equal((await lista()).length,TOPE-1,'si vuelve a cambiar, vuelve a salir');assert.equal((await antes(9,{sk:'../x',id:'1',v:''})).status,400);
     const da=(pid,dia,sk,n)=>sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run(pid,dia,sk,JSON.stringify(Array.from({length:n},(_,i)=>String(i+1))));
-    da('v1','2026-12-15',sks[0],60);da('v1','2026-12-16',sks[1],40);da('v2','2026-12-16',sks[0],30);da('p9','2026-12-16',sks[0],800);sq.exec("INSERT OR IGNORE INTO maz_duenos VALUES ('p9')");
+    for(const p of ['v1','v2','v3','p9'])sq.prepare("INSERT INTO licencias (pid,producto,hasta) VALUES (?,'mazos',9e15)").run(p);da('gratis','2026-12-16',sks[1],280);da('v1','2026-12-15',sks[0],60);da('v1','2026-12-16',sks[1],40);da('v2','2026-12-16',sks[0],30);da('p9','2026-12-16',sks[0],800);sq.exec("INSERT OR IGNORE INTO maz_duenos VALUES ('p9')");
     assert.equal((await lista()).length,TOPE+100-1,'desde el que más lleva, sin contar a Pedro');
     da('v3','2026-12-16',sks[1],290);L=await lista();assert.equal(n(L,sks[1]),290,'uno que se ha centrado en un mazo');
-  }finally{fs.writeFileSync(path.join(pub,'mazos.json'),guarda);sq.exec('DELETE FROM maz_entregas;DELETE FROM maz_vistas');}
+  }finally{fs.writeFileSync(path.join(pub,'mazos.json'),guarda);sq.exec('DELETE FROM maz_entregas;DELETE FROM maz_vistas;DELETE FROM licencias');}
 });
 test('servidor: a quien paga, las nuevas en el orden del mazo; saltarse las de antes no sirve, y lo que ya tenía no lo atasca',{skip:!hay&&'falta fake-indexeddb'},async()=>{
   const {ponerseAlDia,rellenar}=await import('../monkey/plataforma.js'),L=JSON.parse(fs.readFileSync(path.join(tmp,'pub',info.sk,'orden.json')));assert.equal(L.length,info.n);
