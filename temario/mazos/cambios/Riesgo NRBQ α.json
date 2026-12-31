@@ -663,6 +663,34 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.12",
+   "fecha": "2026-12-31",
+   "tipo": "menor",
+   "motivo": "La palabra clave de cada apartado, en azul (Pedro, 31/12)",
+   "cuentas": {
+    "activas": 616
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1445723523231686",
+    "1482974373473157",
+    "3096682477716345",
+    "3157790006561123",
+    "321085688558015",
+    "3275641421968983",
+    "3573932382153159",
+    "3760251400840161",
+    "394162088761675",
+    "473936691459386",
+    "722697204335134",
+    "756271318180972"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
