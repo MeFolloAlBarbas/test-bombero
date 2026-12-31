@@ -7,7 +7,10 @@ import { atenderHoyBcm, sinCuentaBcm } from './hoy-bcm.js';
 import { BIENVENIDA, GANCHO } from './demo.js';
 import { apuntaAparato, apuntaDia } from './limpio.js';
 import { hueco, responde, comodin } from './respuesta.js';
-export const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo', 'te', 'oj', 'est', 'cv'];   // lo que no viaja de una pregunta de hoy hasta responderla
+// Lo único que viaja de una pregunta de Hoy sin responder. Es una lista de lo permitido: un dato nuevo del repo de datos no sale hasta apuntarlo aquí (31/12/2026).
+const ANTES = ['id', 't', 'd', 'q', 'o', 'o4', 'img', 'iv', 'fuera'];
+export const sinResponder = q => Object.fromEntries(ANTES.filter(k => k in q).map(k => [k, q[k]]));
+const SOLUCION = ['c', 'que', 'porque', 'ojo', 'rec', 'ta', 'fallo', 'te', 'oj', 'est', 'cv', 'f', 'tq'];   // lo que llega al responderla
 const PREMIO = { manc: 'esc', ext: 'f50' };   // resultado de la tirada → comodín que toca los puntos
 const PRIMER_DIA = '2026-11-20';
 export { BIENVENIDA };
@@ -99,8 +102,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
     async function bienvenida(dia) {
       if (!dia || dia < fecha) return null;
       const ids = BIENVENIDA.map((id, i) => (dia === fecha && Dia.abre(Dia.HORAS[i]) <= hora ? id : null)), ya = ids.filter(x => x != null);
-      const banco = ya.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ya)).all()).results.map(x => JSON.parse(x.j)) : [];
-      for (const q of banco) for (const c of SOLUCION) delete q[c];
+      const banco = ya.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ya)).all()).results.map(x => sinResponder(JSON.parse(x.j))) : [];
       return { dia, ids, banco };
     }
     const k = h => `${fecha}-${h}`;

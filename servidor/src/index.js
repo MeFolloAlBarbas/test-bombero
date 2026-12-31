@@ -12,7 +12,7 @@ import { atenderMonkey } from './monkey.js'; // /monkey: la sincronización de M
 import { atenderNotas, atenderSugerencia } from './notas.js'; // /notas: lo que el dueño apunta para mejorar
 import { atenderFotos } from './fotos.js'; // /fotos: las miniaturas de perfil
 import { atenderCartas } from './cartas.js'; // /cartas: las que se ganan por entrar en una fecha
-import { atenderDia, SOLUCION } from './dia.js'; // /dia: responder la pregunta del día, tirada y comodines
+import { atenderDia, sinResponder } from './dia.js'; // /dia: responder la pregunta del día, tirada y comodines
 import { atenderCanal } from './canales.js'; // /canal: de dónde llega la gente nueva y hasta dónde sigue
 import { atenderLimpio } from './limpio.js'; // /limpio: señales de trampas, para el Panel
 import { atenderPago } from './pago.js'; // /pago: Stripe
@@ -67,9 +67,8 @@ async function leerDatos(env, ahora) {
   let banco = [];
   if (ids.length) {
     const r = await env.DB.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all();
-    banco = r.results.map(x => JSON.parse(x.j));
     // Sin la respuesta ni la explicación: se dan al responder (/dia/responder) y, desde mañana, por /dia/mias.
-    for (const q of banco) for (const k of SOLUCION) delete q[k];
+    banco = r.results.map(x => sinResponder(JSON.parse(x.j)));
   }
   return JSON.stringify({ hoy: ahora.fecha, hora: ahora.hora, plan, banco, c: ultima });
 }

@@ -29,6 +29,7 @@ test('/datos: solo las de hoy, sin respuesta ni explicación; las de ayer ya no'
   const d=await (await srv.fetch(new Request('https://x/datos'),env,{},()=>AHORA)).json(),por=new Map(d.banco.map(q=>[q.id,q]));
   assert.deepEqual([13,14,15,16].map(id=>por.has(id)),[true,true,true,true]);assert.equal(por.has(17),false,'las 13:00 aún no');
   for(const id of [13,16])for(const k of ['c','que','porque','ojo','rec','ta','fallo','cv'])assert.equal(k in por.get(id),false,`${id}.${k}`);
+  for(const q of d.banco)assert.deepEqual(Object.keys(q).filter(k=>!['id','t','d','q','o','o4','img','iv','fuera'].includes(k)),[],'solo lo permitido, ni la fuente');
   assert.equal(por.get(13).q,'P13');assert.equal(por.get(13).o4,'d');assert.equal(por.has(1),false);});
 
 test('responder: solo hoy, con la hora abierta, una vez; devuelve la solución',async()=>{
@@ -37,7 +38,7 @@ test('responder: solo hoy, con la hora abierta, una vez; devuelve la solución',
   await pide(1,'/responder',{dia:HOY,hora:9,o:7},{est:400});
   await pide(1,'/responder',{dia:HOY,hora:30,o:0},{est:400});
   const r=await pide(1,'/responder',{dia:HOY,hora:9,o:1});   // la 13: correcta 1
-  assert.equal(r.e.a,1);assert.equal(r.e.id,13);assert.deepEqual(r.sol,{c:1,que:'Q13',porque:'X13',ojo:'O13',rec:'R13',ta:'T13',fallo:['E0','E1','E2'],cv:['P']});
+  assert.equal(r.e.a,1);assert.equal(r.e.id,13);assert.deepEqual(r.sol,{c:1,que:'Q13',porque:'X13',ojo:'O13',rec:'R13',ta:'T13',fallo:['E0','E1','E2'],cv:['P'],f:'F'});
   const otra=await pide(1,'/responder',{dia:HOY,hora:9,o:2});assert.equal(otra.ya,true);assert.equal(otra.e.a,1,'vale la primera');
   const b=await pide(1,'/responder',{dia:HOY,hora:10,o:null});assert.equal(b.e.a,null);
   const g=await pide(1,'');assert.deepEqual(Object.keys(g.e).sort(),['10','9']);assert.equal(g.sol[13].c,1);assert.equal(g.sol[14].c,2);

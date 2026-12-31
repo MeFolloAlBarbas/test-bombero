@@ -5,7 +5,7 @@ import { esDueno, bcmAbierta } from './acceso.js';
 import { TEMA_BCM, BIENVENIDA_BCM } from './demo.js';
 import { porTemaDe } from './test.js';
 import { duAcaba, apuntaVista } from './duelo.js';
-import { SOLUCION, tirada } from './dia.js';
+import { sinResponder, tirada } from './dia.js';
 import { responde, comodin } from './respuesta.js';
 import { suma, puntosDe } from './nivel.js';
 import { atenderDesempateBcm } from './desempate-bcm.js';
@@ -112,8 +112,7 @@ export async function atenderHoyBcm(ruta, metodo, b, env, y, { fecha, hora, ahor
       comodines(db, pid), db.prepare('SELECT r FROM bcm_tir WHERE pid = ?1 AND dia = ?2').bind(pid, fecha).first(), notaSemana(db, pid, fecha, hora), guardadas(db, pid), db.prepare('SELECT p, v FROM bcm_carta WHERE pid = ?1').bind(pid).first()]), g = Object.fromEntries(G.results.map(x => [x.hora, x]));
     for (const r of R.results) e[r.hora] = entrada(r, g[r.hora]);
     const gasto = Object.fromEntries(G.results.map(x => [x.hora, { t: x.t, ...(x.t === 'f50' && { x: JSON.parse(x.x) }) }]));
-    const hechas = new Set(Object.values(e).map(x => x.id)), banco = await trae(db, van.filter(id => id != null));
-    for (const q of banco) if (!hechas.has(q.id)) for (const k of SOLUCION) delete q[k];
+    const hechas = new Set(Object.values(e).map(x => x.id)), banco = (await trae(db, van.filter(id => id != null))).map(q => (hechas.has(q.id) ? q : sinResponder(q)));
     if (hechas.size) await conVotos(db, banco.filter(q => hechas.has(q.id)));
     return { hoy: fecha, ids: van, banco, e, x: await puntosDe(db, pid), sem, com, gasto, tir: tir?.r || null, guard, carta: carta || { p: 0, v: 0 } };
   }
