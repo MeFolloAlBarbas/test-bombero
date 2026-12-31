@@ -59,6 +59,9 @@ test('resultado de un día: clases, netas, aciertos, hecho y perfecto', () => {
   const todo = {}; D.HORAS.forEach((h, i) => { todo[h] = { id: ids[i], a: byId(ids[i]).c }; });
   assert.equal(D.diaHecho(todo, ids), true);
   assert.equal(D.diaPerfecto(todo, ids, byId), true);
+  assert.equal(D.diasPerfectos({ a: todo, b: ent, c: todo }, byId), 2);
+  assert.equal(D.diasPerfectos({ a: todo, b: { ...todo, 9: { id: 999, a: 1 } } }, byId), null, 'sin la solución de una, no se sabe');
+  assert.equal(D.diasPerfectos({ a: todo, b: { ...todo, 9: { id: 999, a: 1 }, 10: { id: 8, a: 2 } } }, byId), 1, 'con un fallo ya no lo es');
   todo[15] = { id: ids[6], a: null };
   assert.equal(D.diaPerfecto(todo, ids, byId), false);
 });
