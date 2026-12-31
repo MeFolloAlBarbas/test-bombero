@@ -10,8 +10,9 @@ export const EVENTOS = ['checkout.session.completed', 'customer.subscription.cre
 
 export async function preparar(stripe, escribirSecreto) {
   for (const [clave, nombre, centimos] of PRECIOS) {
-    if ((await stripe('prices', { 'lookup_keys[]': clave }, 'GET')).data.length) { console.log(`Precio ${clave}: ya estaba`); continue; }
-    await stripe('prices', { currency: 'eur', unit_amount: String(centimos), 'recurring[interval]': 'month', lookup_key: clave, tax_behavior: 'inclusive', 'product_data[name]': nombre });
+    const ya = (await stripe('prices', { 'lookup_keys[]': clave, active: 'true' }, 'GET')).data[0];   // si el importe cambia, se crea otro y pasa a llamarse así: quien ya paga sigue con el suyo
+    if (ya?.unit_amount === centimos) { console.log(`Precio ${clave}: ya estaba`); continue; }
+    await stripe('prices', { currency: 'eur', unit_amount: String(centimos), 'recurring[interval]': 'month', lookup_key: clave, ...(ya && { transfer_lookup_key: 'true' }), tax_behavior: 'inclusive', 'product_data[name]': nombre });
     console.log(`Precio ${clave}: creado (${centimos / 100} € al mes)`);
   }
   // IVA 21 % incluido en el precio: así los recibos separan base e IVA (factura simplificada; el cliente es un particular).

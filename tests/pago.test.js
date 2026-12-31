@@ -110,9 +110,9 @@ test('desistir corta la suscripción y queda apuntado', async () => {
 
 test('preparar Stripe: no duplica precios ni la página de baja, y rehace el aviso', async () => {
   const { preparar, EVENTOS } = await import('../scripts/stripe-preparar.mjs');
-  const hechas = [], hay = { prices: new Set(['test_mes']), portal: false, avisos: [{ id: 'we_viejo', url: 'https://test-bombero-api.pedro-ireneo.workers.dev/pago/aviso' }] };
+  const hechas = [], hay = { prices: new Set(['test_mes', 'ambos_mes']), portal: false, avisos: [{ id: 'we_viejo', url: 'https://test-bombero-api.pedro-ireneo.workers.dev/pago/aviso' }] };
   const stripe = async (ruta, d, m = 'POST') => { hechas.push([m, ruta, d]);
-    if (ruta === 'prices' && m === 'GET') return { data: hay.prices.has(d['lookup_keys[]']) ? [{}] : [] };
+    if (ruta === 'prices' && m === 'GET') return { data: hay.prices.has(d['lookup_keys[]']) ? [{ unit_amount: d['lookup_keys[]'] === 'test_mes' ? 790 : 1803 }] : [] };
     if (ruta === 'tax_rates' && m === 'GET') return { data: [] };
     if (ruta === 'billing_portal/configurations' && m === 'GET') return { data: hay.portal ? [{ metadata: { app: 'test-bombero' } }] : [] };
     if (ruta === 'webhook_endpoints' && m === 'GET') return { data: hay.avisos };
@@ -121,6 +121,7 @@ test('preparar Stripe: no duplica precios ni la página de baja, y rehace el avi
   let secreto; const log = console.log; console.log = () => {}; await preparar(stripe, s => { secreto = s; }); console.log = log;
   const creados = hechas.filter(([m, r]) => m === 'POST' && r === 'prices').map(x => x[2]);
   assert.deepEqual(creados.map(x => [x.lookup_key, x.unit_amount, x.tax_behavior]), [['mazos_mes', '990', 'inclusive'], ['ambos_mes', '1490', 'inclusive'], ['bcm_mazos_mes', '990', 'inclusive'], ['bcm_test_mes', '790', 'inclusive'], ['bcm_ambos_mes', '1490', 'inclusive']]);
+  assert.deepEqual(creados.map(x => x.transfer_lookup_key), [undefined, 'true', undefined, undefined, undefined], 'el que ha cambiado de precio pasa su nombre al nuevo');
   assert.ok(hechas.some(([m, r]) => m === 'DELETE' && r === 'webhook_endpoints/we_viejo'));
   assert.deepEqual(Object.values(hechas.findLast(([m, r]) => m === 'POST' && r === 'webhook_endpoints')[2]).slice(1), EVENTOS);
   assert.equal(secreto, 'whsec_nuevo');
