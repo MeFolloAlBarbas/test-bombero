@@ -154,6 +154,12 @@ export function rebalanceSchedule(cards,today=localDayKey(),calendar=DEFAULT_CON
     load.set(best,(load.get(best)||0)+1);if(best!==c.dueDay)changes.push({id:c.id,dueDay:best});}
   return changes;
 }
+// Un día suelto de descanso es una pausa (Pedro, 31/12): lo que viene detrás se corre un día de estudio, y cada día toca lo que iba a tocar. paso: 1 al
+// ponerlo, -1 al quitarlo; semana: ya con el cambio hecho. No se mueven las de hoy y atrasadas (salen solas el siguiente día de estudio) ni lo
+// respondido desde ese día. Devuelve [[tarjeta, cambios]].
+export function correrDias(cards,dia,semana,paso,{today=localDayKey(),timezone=DEFAULT_CONFIG.timezone}={}){
+  return cards.filter(c=>!c.deletedAt&&c.phase!=='new'&&c.dueKind==='calendar'&&c.dueDay>today&&(paso>0?c.dueDay>=dia:c.dueDay>dia)&&!(c.lastAnsweredAt&&localDayKey(c.lastAnsweredAt,timezone)>=dia))
+    .map(c=>{const dueDay=shiftEffective(c.dueDay,paso,semana);return [c,{dueDay,dueAt:instantForDayStart(dueDay,timezone),...(c.catchUp>=c.dueDay&&{catchUp:dueDay})}];});}
 // Tarjetas que se pueden adelantar con seguridad a hoy (para «Ampliar jornada»): ya han pasado al menos el 85 % de los días
 // reales de su intervalo. Primero las más «maduras». Devuelve las tarjetas ordenadas.
 export function safeAdvanceCandidates(cards,today=localDayKey(),{timezone=DEFAULT_CONFIG.timezone,excludeIds=[],semana=null/* en el método Monkey, para contar días de estudio */}={}){

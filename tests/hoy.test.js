@@ -113,3 +113,7 @@ test('con plan, los temas cerrados enseñan 0, pero si se abre uno a propósito 
   const h=crearHoy({cache:{cards,decks,observedCosts:{},settings:{...ajustes,globalNewLimit:40,loadPlan:plan}},arbol:puertas,hoy:()=>HOY}),n=id=>h.cuentas(new Set([id])).new;
   assert.deepEqual(decks.map(d=>n(d.id)),[16,14,0,10]);assert.equal(h.azules(new Set(['b3'])),40);assert.equal(h.azules(new Set(['l1'])),10);
   const lista=h.planDeHoy(HOY).tasks;for(const d of decks)assert.equal(lista.filter(t=>t.deckId===d.id).length,n(d.id),d.id);});
+
+test('en un descanso la portada no enseña las que vencen; si se amplía, vuelven',()=>{
+  const c=()=>({decks:[{id:'d'}],cards:repasos(25),settings:{...ajustes,globalNewLimit:null,week:{...ajustes.week,dates:{[HOY]:-1}}}}),h=cargar(c());
+  assert.deepEqual([h.pausa(),h.contar(),h.planDeHoy(HOY).tasks.length],[true,{new:0,learning:0,review:0},0]);assert.equal(cargar(c(),{ampliada:()=>true}).contar().review,25);});
