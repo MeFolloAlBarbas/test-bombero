@@ -7,9 +7,10 @@ export const NOMBRES=Object.keys(MEC);
 let tres=null;
 const cargaTres=()=>tres||=new Promise((si,no)=>{const s=document.createElement('script'),u=new URL('./vendor/three/three.min.js',import.meta.url);u.searchParams.set('v','128');s.src=u.href;s.onload=()=>si(window.THREE);s.onerror=()=>{s.remove();tres=null;no(new Error('three'));};document.head.append(s);});
 const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+// nombre: el del mecanismo; con «-bcm», la versión de la Comunidad (anim-bcm.js).
 // w: la hoja donde se pinta. Devuelve la función que lo para todo al cerrarla.
 export async function anima(nombre,w){
-  const M=await MEC[nombre]();if(!w.isConnected)return ()=>{};
+  const [n,b]=nombre.split('-'),M=b?(await import('./anim-bcm.js?v=1')).comunidad(n,await MEC[n]()):await MEC[n]();if(!w.isConnected)return ()=>{};
   const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,SIG=ico('<path d="M5 12h14M13 6l6 6-6 6"/>'),OTRA=ico('<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/>');
   const dice=([a,b])=>`<h2>${a}</h2><p>${b.replace(/\{(\w):(.*?)\}/g,'<b class="co-$1">$2</b>')}</p>`;
   // Todos los textos ocupan el mismo hueco, el del más largo: al pasar de paso no se mueve nada.
