@@ -928,8 +928,9 @@ await paso('se pasa del ordenador al móvil y se vuelve sin repetir la tarjeta',
 await parte(7);
 await paso('«Temario» se abre desde Hoy, enlaza a las webs oficiales, cambia a «Qué cambia» y se cierra con la cruz',async()=>{const d=await Dispositivo.abre('manuales',{width:390,height:844},{hora:'2026-12-13T12:30:00+01:00'}),{g}=d;
   await d.entra('4417','Mar Prueba');await g.waitForSelector('.hoy-n');await d.limpia();
-  // La viga, a todo el ancho y con sus dos dibujos (31/12).
-  assert.ok(await g.evaluate(async()=>{const v=document.querySelector('.hoy-n a[href="#viga"]'),r=v.getBoundingClientRect(),t=document.querySelector('.hoy-n').getBoundingClientRect();await Promise.all([...v.querySelectorAll('img')].map(i=>i.decode()));return Math.abs(r.width-t.width)<1&&document.documentElement.scrollHeight<=innerHeight+1}),'la tarjeta de la viga, entera y sin desplazarse');
+  // La viga, en una línea y sin que nunca haya que bajar por ella (Pedro, 31/12): sin sitio, comparte línea con Sugerencias.
+  await g.waitForSelector('.hoy-v svg g');const cabe=()=>g.evaluate(()=>[document.documentElement.scrollHeight-innerHeight,document.querySelector('.hoy-v').getBoundingClientRect().bottom<=(innerWidth<1000?document.querySelector('#tabs').getBoundingClientRect().top+1:innerHeight)]);
+  for(const [w,h] of [[1280,800],[390,664],[375,553],[360,640],[320,568],[390,844]]){await g.setViewportSize({width:w,height:h});await g.waitForTimeout(150);assert.deepEqual(await cabe(),[0,true],`la portada con la viga, sin bajar, en ${w} × ${h}`)}
  await g.click('.hoy-n [href="#manuales"]');await g.waitForSelector('.cam .lis a');
   const L=await g.$$eval('.cam .lis a',a=>a.map(x=>x.href));assert.ok(L.length>30);const N=L.filter(u=>u.includes('/manuales-2026/'));assert.equal(N.length,10,'abrir y descargar');assert.equal(await g.locator('.cam .lis a[download]').count(),5);assert.ok(L.every(u=>N.includes(u)||u.startsWith('https://')),'algún manual no va a una web oficial');for(const u of N)assert.ok((await g.request.head(u)).ok(),'no está '+u);
   assert.ok(await g.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'la lista de manuales se sale de ancho');
@@ -1218,7 +1219,7 @@ await parte(8);
 await paso('la viga: se entra desde Hoy, el golpe se mueve al tocar y cada bloque enseña sus sesiones',async()=>{
   const d=await Dispositivo.abre('viga',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d;assert.equal(await d.entra('7272','Vera Viga'),'');await g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});
   const foto=async n=>{if(process.env.CAPTURA){await g.waitForTimeout(400);await g.screenshot({path:`${process.env.CAPTURA}.vg-${n}.png`,fullPage:true})}},P=['tecnica','entreno','examen'];
-  await d.ve('#inicio','.hoy-l a[href="#viga"]');assert.ok(await g.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'la portada cabe sin desplazarse');await foto('hoy');await g.click('.hoy-l a[href="#viga"]');await g.waitForSelector('.vg-d .p');
+  await d.ve('#inicio','.hoy-v');assert.ok(await g.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'la portada cabe sin desplazarse');await foto('hoy');await g.click('.hoy-v');await g.waitForSelector('.vg-d .p');
   assert.equal(await g.locator('.vg input,.vg form').count(),0,'no hay nada que rellenar');const antes=await d.texto('.vg-x');await g.click('[data-f="2"]');await g.waitForFunction(()=>!document.querySelector('.vg-d .p'));await g.waitForSelector('.vg-d .p');assert.notEqual(await d.texto('.vg-x'),antes);
   await g.click('[data-e="1"]');await g.waitForSelector('.vg-d .mal');assert.match(await d.texto('.vg-x'),/solo de brazos/);await g.click('.vg-pl');await g.waitForFunction(()=>!document.querySelector('.vg-d .mal,.vg-d .p'));assert.equal(await g.getAttribute('[data-e="0"]','aria-pressed'),'true');
   await g.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.__s=d}}));await g.click('.vg .comp');assert.equal(await g.evaluate(()=>window.__s.url),'https://mefollolaviga.es/#viga');

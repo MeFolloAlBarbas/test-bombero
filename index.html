@@ -762,14 +762,21 @@ a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:no
 /* Móvil: bajas, con el texto delante y la mascota asomando por detrás; lo que queda bajo el texto se desvanece */
 @media(max-width:639px){.hoy-n a{min-height:88px;padding:11px 12px}.hoy-n a>:is(b,small){position:relative;z-index:1}.hoy-n a small{max-width:74px;color:color-mix(in srgb,var(--ink) 82%,transparent)}.hoy-n a .ic{position:absolute;right:-16px;bottom:0;width:auto;height:84px;margin:0;-webkit-mask:var(--m);mask:var(--m);--m:linear-gradient(90deg,transparent 26%,#000 50%)}.hoy-n a[href="#open"] .ic{right:-32px;--m:linear-gradient(90deg,transparent 40%,#000 58%)}}
 @media(min-width:640px){.hoy-n a{height:136px;padding-top:13px}.hoy-n b{font-size:25px}.hoy-n a{padding-left:18px}.hoy-n a .ic{position:absolute;right:0;bottom:0;width:auto;height:98px;margin:0}}
-.hoy-n a[href="#viga"]{grid-column:1/-1}.hoy-n a[href="#viga"] small{max-width:min(190px,52%)}.hoy-n a[href="#viga"] .ic{right:0;-webkit-mask:none;mask:none}.hoy-n a[href="#viga"] .ic img{transform:none}@media(min-width:640px){.hoy-n a[href="#viga"]{height:112px}.hoy-n a[href="#viga"] small{max-width:none}.hoy-n a[href="#viga"] .ic{height:108px}}@media(max-width:639px) and (max-height:700px){.hoy-n a[href="#viga"]{min-height:0;height:58px;justify-content:center}.hoy-n a[href="#viga"] small{display:none}.hoy-n a[href="#viga"] .ic{height:56px}}
 @media(prefers-reduced-motion:reduce){.hoy-n .ic img{transition:none}}
 .inv-t{margin:4px 44px 8px 2px;font:600 23px/1.2 var(--bt);letter-spacing:-.01em;text-transform:none;color:var(--ink);text-wrap:balance}.inv-p{margin:0 2px 16px;font:16px/1.5 var(--bt)}
 /* La fila de Repaso, cuando no hay carta */
 .hoy-l{margin:calc(24px*var(--k,1)) 0 calc(16px*var(--k,1));border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden}
 .hoy-l a{display:flex;align-items:center;gap:12px;min-height:52px;box-sizing:border-box;padding:8px 14px 8px 16px;color:var(--ink);font:500 17px/1.25 var(--bt);text-decoration:none}.hoy-l a+a{border-top:1px solid var(--line)}
 .hoy-l a>span:first-child{flex:1}.hoy-l small{flex:none;font:400 15px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}.hoy-l a>span small{display:block;margin-top:2px;font-size:14px;line-height:1.3}.hoy-l a>span:first-child{white-space:nowrap}.hoy-l a>span small{white-space:normal}@media(max-width:360px){.hoy-l a{font-size:16px}.hoy-l small{font-size:14px}}.hoy-l svg{flex:none;width:18px;height:18px;color:var(--mut)}
-.hoy-s{display:flex;align-items:center;gap:8px;min-height:44px;margin:calc(12px*var(--k,1)) auto 0;padding:0 14px;border:0;background:none;color:var(--mut);font:500 15px var(--bt);cursor:pointer}.hoy-s svg{width:19px;height:19px}.sug .sus-nota{margin:10px 2px 14px}
+.hoy-s{display:flex;align-items:center;gap:8px;min-height:44px;margin:calc(12px*var(--k,1)) auto 0;padding:0 14px;border:0;background:none;color:var(--mut);font:500 15px var(--bt);cursor:pointer}.hoy-s svg{width:19px;height:19px}
+#homeW:has(.hoy-v)>div{flex:1;display:flex;flex-direction:column}#homeW:has(.hoy-v) .pushbox{width:100%;box-sizing:border-box}#app:has(#homeW .start){padding-top:20px}
+.hoy-p{flex:1;display:flex;flex-direction:column}.hoy-v{position:relative;display:flex;align-items:flex-end;gap:12px;box-sizing:border-box;height:44px;margin:auto auto 0;padding:0 0 7px;color:var(--ink);font:600 23px/1 var(--bc);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;--cu:#a3b4b7;--cu2:#7f9195;--luz:#c3d0d2;--bot:#3d4d50;--sue:#1f2a2c;--mus:#f0641e;--ace:#8a999e;--ace2:#5f6d72;--mad:#c99c62}:root[data-theme=dark] .hoy-v{--cu:#6d8387;--cu2:#46585c;--luz:#8ea3a6;--bot:#34474c;--sue:#22343a;--mus:#ff8038;--ace:#8d9da2;--ace2:#5b6b70}
+.hoy-v svg{flex:none;width:86px;height:68px;margin:-24px 0 -7px;overflow:visible;pointer-events:none}
+.hoy-p.junto{flex:none;flex-direction:row;align-items:flex-end;justify-content:center;gap:4px;margin-top:auto;padding-top:calc(12px*var(--k,1))}.hoy-p.junto .hoy-s{width:44px;margin:0;padding:0;justify-content:center;font-size:0;gap:0}.hoy-p.junto .hoy-v{margin:0}#homeW:has(.mi-eq) .hoy-p{order:2}
+.justo .rp-k .pie,.sin-rp .rp-k{display:none}
+@media(max-width:999px){.hoy-p{position:relative;top:18px}.hoy-p:not(.junto) .hoy-s{position:relative;top:-18px}}   /* el suelo es el borde del menú, 18 px por debajo de la portada */
+@media(min-width:1000px){.hoy-v::after{content:"";position:absolute;left:0;right:-10px;bottom:-1px;height:1px;background:var(--line)}}
+.sug .sus-nota{margin:10px 2px 14px}
 @media(hover:hover){.hoy-s:hover{color:var(--ink)}}
 @media(hover:hover){.hoy-l a:hover{background:var(--nvacb)}}.hoy-l a:active{background:var(--nvacb)}.hoy-l a:focus-visible{outline-offset:-3px;border-radius:16px}
 [data-viaja]{display:inline-block}
@@ -2411,8 +2418,8 @@ function home(){
   if(p||sinBajar()){
     if(!alDia&&navigator.onLine){alDiaT??=setTimeout(yaAlDia,4000);if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy');return}
     const {key,hour}=madrid(),n=hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]).length;
-    app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}${chuHoy()&&'<br>'+chuHoy()}</p>
-      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div>${chuFila()}<div class="hoy-l">${repasoFila()}${vigaFila()}</div>${avisoUnico()}${SUGERIR}`;bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
+    app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div><div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}${chuHoy()&&'<br>'+chuHoy()}</p>
+      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div>${chuFila()}<div class="hoy-l">${repasoFila()}</div>${avisoUnico()}${vigaPie()}</div></div>`;ataViga();encajarHome();bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
     document.getElementById('bGo').onclick=irPendiente;protVentana();return}
   const {key,hour}=madrid(),sun=descansa(key),nxt=HOURS.find(x=>x>hour);
   const vals=Object.values(S.stats),ok=vals.reduce((a,s)=>a+s.ok,0),ko=vals.reduce((a,s)=>a+s.ko,0);
@@ -2421,21 +2428,24 @@ function home(){
   ${sun&&dow(key)?visperaHtml(key):cuentaHtml(key,hour,nxt,sun)}
   ${notaHtml(w,RANKING.maximo(monday(key)))}
   <div id="modo">${modoHtml()}</div>
-  <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}${vigaCarta()}</div>
+  <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}</div>
   <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
-  <div id="avs">${avisoUnico(eligeModo())}</div>${SUGERIR}</div>
+  <div id="avs">${avisoUnico(eligeModo())}</div>${vigaPie()}</div>
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
   bindTira();bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
   ataModo();miraModo();miraRacha();diLanzado();ataVispera();
-  pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();
+  pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();ataViga();
   encajarHome();protVentana();
 }
 // Inicio sin barra de desplazamiento (10/12): si no cabe, se compacta poco a poco (--k de 1 a 0,45) hasta que quepa en la pantalla
-function encajarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';let k=1;w.style.setProperty('--k',k);
-  const de=document.documentElement;while(de.scrollHeight>innerHeight+1&&k>.45){k=Math.round((k-.05)*100)/100;w.style.setProperty('--k',k)}
+// La portada cabe siempre sin bajar (Pedro, 31/12): se pone a la viga en la línea de Sugerencias, se aprieta y, si aún no cabe, se quitan las flechas de Repaso y luego su tarjeta.
+function encajarHome(){const w=document.getElementById('homeW');if(!w)return;const p=w.querySelector('.hoy-p'),de=document.documentElement,sobra=()=>de.scrollHeight>innerHeight,aprieta=()=>{let k=1;w.style.setProperty('--k',k);while(sobra()&&k>.45){k=Math.round((k-.05)*100)/100;w.style.setProperty('--k',k)}};
+  w.style.minHeight='';w.style.setProperty('--k',1);w.classList.remove('justo','sin-rp');p?.classList.remove('junto');
+  if(p?.querySelector('.hoy-v')&&(w.querySelector('.mi-eq')||sobra()))p.classList.add('junto');
+  aprieta();if(p)for(const c of ['justo','sin-rp'])if(sobra()){w.classList.add(c);aprieta()}
   ajustarHome()}
-function ajustarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const h=innerHeight-w.getBoundingClientRect().top-scrollY-pb;if(h>0)w.style.minHeight=h+'px'}
+function ajustarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const h=innerHeight-w.getBoundingClientRect().top-scrollY-pb;if(h>0)w.style.minHeight=Math.floor(h)+'px'}
 function ajustarProx(){const h=document.getElementById('proxH');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>14){f-=1;h.style.fontSize=f+'px'}}
 window.addEventListener('resize',()=>{ajustarProx();encajarHome()});
 try{document.fonts&&document.fonts.ready.then(()=>{if(document.getElementById('homeW'))encajarHome()})}catch(e){}
@@ -3273,9 +3283,17 @@ function repasoLista(){
     repasoLista.L=L;repasoLista.falta=falta}
   return [...tarjetasLista().map(x=>({c:'tj',id:'q:'+x.q.id,tema:x.q.t,t:caraFallo(x),img:!!qimg(x.q),ver:()=>verFallo(x)})),...repasoLista.L];
 }
-// La viga: en la portada, una tarjeta a todo el ancho (la maza, arriba; al tocarla, pega); con preguntas pendientes, una fila.
-const vigaCarta=()=>OPOID==='madrid'?`<a href="#viga"><b>Cómo follarte la viga</b><small>Técnica y entreno para la prueba de la maza</small>${escena('viga')}</a>`:'';
-const vigaFila=()=>OPOID==='madrid'?`<a href="#viga"><span>Cómo follarte la viga<small>Técnica y entreno para la prueba de la maza</small></span>${FLE}</a>`:'';
+// La viga en la portada (Pedro, 31/12): sin caja, en una línea y sin que haya que bajar. El nombre y el bombero en pequeño, de pie sobre el menú.
+// Da tres golpes la primera vez que se ve y uno al tocarla. Si no sobra sitio (encajarHome), comparte línea con Sugerencias, que se queda en su icono.
+const vigaPie=()=>`<div class="hoy-p">${SUGERIR}${OPOID==='madrid'?'<a class="hoy-v" href="#viga">Cómo follarte la viga<svg viewBox="0 0 86 68" aria-hidden="true"></svg></a>':''}</div>`;
+const traeFig=unaVez(()=>import('./viga-figura.js?v='+APPV));
+function ataViga(){const a=document.querySelector('.hoy-v');if(!a)return;traeFig().then(F=>{
+  const s=a.lastElementChild,FIN=2.9995,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;let id=0;
+  const pon=U=>{const x=F.estado(U),n=Math.floor(U),z=F.estado(FIN),dx=x.d*(2+z.paso-n-x.paso);s.innerHTML=`<g transform="translate(${-36+.38*dx} -21.100) scale(.38)">${F.golpe(x,undefined,'',U<FIN)}</g>`},
+    va=(de,a,ms,fin)=>{const k=++id,t0=performance.now(),f=t=>{if(k!==id||!s.isConnected)return;const u=lim01((t-t0)/ms);pon(de+(a-de)*u);u<1?requestAnimationFrame(f):fin?.()};requestAnimationFrame(f)};
+  if(quieto||ataViga.vista)pon(FIN);else{ataViga.vista=true;va(.6,FIN,1920)}
+  a.onclick=e=>{if(quieto||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();va(1.8,2.08,190,()=>{location.hash='#viga'})}}).catch(()=>{})}
+const lim01=v=>Math.min(1,Math.max(0,v));
 const repasoFila=()=>`<a href="#repaso"><span>Repaso<small>Erratas, parecidos, normas y lo que guardas</small></span><small>${repasoLista().length||''}</small>${FLE}</a>`;
 // Una de Repaso en la portada, en un orden distinto cada día. Las que llevan imagen, solo en la lista: aquí no caben.
 // Las cortas primero (Pedro, 23/12: «las largas hacen que quede todo feo»); las largas, en medio: hacia delante o hacia atrás, se ven antes todas las cortas.
