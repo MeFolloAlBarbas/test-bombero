@@ -1188,23 +1188,26 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
     <div class="mk-ola" aria-label="Tarjetas al día, por semanas"></div><div class="mk-rep-axis"></div>
     <div class="mk-ley"><span><i class="n"></i>Nuevas</span><span><i class="v"></i>Repasos</span><span data-v="libre" hidden><i class="m"></i>Sin techo</span></div>
     <div class="mk-rep-err" role="alert" hidden></div>
-    <div class="mk-cfg-row col"><div class="mk-plan-dos"><b>Nuevas al día</b><output data-v="n"></output></div><div class="mk-plan-barra"><button type="button" class="mk-rep-paso" data-n="-1" aria-label="Menos nuevas">−</button><input class="mk-rep-barra" type="range" min="1" aria-label="Nuevas al día"><button type="button" class="mk-rep-paso" data-n="1" aria-label="Más nuevas">+</button></div></div>
-    <div class="mk-cfg-row"><span class="l"><b>Techo al día</b><small data-v="esperan" aria-live="polite"></small></span>${paso('techo','Techo')}</div>
-    <div class="mk-cfg-row"><span class="l"><b>Días de estudio</b></span><div class="mk-cfg-week mk-plan-sem">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wd="${d}"><i></i>${'DLMXJVS'[d]}</button>`).join('')}</div></div>
-    <div class="mk-cfg-row"><span class="l"><b>Cada tarjeta vuelve</b><small>como mucho</small></span>${paso('tope','Días')}</div>
+    <div class="mk-mandos">
+      <div class="mk-mando"><b>Nuevas al día</b>${paso('n','Nuevas')}<input class="mk-rep-barra" type="range" min="1" aria-label="Nuevas al día"></div>
+      <div class="mk-mando"><b>Techo al día</b>${paso('techo','Techo')}<input class="mk-rep-barra" data-barra="techo" type="range" step="50" aria-label="Techo al día"><small data-v="esperan" aria-live="polite"></small></div>
+      <div class="mk-mando"><b>Días de estudio</b><div class="mk-plan-sem">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wd="${d}">${'DLMXJVS'[d]}</button>`).join('')}</div></div>
+      <div class="mk-mando"><b>Máximo sin repasar</b>${paso('tope','Días')}</div></div>
     ${elige.length>(comun?0:1)?`<details class="mk-plan-mazos"><summary class="mk-cfg-row"><b>Mazos</b><span data-v="mazos"></span></summary>
       ${comun?'<p class="mk-muted">Los del temario se abren poco a poco, en el mismo orden para todos. Aquí eliges los tuyos.</p>':`<div class="mk-cfg-seg" role="group">${[['vez','Pocos a la vez'],['seguido','Uno detrás de otro']].map(([k,t])=>`<button type="button" data-modo="${k}">${t}</button>`).join('')}</div>`}
       ${elige.map(m=>`<button type="button" class="mk-plan-mazo" role="switch" data-mazo="${esc(m.id)}"><span>${esc(sinAlfa(m.nombre))}</span><small>${fmt(m.nuevas+(conExtension(m)?m.ext.nuevas:0))}</small><i aria-hidden="true"></i></button>`).join('')}</details>`:''}
     <div class="mk-rep-actions">${sitio?'':'<button type="button" class="quiet" data-r="cancel">Cancelar</button>'}<button type="button" class="primary" data-r="apply" disabled>Guardar</button></div></div>`;
-  const q=x=>w.querySelector(x),val=(k,t)=>{const o=q(`[data-v="${k}"]`);if(o)o.textContent=t;},barra=q('.mk-rep-barra'),cal=q('.mk-plan-fecha input'),err=q('.mk-rep-err'),apply=q('[data-r=apply]');
-  const mandos=()=>{v.n=Math.min(v.n,topeNuevas());barra.max=Math.max(Number(barra.max)||0,200,v.n);barra.value=v.n;val('n',fmt(v.n));val('tope',`${v.tope} días`);val('techo',v.techo?fmt(v.techo):'Sin techo');
-    for(const b of w.querySelectorAll('[data-wd]')){const on=Number(v.week[b.dataset.wd]??1)>0;b.className=on?'f':'r';b.setAttribute('aria-label',`${WD_NAMES[b.dataset.wd]}: ${on?'estudio':'descanso'}`);}
+  const q=x=>w.querySelector(x),val=(k,t)=>{const o=q(`[data-v="${k}"]`);if(o)o.textContent=t;},barra=q('.mk-rep-barra'),barraT=q('[data-barra=techo]'),lleno=b=>b.style.setProperty('--p',(b.value-b.min)/(b.max-b.min||1)),cal=q('.mk-plan-fecha input'),err=q('.mk-rep-err'),apply=q('[data-r=apply]');
+  const mandos=()=>{v.n=Math.min(v.n,topeNuevas());barra.max=Math.max(Number(barra.max)||0,200,v.n);barra.value=v.n;lleno(barra);
+    // En la barra del techo, el final es «Sin techo».
+    barraT.min=Math.min(200,v.techo||200);barraT.max=Math.max(2000,v.techo)+50;barraT.value=v.techo||barraT.max;barraT.setAttribute('aria-valuetext',v.techo?fmt(v.techo):'Sin techo');lleno(barraT);val('n',fmt(v.n));val('tope',`${v.tope} días`);val('techo',v.techo?fmt(v.techo):'Sin techo');
+    for(const b of w.querySelectorAll('[data-wd]')){const on=Number(v.week[b.dataset.wd]??1)>0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',`${WD_NAMES[b.dataset.wd]}: ${on?'estudio':'descanso'}`);}
     for(const b of w.querySelectorAll('[data-modo]')){b.classList.toggle('on',b.dataset.modo===v.modo);b.setAttribute('aria-pressed',b.dataset.modo===v.modo);}
     let n=0;for(const b of w.querySelectorAll('[data-mazo]')){const on=!v.fuera.has(b.dataset.mazo);n+=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);}
     val('mazos',`${n===elige.length?'Todos':`${n} de ${elige.length}`}${n>1&&!comun?v.modo==='vez'?', pocos a la vez':', uno detrás de otro':''}`);};
   const calcular=()=>{if(!plan)return;const r=last=plan(v.n,v.techo),julio=metaJulio();
     // Cuánto pasan de su plazo, en el peor momento (Pedro, 30/12): el máximo de días solo se cumple si no hay cola.
-    const e=r.demora.espera;val('esperan',!v.techo?'Si lo pones, los días cargados esperan las que mejor te sabes':!e?'Ninguna tendrá que esperar':`Las que mejor te sabes esperarán hasta ${e===1?'1 día':`unos ${e} días`} de estudio más`);
+    const e=r.demora.espera;val('esperan',!v.techo?'Cada día salen todas las que tocan':!e?'Ninguna tendrá que esperar':`Las que mejor te sabes esperan hasta ${e===1?'1 día':`${e} días`} más`);
     cal.value=r.fin||'';cal.disabled=!r.fresh;const tarde=r.fresh>0&&!(r.fin<=julio)&&(!temario||temario.completo);q('.mk-plan-fecha').classList.toggle('warn',tarde);
     // Que se junten unos días mientras entran las nuevas no importa si al acabarlas se recupera (Pedro, 30/12). A los 10 días de pasar su plazo, repartirTecho ya las saca a la fuerza.
     const aviso=r.demora.pico>10||r.demora.fin>5?'Muchas esperarán demasiado y las irás olvidando. Baja las nuevas o sube el techo.':tarde?`Para julio deberías sabértelo casi todo: harían falta ${fmt(nuevasPara(r.fresh,julio,v.week))} nuevas al día.`:'';
@@ -1226,14 +1229,15 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
   return new Promise(resolve=>{
     const done=ok=>{clearTimeout(espera);cancelAnimationFrame(cuadro);document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);resolve(ok);};
     const key=x=>{if(x.key==='Escape'){x.preventDefault();done(false);}};
-    if(sitio){const t=()=>{tocado=true;apply.textContent='Guardar';};w.addEventListener('input',t,true);w.addEventListener('change',t,true);w.addEventListener('click',x=>{const d=x.target.closest('button')?.dataset;if(d&&!d.r)t();},true);}
+    if(sitio){const t=()=>{tocado=true;w.classList.add('tocado');apply.textContent='Guardar';};w.addEventListener('input',t,true);w.addEventListener('change',t,true);w.addEventListener('click',x=>{const d=x.target.closest('button')?.dataset;if(d&&!d.r)t();},true);}
     barra.addEventListener('input',()=>{v.n=+barra.value;pinta();});
+    barraT.addEventListener('input',()=>{v.techo=+barraT.value===+barraT.max?0:+barraT.value;if(v.techo)ultimoTecho=v.techo;pinta();});
     cal.addEventListener('change',()=>{if(cal.value&&last?.fresh){v.n=nuevasPara(last.fresh,cal.value<today?today:cal.value,v.week);pinta();}else calcular();});
     cal.addEventListener('click',()=>{try{cal.showPicker();}catch{/* sin selector propio: el campo se abre solo */}});
     w.addEventListener('click',x=>{if(x.target===w)return sitio||done(false);const b=x.target.closest('button');if(!b)return;const D=b.dataset;
       if(D.n){v.n=Math.max(1,v.n+D.n*(v.n+Number(D.n)<20?1:5));pinta();}
       else if(D.tope){v.tope=Math.max(2,Math.min(fs?3650:60,cfgPaso(v.tope,Number(D.tope),y=>y<30?1:y<90?5:30)));rehacer();}
-      else if(D.techo){const d=Number(D.techo);v.techo=!v.techo?(d>0?ultimoTecho:0):v.techo+d*50;if(v.techo<100)v.techo=0;else ultimoTecho=v.techo=Math.min(5000,v.techo);pinta();}
+      else if(D.techo){const d=Number(D.techo);if(!v.techo){if(d<0)v.techo=ultimoTecho;}else if(d>0&&v.techo>=+barraT.max-50)v.techo=0;else ultimoTecho=v.techo=Math.max(Math.min(200,v.techo),v.techo+d*50);pinta();}
       else if(D.wd){const y={...v.week,[D.wd]:Number(v.week[D.wd]??1)>0?0:1};if([1,2,3,4,5,6,0].some(k=>Number(y[k]??1)>0)){v.week=y;rehacer();}else toast('Deja al menos un día de estudio');}
       else if(D.modo){v.modo=D.modo;mandos();}
       else if(D.mazo){const m=mazos.find(y=>y.id===D.mazo),fuera=!v.fuera.has(m.id);for(const id of [m.id,m.ext?.id])if(id)fuera?v.fuera.add(id):v.fuera.delete(id);rehacer();}

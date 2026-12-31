@@ -348,7 +348,20 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .mk-rep-paso{flex:0 0 44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--mk-line,#d9d9d9);background:transparent;color:var(--nvac,#2f6f73);cursor:pointer;touch-action:manipulation}
 .mk-rep-paso.sig svg{transform:scaleX(-1)}
 .mk-rep-paso:disabled{opacity:.35;cursor:default}
-.mk-rep-barra{display:block;width:100%;height:44px;margin:0 0 4px;accent-color:var(--nvac,#2f6f73);cursor:pointer;touch-action:pan-y}
+/* Los mandos de «Tu plan» (Pedro, 31/12): todos iguales, el nombre a un lado y la cifra entre − y +; la barra, una línea fina que se llena. */
+.mk-mandos{border-top:1px solid color-mix(in srgb,var(--line,#ddd) 70%,transparent);padding-top:8px}
+.mk-mando{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;min-height:60px}.mk-mando>b{font-weight:600;font-size:15.5px;line-height:1.25}
+.mk-mando>:is(.mk-rep-barra,small){grid-column:1/-1}.mk-mando>small{margin:-6px 0 14px;font-size:13.5px;color:var(--mut)}
+.monkey-app .mk-mando .mk-cfg-step{gap:0;margin-right:-12px}.monkey-app .mk-mando .mk-cfg-step output{min-width:78px;font:800 30px/1 var(--bc,"Barlow Condensed",sans-serif);font-variant-numeric:tabular-nums;text-align:center}
+.monkey-app .mk-mando .mk-cfg-step button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--nvac);font:500 24px/1 var(--bt,Barlow,sans-serif)}.monkey-app .mk-mando .mk-cfg-step button:hover{background:color-mix(in srgb,var(--nvac) 14%,transparent)}
+.monkey-app.monkey-app .mk-mando input.mk-rep-barra[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;min-height:0;margin:-8px 0 4px;padding:0;border:0;border-radius:4px;box-shadow:none;background:linear-gradient(90deg,var(--nvac) calc(11px + (100% - 22px)*var(--p,0)),color-mix(in srgb,var(--ink) 16%,transparent) 0) center/100% 4px no-repeat;cursor:pointer;touch-action:pan-y}
+.mk-rep-barra:focus-visible{outline:2px solid var(--nvac);outline-offset:-6px}
+.mk-rep-barra::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 0 0 5px color-mix(in srgb,var(--nvac) 28%,transparent);transition:box-shadow .15s}.mk-rep-barra:active::-webkit-slider-thumb{box-shadow:0 0 0 10px color-mix(in srgb,var(--nvac) 28%,transparent)}
+.mk-rep-barra::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 0 0 5px color-mix(in srgb,var(--nvac) 28%,transparent)}
+.mk-plan-sem{display:flex;gap:4px}.monkey-app .mk-plan-sem button{position:relative;width:26px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--mut);font:500 16px var(--bt,Barlow,sans-serif);cursor:pointer}.monkey-app .mk-plan-sem button.on{color:var(--ink);font-weight:700}
+.mk-plan-sem button::after{content:"";position:absolute;inset:auto 0 3px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 16%,transparent);transition:background .15s}.mk-plan-sem button.on::after{background:var(--nvac)}
+/* Guardar solo aparece al cambiar algo: quieto no tapa nada. */
+.mk-plan-pag:not(.tocado) .mk-rep-actions{visibility:hidden}
 .mk-rep-actions .mk-rep-re{margin-right:auto}
 .monkey-app details.mk-cr-tipos{border:0;padding:0;margin:0;background:none;border-radius:0}
 .monkey-app .mk-cr-tags input,.monkey-app .mk-cr-tags input:focus{border:0;box-shadow:none;padding:0;margin:0;min-height:0;border-radius:0;background:transparent}
@@ -616,14 +629,10 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .mk-rep-sw.on i{background:var(--nvac)}.mk-rep-sw.on i::after{transform:translateX(16px)}
 /* Tu plan (17/12) */
 .monkey-app .mk-plan .mk-cfg-row{padding-left:0;padding-right:0}
-.mk-plan-dos{display:flex;justify-content:space-between;align-items:baseline}
-.mk-plan-dos output{font:800 30px/1 var(--bc,"Barlow Condensed",sans-serif);font-variant-numeric:tabular-nums}
-.mk-plan-barra{display:flex;align-items:center;gap:10px}.mk-plan-barra .mk-rep-barra{flex:1;min-width:0;margin:0}.mk-plan-barra .mk-rep-paso{font:600 22px/1 var(--bt,Barlow,sans-serif)}
 .mk-plan-fecha{position:relative;cursor:pointer}
 .mk-plan-fecha{display:block}.mk-plan-fecha.warn>b{color:var(--wat,#9a5b13)}
 .mk-plan-fecha input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .mk-plan-fecha:focus-within:has(:focus-visible){outline:2px solid var(--nvac);outline-offset:2px;border-radius:10px}
-.monkey-app .mk-plan-sem i{width:24px;height:24px}.monkey-app .mk-plan-sem button{min-height:44px;min-width:26px;justify-content:center}.monkey-app .mk-plan-sem{gap:4px}
 .monkey-app .mk-plan-mazos{border:0;padding:0;margin:0;background:none}.mk-plan-mazos summary{cursor:pointer;list-style:none}.mk-plan-mazos summary::-webkit-details-marker{display:none}
 .mk-plan-mazos summary span{color:var(--mut,#666);font-size:15px}.mk-plan-mazos summary span::after{content:" ›"}
 .mk-plan-mazos .mk-cfg-seg{margin:4px 0 8px}
@@ -746,7 +755,7 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-solo{position:relative;height:0;margin:0}.monkey-app .mk-solo .mk-cfg-ok{position:absolute;right:0;bottom:4px}
 .monkey-app .mk-sc-grupo+.mk-sc-grupo{margin-top:14px}.monkey-app .mk-cfg>.mk-sc-grupo{margin-bottom:14px}
 .monkey-app .mk-plan-pag{min-height:60vh}.monkey-app .mk-plan-pag .mk-rep-actions{bottom:var(--barra,0px);margin:8px 0 0;padding:10px 0 14px}
-.monkey-app :is(.mk-cfg,.mk-plan-pag .mk-rep){width:auto;max-width:none}.monkey-app .mk-plan-pag .mk-plan-sem{gap:0}
+.monkey-app :is(.mk-cfg,.mk-plan-pag .mk-rep){width:auto;max-width:none}
 .monkey-app[data-aviso="1"] .mk-secs [data-id=settings]::before{content:"";position:absolute;top:8px;right:0;width:8px;height:8px;border-radius:50%;background:#e0a43a;box-shadow:0 0 0 2px var(--bg)}
 @media(min-width:1000px){#app .monkey-app .mk-top{min-height:24px;height:24px;padding:0;margin:0}}
 /* Tarjetas largas (larga.js, Pedro, 22/12): mismas medidas que la pantalla de estudio, sin marco. La respuesta se elige aquí, no en los tres botones. */
