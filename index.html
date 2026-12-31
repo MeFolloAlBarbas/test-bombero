@@ -172,11 +172,13 @@ summary{cursor:pointer}
 .op.tach:not(:disabled){text-decoration:line-through;opacity:.35!important;pointer-events:none}
 
 .qimg{display:flex;justify-content:center;margin:4px 0 14px}.qimg svg{width:auto;height:150px;max-width:100%}:root[data-theme=dark] .qimg svg{background:#f4f1ea;border-radius:10px;padding:8px;box-sizing:content-box;max-width:calc(100% - 16px)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .qimg svg{background:#f4f1ea;border-radius:10px;padding:8px;box-sizing:content-box;max-width:calc(100% - 16px)}}
-.fiesta{position:fixed;inset:0;z-index:60;background:rgba(5,12,24,.72);display:flex;align-items:center;justify-content:center;padding:20px}
-.fbox{position:relative;overflow:hidden;background:#0f1b2d;border:2px solid #ffd23c;border-radius:16px;padding:34px 24px 18px;text-align:center;max-width:320px;width:100%;color:#f1f4f8}
-.fmasc{display:inline-block;animation:fsalto .5s ease-in-out infinite alternate}@keyframes fsalto{from{transform:translateY(0)}to{transform:translateY(-12px)}}
-.ftit{font-size:26px;font-weight:700;color:#ffd23c;margin:10px 0 4px}.fbox p{margin:0 0 14px;color:#c9d3df;font-size:14px}
-.fcf{position:absolute;top:-10px;width:7px;height:7px;animation:fcae 1.8s linear forwards}@keyframes fcae{to{transform:translateY(340px) rotate(360deg)}}
+dialog.fiesta{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:20px 18px;border:0;box-sizing:border-box;overflow:auto;text-align:center;color:var(--ink);background:color-mix(in srgb,var(--bg) 93%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+dialog.fiesta[open]{display:grid;grid-template-columns:min(100%,430px);place-content:safe center;justify-items:center}dialog.fiesta::backdrop{background:none}
+.fiesta canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.fiesta .fm{height:170px;overflow:hidden;display:flex;align-items:flex-end}.fiesta img{display:block;height:166px;width:auto}
+.fiesta ol{list-style:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;width:100%;margin:0;padding:0;font-size:11px;font-weight:600;color:var(--mut)}
+.fiesta i{display:block;height:30px;margin-bottom:6px;border-radius:6px;background:var(--card);position:relative}.fiesta i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--okl)}
+.fiesta h2{margin:22px 0 0;font:800 104px/1 var(--bc);letter-spacing:-.01em;font-variant-numeric:tabular-nums;background:var(--mt);background-size:300% 100%;background-position:20% 50%;-webkit-background-clip:text;background-clip:text;color:transparent}.fiesta h2 small{font-size:46px;letter-spacing:0}
+.fiesta p{margin:6px 0 26px;font-size:19px}.fiesta .btn{width:min(100%,300px);min-height:48px}
 .racha{text-align:center;margin:-4px 0 16px}.rt{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#BA7517}
 .rds{display:flex;justify-content:center;gap:5px;margin-top:6px}.rd{width:11px;height:11px;border-radius:3px;background:var(--line);display:inline-block}.rd.on{background:#fa8723}
 .lfx{position:relative;display:inline-block;line-height:0;vertical-align:middle}.lfx>svg{position:relative;z-index:1}.lfx i{position:absolute;bottom:45%;line-height:0;opacity:0;z-index:2;animation:lchispa 1.5s steps(8) infinite}.lfx i:nth-of-type(odd){--dx:-1px}@keyframes lchispa{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translate(var(--dx,1px),-16px)}}@media (prefers-reduced-motion:reduce){.lfx i{animation:none;opacity:.8}}
@@ -827,14 +829,15 @@ header .tabs{left:0;top:0;bottom:0;width:232px;box-sizing:border-box;flex-direct
 header .tabs a,header .tabs a[aria-current]{min-height:52px;gap:15px;padding:0 14px;border-radius:12px;font-size:17px;text-align:left;color:var(--ink)}
 header .tabs a[aria-current]{font-weight:700}header .tabs a:hover{background:var(--card)}
 header .tabs a[href="#perfil"]{margin-top:auto}
+header .tabs a[href$="test"]::before{margin-inline:-5px}   /* «90/0» es más ancho que los demás iconos: que no empuje su nombre */
 /* Apartados de Monkey, bajo su nombre (Pedro, 22/12) */
 .mk-lat[hidden]{display:none}.mk-lat:not([hidden]),.mk-va{position:relative;display:flex;flex-direction:column;margin:0 0 6px 27px;border-left:1px solid var(--line)}
 .mk-va{position:absolute;left:16px;right:16px;pointer-events:none}
 :is(.mk-lat,.mk-va) button{height:40px;white-space:nowrap;padding:0 12px 0 20px;border:0;border-radius:0 10px 10px 0;background:none;color:var(--mut);font:400 15.5px var(--bt);text-align:left;cursor:pointer}.mk-lat button:hover{color:var(--ink);background:var(--card)}
-:is(.mk-lat,.mk-va) button[aria-current]{position:relative;color:var(--ink);font-weight:600}:is(.mk-lat,.mk-va) button[aria-current]::after{content:"";position:absolute;left:-2px;top:9px;width:3px;height:22px;border-radius:2px;background:var(--nvac)}
+:is(.mk-lat,.mk-va) button[aria-current]{position:relative;color:var(--ink);font-weight:600}:is(.mk-lat,.mk-va) button[aria-current]::after{content:"";position:absolute;left:-2px;top:50%;translate:0 -50%;width:3px;height:22px;border-radius:2px;background:var(--nvac)}
 body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area) .mk-lat,body.tt-r .mk-lat{display:none}
 body:has(.monkey-app[data-aviso="1"]) .mk-lat [data-sec=settings]::before{content:"";float:right;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#e0a43a}
-@media(max-height:660px){:is(.mk-lat,.mk-va) button{height:33px}:is(.mk-lat,.mk-va) button[aria-current]::after{top:6px}}
+@media(max-height:660px){:is(.mk-lat,.mk-va) button{height:33px}}
 body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area){padding-left:76px}
 body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area) header .tabs{width:76px;padding-inline:14px}
 body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area) header .tabs a{width:48px;min-height:48px;padding:0;gap:0;justify-content:center;font-size:0}
@@ -1819,7 +1822,7 @@ const conTest=()=>OPOID==='madrid'&&(!!PIDT()||invitado())&&(testSi()||demoTest(
 const MQ_ANCHO=matchMedia('(min-width:1000px)');
 // Apartados de Monkey bajo su nombre, en el menú lateral del ordenador. Pulsan el botón de la fila de Monkey (secsHTML, en monkey/main.js); si aún
 // no está, Monkey lo abre al terminar de cargar. Se pintan aquí para que estén desde el primer momento y el menú no dé un salto.
-const MK_LAT=[['library','Mazos'],['search','Buscar'],['tarjetas','Tarjetas'],['plan','Tu plan'],['statistics','Cómo vas'],['settings','Ajustes']];
+const MK_LAT=[['library','Mazos'],['plan','Tu plan'],['statistics','Cómo vas'],['tarjetas','Tarjetas'],['search','Buscar'],['settings','Ajustes']];
 window.MkLateral=(cual='library')=>{const L=[...document.querySelectorAll('.mk-lat button')],de=L.find(b=>b.hasAttribute('aria-current')),a=L.find(b=>b.dataset.sec===cual);if(!a||a===de)return;de?.removeAttribute('aria-current');a.setAttribute('aria-current','page');desliza(de,a,'::after')};
 // Los apartados se despliegan (Pedro, 24/12): lo de debajo se aparta deslizándose, ellos entran en cascada y los que se van se funden (.mk-va, una copia).
 // Solo transform y opacity: Monkey carga a la vez y, animando la altura, iría a tirones.
@@ -2384,6 +2387,7 @@ function sugerir(){hoja('Sugerencias y errores',(el,d)=>{
 function notaHtml(w,max){if(!(w&&w.resp)||!max)return '';const v=Math.max(0,w.neta)/max*10,es=x=>x.toFixed(2).replace('.',',');return `<div class="minota"><div class="mb" aria-hidden="true"><i style="width:${Math.min(100,v*10)}%"></i><u></u></div><p><span>Tu nota de la semana<b>${es(v)}</b></span><span>Corte<b>${es(7)}</b></span></p></div>`}
 function home(){
   if(seMuda())return;   // al salir de la pregunta se llega aquí sin pasar por render
+  fiesta();
   if(invitado())return homeInvitado();
   run=null;homeBtn.hidden=true;window.scrollTo(0,0);
   const p=pending();
@@ -3235,9 +3239,9 @@ async function ivSuelta(dia,id,o){let g={};try{g=JSON.parse(lsGet('iv-inv'))||{}
 async function intervencion(q){const r=run,{k,h}=r.ctx,sigue=()=>run===r;let antes=null,ent=null;app.innerHTML=esq('Cargando la intervención…');
   try{const m=await import('./intervencion.js?v='+APPV);if(!sigue())return;
     await m.abrir({app,esc,q,sigue,aviso,pinta:paint,blanco:()=>answer(null),api:d=>invitado()?ivSuelta(k,q.id,d.o):diaApi('/paso',{dia:k,hora:h,id:q.id,...d}),
-      guarda:(e,sol)=>{SOLUCIONES.poner({[q.id]:sol});Object.assign(q,sol);if((S.daily[k]||{})[h])return;antes=cartasHay()?miNivel():null;ent=e;S.daily[k]=Object.assign({},S.daily[k],{[h]:e});record(q,e.a===q.c);save();flushCloud()},
+      guarda:(e,sol)=>{SOLUCIONES.poner({[q.id]:sol});Object.assign(q,sol);if((S.daily[k]||{})[h])return;antes=cartasHay()?miNivel():null;ent=e;S.daily[k]=Object.assign({},S.daily[k],{[h]:e});record(q,e.a===q.c);save();flushCloud();apuntaFiesta(k)},
       ya:x=>{SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save();aviso('Ya la respondiste en otro dispositivo');yaEstaba(k,h)},
-      resultado:ok=>{setTimeout(()=>{if(!sigue())return;if(ent)subeNivel(antes,document.getElementById('itvR'));fiesta(k)},300);return `<p class="res" id="itvR" role="status" style="color:var(${ok?'--okt':'--kot'});margin-bottom:14px">${ok?'+1 neta':'−0,33 netas'}</p>${q.porque}`},
+      resultado:ok=>{setTimeout(()=>{if(!sigue())return;if(ent)subeNivel(antes,document.getElementById('itvR'))},300);return `<p class="res" id="itvR" role="status" style="color:var(${ok?'--okt':'--kot'});margin-bottom:14px">${ok?'+1 neta':'−0,33 netas'}</p>${q.porque}`},
       acaba:()=>pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sale:()=>location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')})}
   catch(e){console.error(e);if(sigue())noAbre('No se ha podido abrir. Comprueba tu conexión.',()=>intervencion(q))}}
 // La pantalla de una pregunta de Hoy, la misma en las dos oposiciones (31/12): aquí solo está lo que se ve. Con qué se responde y dónde se guarda lo pone cada una:
@@ -3452,20 +3456,27 @@ function paint(el,k){
   el.style.setProperty('opacity','1','important');
 }
 
-// ===== Celebración 12 de 12 (una vez por día) =====
-const MASC_FELIZ=["...K.......K", "..KYK.....KY", "..KYOK...KYO", "..KOOK..KKKK", "...KORKKNNNN", "...KRKNNNNNG", "...KRKNNNNGG", "..KKKKKKKKKK", "..KRRRRRRRRR", ".KRRRRRRRRRR", ".KROOOOOOOOO", ".KROOKKOOOOO", ".KROKOOKOOOO", "KRROOOOOOOOO", "KROPPOKWWWWW", "KRROOKWWWWWW", ".KRROKWSWWWW", "..KRRKWSWWSW", ".KRROKWSWWSW", "KRRYKWWSWWSW", "KOKYKWSWWSWW", "KOKYKSWWSWWW", ".KRYKSWWSWWW", ".KRYYKSWWSWW", ".KRRYKSWWSWW", "..KRRKSWSWWW", "..KRRKSWSWWW", "..KOOKKSWSWW", "..KKKK.KSWSW", ".......KSWSW", "........KSWW", "........KSWW", ".......KSWWS", "........KWSW", ".........KSW", ".........KWW", "..........KW", "..........KK"];
-const MASC_C={K:'2d1616',N:'23376e',G:'f5c32d',R:'de3422',O:'fa8723',Y:'ffd446',W:'fff8e1',P:'ff788c',S:'c8c8d2'};
-function mascFeliz(sz){const g=MASC_FELIZ.map(r=>r+r.split('').reverse().join(''));return `<svg width="${Math.round(sz*24/38)}" height="${sz}" viewBox="0 0 24 38" shape-rendering="crispEdges" aria-hidden="true">${pxRects(g,MASC_C)}</svg>`}
-function diaPerfecto(k){return Dia.diaPerfecto(S.daily[k],FIXED[k],byId)}
-function fiesta(k){
-  if(lsGet('fiesta')===k||!diaPerfecto(k))return;lsSet('fiesta',k);
-  const ov=document.createElement('div');ov.className='fiesta';
-  ov.innerHTML=`<div class="fbox"><div class="fmasc"><img src="img/mascota-360.webp?v=3" alt="" style="height:120px;width:auto;display:block"></div><div class="ftit">¡${hrs(k).length} de ${hrs(k).length}!</div><p>Día perfecto</p><button class="btn" id="fok">¡Vamos!</button></div>`;
-  document.body.appendChild(ov);
-  const box=ov.querySelector('.fbox'),cols=['#ffd23c','#de3422','#fa8723','#7bd389','#6fb6ff'];
-  for(let i=0;i<34;i++){const c=document.createElement('i');c.className='fcf';c.style.left=Math.random()*100+'%';c.style.background=cols[i%5];c.style.animationDelay=(Math.random()*.7)+'s';box.appendChild(c)}
-  [523,659,784,1047,784,1047,1319].forEach((f,i)=>tono(f,i===6?.45:.13,'square',.08,i*.12));[262,330,392].forEach((f,i)=>tono(f,.3,'triangle',.08,.36+i*.12));vib([60,40,60,40,200]);
-  ov.querySelector('#fok').onclick=()=>ov.remove();
+// ===== Celebración 12 de 12 (una vez por día, al volver a Hoy desde la última: así no tapa su explicación; Pedro, 31/12) =====
+// 'fiesta' guarda el día; con «!», aún por enseñar. Se apunta al responder para que salga solo en el dispositivo en el que se acierta la última.
+function apuntaFiesta(k){if(!(lsGet('fiesta')||'').startsWith(k)&&Dia.diaPerfecto(S.daily[k],FIXED[k],byId))lsSet('fiesta',k+'!')}
+function fiesta(){
+  const k=madrid().key;if(lsGet('fiesta')!==k+'!')return;lsSet('fiesta',k);
+  const hs=hrs(k),n=hs.length,t=Dia.diasPerfectos(S.daily,byId),d=document.createElement('dialog');d.className='fiesta';d.dataset.noswipe='';d.setAttribute('aria-label',`${n} de ${n}`);
+  d.innerHTML=`<canvas aria-hidden="true"></canvas><div class="fm"><img src="img/mascota-360.webp?v=3" alt="" width="340" height="360"></div><ol style="--n:${n}" aria-hidden="true">${hs.map(h=>`<li><i></i>${h===HX?'+':h}</li>`).join('')}</ol><h2><span>${n}</span> <small>de ${n}</small></h2><p>${!t?'Día perfecto':t===1?'Tu primer día perfecto':`Llevas ${t} días perfectos`}</p><button type="button" class="btn">Continuar</button>`;
+  document.body.appendChild(d);const q=s=>d.querySelector(s),b=q('button');d.onclose=()=>d.remove();b.onclick=()=>d.close();d.showModal();
+  if(quieta()||!d.animate)return;
+  const P=85,I=250,fin=I+n*P,an=(e,f,duration,delay=0,easing='cubic-bezier(.2,.8,.2,1)',pseudoElement)=>e.animate(f,{duration,delay,easing,fill:'backwards',pseudoElement}),num=q('h2 span'),t0=performance.now();
+  an(d,[{opacity:0},{opacity:1}],180);
+  d.querySelectorAll('i').forEach((e,i)=>an(e,[{transform:'scale(0)',opacity:0},{transform:'scale(1.35)',opacity:1,offset:.5},{transform:'none',opacity:1}],320,I+i*P,'ease-out','::after'));
+  num.textContent=0;(function sube(){if(!d.isConnected)return;const v=Math.max(0,Math.min(n,Math.floor((performance.now()-t0-I)/P)+1));if(+num.textContent!==v)num.textContent=v;if(v<n)requestAnimationFrame(sube)})();
+  an(q('h2'),[{transform:'none'},{transform:'scale(1.13)',offset:.3},{transform:'none'}],480,fin);an(q('h2'),[{backgroundPosition:'100% 50%'},{backgroundPosition:'20% 50%'}],1100,fin-200);
+  an(q('img'),[{transform:'translateY(102%)'},{transform:'translateY(-3%)',offset:.7},{transform:'none'}],520,fin,'ease-out');
+  an(q('p'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],300,fin+200);an(b,[{opacity:0},{opacity:1}],300,fin+300);
+  setTimeout(()=>{if(!d.isConnected)return;vib([30,40,70]);
+    const c=q('canvas'),g=c.getContext('2d'),r=q('ol').getBoundingClientRect(),z=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight,t1=performance.now(),L=Array.from({length:44},()=>({x:r.left+Math.random()*r.width,v:70+Math.random()*190,k:(Math.random()-.5)*60,s:1.2+Math.random()*2.2,d:.7+Math.random()*.7}));
+    c.width=W*z;c.height=H*z;g.scale(z,z);
+    (function f(){const s=(performance.now()-t1)/1e3;g.clearRect(0,0,W,H);if(s>1.4||!d.isConnected)return;
+      for(const p of L){const u=s/p.d;if(u>1)continue;g.globalAlpha=1-u;g.fillStyle=u<.35?'#ffd682':'#f0803a';g.beginPath();g.arc(p.x+p.k*s,r.top+15-p.v*s,p.s*(1-u*.5),0,7);g.fill()}requestAnimationFrame(f)})()},fin);
 }
 // Pregunta del día (12/12): antes de guardar se mira la cuenta un momento (como mucho 1,5 s) por si esa hora ya se respondió
 // en otro dispositivo; si es así, no vale una segunda respuesta. Y la respuesta se sube enseguida para que los demás la vean.
@@ -3508,8 +3519,7 @@ function answerYa(o,ent,del){
     if(ent.wa!==undefined)run.escFail=true;
     S.daily[k]=Object.assign({},S.daily[k],{[h]:ent});canal('responde');
     if(run.sab)marcarSabotaje(run.sab,q.id,blank?'bl':run.escFail?'esc':ok?'ok':'ko');
-
-    setTimeout(()=>fiesta(k),900);
+    apuntaFiesta(k);
   }
   const suelta=run.mode==='suelta';if(suelta){canal('responde');lsSet('muestra',madrid().key)}
   if(!blank&&!suelta)record(q,ok);
