@@ -235,3 +235,13 @@ test('una fila manipulada no rompe, no congela y no suplanta a nadie',()=>{
   assert.deepEqual(Ranking.fila('ana',{nombre:ana.n,weeks:ana.w,f:ana.f,c:ana.c}),ana,'la copia guardada, también');
   const R=en('2026-12-21'),F=R.filas([mala,ana],sem);assert.deepEqual(F.map(r=>[r.id,r.n]),[['mala','Participante'],['ana','Ana']]);R.victorias([mala,ana]);F.forEach(Ranking.aciertos);
 });
+
+test('flechas del ranking: contra la última visita, sin borrarse al volver enseguida y sin flechas al empezar la semana',()=>{
+  const F=(...ids)=>ids.map((id,i)=>({id,pos:i+1})),m='2026-12-28',H=36e5;
+  const a=Ranking.visita(null,F('ana','eva'),m,0);assert.deepEqual(a.base,{ana:1,eva:2});
+  const b=Ranking.visita(a,F('eva','ana'),m,2*H);assert.deepEqual([b.base,b.ult],[{ana:1,eva:2},{eva:1,ana:2}]);
+  assert.deepEqual(Ranking.visita(b,F('eva','ana'),m,2*H+6e4).base,{ana:1,eva:2},'al minuto, las mismas flechas');
+  assert.deepEqual(Ranking.visita(b,F('eva','ana'),m,4*H).base,{eva:1,ana:2},'a las dos horas, ya no');
+  assert.deepEqual(Ranking.visita(b,F('eva'),'2027-01-04',4*H).base,{eva:1},'otra semana');
+  for(const x of [{},5,'x',{m}])assert.deepEqual(Ranking.visita(x,F('eva'),m,1).base,{eva:1});
+});

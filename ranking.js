@@ -178,5 +178,13 @@
     return E.length > 1 ? { top: yo.neta, pos: 1 + R.filter(r => r.neta > yo.neta).length, E } : null;
   }
 
-  root.Ranking = { crear, empatados, semanas, aciertos, fila };
+  // Quién ha subido o bajado desde la última visita (31/12). g: lo que devolvió la vez anterior. Hay visita nueva tras más de una hora sin mirar el ranking:
+  // hasta entonces se compara con la misma, para que las flechas no se borren al salir y volver a entrar. Cada semana empieza sin flechas.
+  function visita(g, filas, m, t) {
+    const ahora = Object.fromEntries(filas.map(r => [r.id, r.pos]));
+    if (g?.m !== m || !g.ult) return { m, t, base: ahora, ult: ahora };
+    return { m, t, base: t - g.t > 36e5 ? g.ult : g.base, ult: ahora };
+  }
+
+  root.Ranking = { crear, visita, empatados, semanas, aciertos, fila };
 })(typeof window !== 'undefined' ? window : globalThis);
