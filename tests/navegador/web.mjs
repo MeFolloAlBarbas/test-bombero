@@ -541,9 +541,9 @@ await paso('responder las preguntas del día y salir en el ranking',async()=>{fo
   await d.ve('#inicio');await g.evaluate(()=>{location.hash='#ranking'});await g.waitForSelector('.rkf .r.yo');await g.evaluate(()=>{for(const t of [100,250])setTimeout(()=>drawRanking(),t)});await g.waitForFunction(()=>{const b=document.querySelector('.rkf .r.yo').getBoundingClientRect();return scrollY>0&&b.top>=0&&b.bottom<=innerHeight},null,{timeout:4000});
   // Repaso: se entra desde la portada, todo junto por temas; al tocar, la respuesta; el filtro; y «Hoy» vuelve. Las direcciones de antes siguen valiendo.
   await d.ve('#inicio');await d.limpia();await g.waitForSelector('#ops .op');await g.evaluate(()=>document.querySelector('#tabs a[href="#inicio"]').click());await g.waitForTimeout(400);assert.equal(await g.locator('#ops').count(),0,'con una pregunta abierta, «Hoy» vuelve a la portada');assert.match(await d.texto('#app'),/2 preguntas pendientes/);
-  await d.ve('#dia-'+await g.evaluate(()=>new Date().toLocaleDateString('sv')),'details#h10');await d.limpia();await g.locator('details#h10').evaluate(e=>{e.open=true});await g.click('details#h10 [data-bm]');
+  const hora=h=>g.evaluate(h=>{home.go=false;home();abrirHora(madrid().key,h)},h);await d.limpia();await hora(10);await g.click('#hv [data-bm]');
   // Quien no paga guarda una al día: la segunda, no; quitarla deja cambiarla
-  await g.locator('details#h9').evaluate(e=>{e.open=true});await g.click('details#h9 [data-bm]');assert.match(await d.texto('body'),/Hoy ya has guardado una/);assert.equal(await g.locator('details [data-bm].on').count(),1);assert.equal(await g.locator('details#h10 [data-bm].on').count(),1);
+  await g.click('#hv .hv-pv');await g.click('#hv [data-bm]');assert.match(await d.texto('body'),/Hoy ya has guardado una/);assert.equal(await g.locator('#hv [data-bm].on').count(),0);await g.click('#hv .hv-nx');assert.equal(await g.locator('#hv [data-bm].on').count(),1);await g.click('#hv .hv-x');
   await d.ve('#inicio','.hoy-l a[href="#repaso"]');await d.limpia();
   await g.evaluate(()=>document.querySelector('.hoy-l a[href="#repaso"]').click());await g.waitForSelector('.rp');await d.limpia();const fila=g.locator('.rp-i',{hasText:'inventada 2'});assert.equal(await fila.count(),1);assert.equal(await d.texto('.rp-f [data-c=tj]'),'1 Guardadas','los fallos ya no: van al duelo');
   await fila.locator('summary').first().click();await fila.locator('.bien').waitFor();assert.match(await fila.innerText(),/Marcaste\s*opción mala uno[\s\S]*✓/i,'lo que marcó y la buena');
@@ -559,15 +559,22 @@ await paso('responder las preguntas del día y salir en el ranking',async()=>{fo
 await paso('en otro dispositivo y al día siguiente, los aciertos salen en verde y con su explicación',async()=>{
   const clases=d=>d.g.evaluate(()=>[...document.querySelectorAll('.tira:not(.mini) li')].slice(0,2).map(x=>x.className)),bien=['ok','ko'],puntos=()=>nube.D.get('rk/todo').p[pid].weeks['2026-12-14'].neta;let pid;
   const d2=await Dispositivo.abre('día en el PC',{width:1280,height:800},{hora:'2026-12-16T12:35:00+01:00'});DIA.caido=true;assert.equal(await d2.entra('3333','Bea Prueba'),'');pid=await d2.g.evaluate(()=>localStorage.getItem('bm-test-v1-pid'));const antes=puntos();
-  await d2.g.evaluate(()=>{const m=document.querySelectorAll('#maq,.modal');m.forEach(x=>x.remove());location.hash='#dia-2026-12-16'});await d2.g.waitForSelector('#dRows');
-  const sin=await d2.g.evaluate(()=>({r:[...document.querySelectorAll('.hd-dots.big i')].slice(0,2).map(x=>x.className),t:document.querySelector('#dRows').textContent}));
+  await d2.g.evaluate(()=>{const m=document.querySelectorAll('#maq,.modal');m.forEach(x=>x.remove());abrirHora('2026-12-16',9)});await d2.g.waitForSelector('#hv .tira');
+  const sin=await d2.g.evaluate(()=>({r:[...document.querySelectorAll('#hv .tira li')].slice(0,2).map(x=>x.className.replace(' sel','')),t:document.querySelector('#hv').textContent}));
   assert.deepEqual(sin.r,['pe','pe'],'sin la solución no es ni acierto ni fallo');assert.doesNotMatch(sin.t,/undefined/);
   await d2.visible(false);assert.equal(puntos(),antes,'no se mandan puntos falsos al ranking');
-  DIA.caido=false;await d2.visible(true);await d2.g.waitForFunction(()=>document.querySelector('.hd-dots.big i')?.className==='ok');
-  const con=await d2.g.evaluate(()=>({r:[...document.querySelectorAll('.hd-dots.big i')].slice(0,2).map(x=>x.className),t:document.querySelector('#dRows').textContent}));assert.deepEqual(con.r,bien);assert.match(con.t,/Recuerda esto/);
+  DIA.caido=false;await d2.visible(true);await d2.g.waitForFunction(()=>document.querySelector('#hv .tira li')?.classList.contains('ok'));
+  const con=await d2.g.evaluate(()=>({r:[...document.querySelectorAll('#hv .tira li')].slice(0,2).map(x=>x.className.replace(' sel','')),t:document.querySelector('#hv').textContent}));assert.deepEqual(con.r,bien);assert.match(con.t,/Recuerda esto/);
   // Al recargar /datos (que las manda sin solución) y al día siguiente, siguen bien.
-  await d2.g.evaluate(()=>localStorage.removeItem('bm-sol'));await d2.g.reload();await d2.g.waitForTimeout(2500);assert.deepEqual(await d2.g.evaluate(()=>[...document.querySelectorAll('.hd-dots.big i')].slice(0,2).map(x=>x.className)),bien,'tras recargar');
+  await d2.g.evaluate(()=>localStorage.removeItem('bm-sol'));await d2.g.reload();await d2.g.waitForTimeout(2500);assert.deepEqual(await d2.g.evaluate(()=>{abrirHora('2026-12-16',9);return [...document.querySelectorAll('#hv .tira li')].slice(0,2).map(x=>x.className.replace(' sel',''))}),bien,'tras recargar');
   sinErrores();await d2.g.context().close();});
+await paso('al ir a responder una ya respondida en otro dispositivo: se avisa y se abre su hoja sobre la portada',async()=>{   // 31/12: antes salía la pantalla de un día
+  const d=await Dispositivo.abre('ya respondida',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d;assert.equal(await d.entra('7272','Yago Prueba'),'');const pid=await g.evaluate(()=>localStorage.getItem('bm-test-v1-pid'));
+  await g.click('#bGo');await g.waitForSelector('#ops .op');DIA.r[pid]={9:{id:'q1',a:1,t:1}};await g.waitForTimeout(600);await g.click('#ops .op[data-o="0"]');await g.waitForSelector('#hv .hv-res');
+  assert.match(await d.texto('#hv'),/^9:00 ACS −0,33/);assert.equal(await g.locator('#hv .koc').getAttribute('data-o'),'1','la que valió, no la que se acaba de tocar');assert.match(await d.texto('#app'),/3 preguntas pendientes/);assert.match(await d.texto('body'),/Ya la respondiste en otro dispositivo/);
+  if(process.env.CAPTURA){await g.waitForTimeout(500);await g.screenshot({path:process.env.CAPTURA+'.ya-oscuro.png'});await g.evaluate(()=>{document.documentElement.dataset.theme='light'});await g.waitForTimeout(300);await g.screenshot({path:process.env.CAPTURA+'.ya-claro.png'});await g.setViewportSize({width:1280,height:800});await g.waitForTimeout(300);await g.screenshot({path:process.env.CAPTURA+'.ya-pc.png'});}
+  await g.goBack();await g.waitForFunction(()=>!document.querySelector('#hv'));assert.match(await d.texto('#app'),/3 preguntas pendientes/,'«atrás» cierra la hoja y deja la portada');await d.ve('#historial','#bGo');
+  sinErrores();await g.context().close();});
 await paso('lo respondido en otro dispositivo ya está descontado en el primer número que sale',async()=>{   // Pedro, 24/12
   const d=await Dispositivo.abre('segundo dispositivo',{width:390,height:844},{hora:'2026-12-16T12:30:00+01:00'}),{g}=d,otro=(h,n)=>{DIA.r[pid][h]={id:'q'+n,a:0,t:1};},vistos=()=>g.evaluate(()=>window.__n);
   await g.addInitScript(()=>{window.__n=[];new MutationObserver(()=>{const n=document.querySelector('.start b')?.textContent;if(n&&n!==window.__n.at(-1))window.__n.push(n);}).observe(document,{childList:true,subtree:true});});
