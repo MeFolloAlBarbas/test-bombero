@@ -713,7 +713,7 @@ html.hv-on{overflow:hidden}
 /* Cambio de sección deslizando el dedo: la pantalla nueva entra desde el lado */
 @media(prefers-reduced-motion:reduce){body::before,.cd b,.tira .sig i{animation:none}}
 /* Hoy (13/12): «Tu nota» discreta bajo la tira; pie abajo en una línea (cuenta, tema y Privacidad; sin el botón del minijuego) */
-.minota{margin:calc(26px*var(--k,1)) 0 calc(16px*var(--k,1));font-size:13.5px;color:var(--mut)}
+.tiraw:has(+.minota){margin-bottom:0}.minota{margin:max(8px,calc(12px*var(--k,1))) 0 calc(16px*var(--k,1));font-size:13.5px;color:var(--mut)}
 .minota .mb{position:relative;isolation:isolate;height:2px;border-radius:1px;background:var(--line)}.minota .mb i{display:block;height:100%;background:linear-gradient(90deg,transparent,var(--nvac) 45%,color-mix(in srgb,var(--nvac) 50%,var(--ink)))}
 /* El corte: la brasa del ranking (.rkf .cut). «Corte 7,00» sale con el ratón, el dedo o el teclado; .fijo, siempre (la Comunidad no tiene corte en su ranking) */
 .minota .mb u{position:absolute;left:70%;top:-6px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:linear-gradient(transparent,#ffb486 50%,transparent),var(--cut)}
