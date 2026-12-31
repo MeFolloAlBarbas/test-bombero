@@ -64,6 +64,7 @@ Sombras: `--sh1`, de reposo (1–2 px), y `--sh2`, elevada (tarjeta de Entrar). 
 - **Arte ASCII** (tirada, Chulito, escudo y 50/50): los iconos de `PX.icons` dibujados con signos por `ascii.js`, siempre sobre un cuadro oscuro (`.asc`), también en el tema claro. Solo ahí.
 - **Avisos de comodines** (`.av`, función `avCom`): superficie neutra con borde completo, el dibujo a la izquierda, qué ha pasado y debajo qué supone. Sin fondos de color.
 - **Primer día** (`.paso`, 30/12): una fila en el sitio de los avisos con un solo paso y cinco rayitas. El último, «Mañana a las 9:00», no se puede tocar. Solo el día en que se crea la cuenta; ese día no se pregunta cómo se compite en el Open.
+- **12 de 12** (`dialog.fiesta`, 31/12): al volver a Hoy tras acertar la última, nunca encima de su explicación. Pantalla sin caja: la tira se enciende hora a hora, el número sube con ella en metal, la mascota asoma por detrás y suben brasas. Unos 2 s y se queda quieta. Sin sonido.
 - **Comodines guardados** (`.com-b`, 30/12): una línea sin caja, con su dibujo de píxeles y texto apagado. El Chulito, bajo la tira de horas de Hoy («3 Chulitos por lanzar»); el escudo y el 50/50, bajo la pregunta («Usar escudo (2)»). En ningún otro sitio.
 - **Brasas** (`brasas.js`, 17/12): al ganar puntos, vuelan de la respuesta buena al anillo de Perfil, que avanza con cada una. Más puntos, más brasas (6 con 1, 28 con 10, 76 con 30). Duran algo más de un segundo, no reciben toques y con «reducir movimiento» no salen. Solo para experiencia.
 - Los números que se comparan llevan `tabular-nums`.

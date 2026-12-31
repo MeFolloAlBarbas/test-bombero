@@ -72,6 +72,14 @@
   const diaPerfecto = (entradas, ids, byId) =>
     horas(ids).every(h => { const e = (entradas || {})[h]; return resultado(e, e && byId(e.id)).clase === 'ok'; });
 
+  // Cuántos días de 12 aciertos lleva. null si no se puede saber: alguno sería perfecto, pero falta la solución de una pregunta.
+  // Va por las respuestas y no por el plan, que no trae los días antiguos.
+  const diasPerfectos = (daily, byId) => {
+    const dias = Object.values(daily || {}).filter(d => Object.keys(d || {}).length >= HORAS.length)
+      .map(d => Object.values(d).map(e => resultado(e, byId(e.id)).clase)).filter(c => !c.includes('ko') && !c.includes('bl'));
+    return dias.every(c => c.every(x => x === 'ok')) ? dias.length : null;
+  };
+
   // ----- Fechas (claves AAAA-MM-DD en UTC) -----
   const parse = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); };
   const keyOf = t => new Date(t).toISOString().slice(0, 10);
@@ -112,7 +120,7 @@
   root.Dia = {
     HORAS, HX, horas, abre, etiquetaHora, indiceHora, idDeHora,
     puntos, sinSolucion, resultado, responder, codigo,
-    clasesDia, netasDia, aciertosDia, diaHecho, diaPerfecto,
+    clasesDia, netasDia, aciertosDia, diaHecho, diaPerfecto, diasPerfectos,
     parse, keyOf, dow, lunes, diasSemana, racha,
     OPEN, PRIMER_OPEN, sabadoOpen, esOpen, proximoOpen, vispera, descanso,
   };
