@@ -18,6 +18,10 @@ test('la versión de la Comunidad cambia textos y pasos, no el dibujo del Ayunta
     assert.equal(M.dibuja(1),antes);}
   assert.ok(comunidad('cilindro',await import('../monkey/anim-cilindro.js')).modelo,'el bombín conserva su modelo 3D');
 });
+test('polipasto y pistón 2:1: la cuerda no se estira',async()=>{
+  const P=await import('../monkey/anim-polipasto.js'),D=await import('../monkey/anim-dosuno.js');assert.match(P.pasos[2][1],/un tercio, \{r:10 kg\}/);assert.ok(P.est(2).sube[2]>10);
+  const largo=t=>{const s=D.dibuja(t),[,a,y]=s.match(/V([\d.]+)A13 13 0 0 1 [\d.]+ ([\d.]+)V/),b=+s.match(/A13 13[^V]*V([\d.]+)H146/)[1];assert.equal(a,y);return (174-a)+(b-y);};for(const t of [0,.5,1,2.5,3])assert.ok(Math.abs(largo(t)-largo(0))<.3,'mismo cable en '+t);assert.equal(D.est(3).p,2);
+});
 test('gorjas: con las placas arriba el pilar cabe por todos los pasos, y con ellas abajo por ninguno',async()=>{
   const {LIFT,est}=await import('../monkey/anim-gorjas.js');const cabe=t=>LIFT.map(l=>Math.abs(l*est(t).l-l)<=2);
   assert.ok(cabe(1).every(Boolean));assert.ok(cabe(2).every(Boolean));assert.ok(!cabe(0).some(Boolean));assert.ok(!cabe(3).some(Boolean));
