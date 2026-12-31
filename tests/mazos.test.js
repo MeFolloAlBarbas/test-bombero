@@ -150,6 +150,11 @@ test('una tarjeta que pasa a la extensión hereda lo estudiado',async()=>{
   const de=c('a','2',{phase:'review',nominalInterval:9,monkeyReviewCount:4,recentHistory:[1],movedDeckId:'x',revision:8,backHtml:'viejo'}),a=c('e','2',{deckPath:'Extensión de Gas α',deckId:'ext',revision:1,backHtml:'nuevo'});
   const n=heredar({de,a});assert.deepEqual([n.id,n.deckId,n.backHtml,n.revision,n.movedDeckId,n.phase,n.nominalInterval,n.monkeyReviewCount,n.recentHistory],['e2','ext','nuevo',1,undefined,'review',9,4,[1]]);
 });
+test('servidor: las tablas del temario, solo con acceso a los mazos del Ayuntamiento',async()=>{
+  fs.writeFileSync(path.join(tmp,'pub','tablas.json'),'{"temas":[{"n":"Uno","t":[]}]}');
+  assert.equal((await ok(await pide(1,'/tablas'))).temas[0].n,'Uno');assert.equal((await pide(3,'/tablas')).status,403,'sin los mazos');
+  assert.notEqual((await srv.fetch(new Request('https://x/mazos/tablas'),env,{},()=>AHORA)).status,200,'sin cuenta');assert.equal((await srv.fetch(new Request('https://x/tablas.json'),env,{},()=>AHORA)).status,404,'el archivo no se sirve suelto');
+});
 test('servidor: los ids de los mazos publicados, sin texto y solo con sesión',async()=>{
   const r=await pide(3,'/oficiales');assert.equal(r.status,200,'también sin los mazos dados');const L=await r.json();assert.equal(L[0].sk,info.sk);assert.equal(L[0].ids.length,info.n);assert.deepEqual(Object.keys(L[0]),['sk','nombre','ids']);
   assert.notEqual((await srv.fetch(new Request('https://x/mazos/oficiales'),env,{},()=>AHORA)).status,200);

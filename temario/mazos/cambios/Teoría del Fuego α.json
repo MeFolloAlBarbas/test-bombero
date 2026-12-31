@@ -956,6 +956,23 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.16",
+   "fecha": "2026-12-31",
+   "tipo": "menor",
+   "motivo": "Calor específico del agua: las dos medidas en la respuesta (Pedro, 31/12)",
+   "cuentas": {
+    "activas": 396
+   },
+   "añadidas": [],
+   "modificadas": [
+    "2959884851391093"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }
