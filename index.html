@@ -233,8 +233,10 @@ dialog.fiesta[open]{display:grid;grid-template-columns:min(100%,430px);place-con
 .rkf .l{color:var(--mut);font-variant-numeric:tabular-nums}
 
 .rkf .r.yo{box-shadow:inset 3px 0 0 var(--nvac);background:var(--nvacb)}
-.rkf .cut{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--kol);font-weight:700;font-size:13px;letter-spacing:.1em}
-.rkf .cut:before,.rkf .cut:after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--kol) 0 8px,transparent 8px 13px)}
+.rkf .cut{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:7px;margin:8px 0 0;padding:13px 0 11px;color:var(--cut);font:600 14px/1 var(--bt)}.rkf .cut b{font:700 18px/1 var(--bc);font-variant-numeric:tabular-nums}.rkf .cut+.r:not(.kf){border-top-color:transparent}
+.rkf .cut:before,.rkf .cut:after{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--cut) 22%,#ffb486 50%,var(--cut) 78%,transparent)}
+.rkf .cut:after{z-index:-2;left:8%;right:8%;top:-22px;height:44px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cut) 42%,transparent),transparent)}
+.rkf .p{position:relative}.rkf .mv{position:absolute;left:-7px;top:50%;width:9px;height:6px;margin-top:-3px;color:var(--mut);transform:scaleY(-1)}.rkf .mv.su{color:var(--nvac);transform:none}.rkf .r.kf .mv{color:rgba(255,255,255,.82)}.rkf .r.kf .mv.su{color:#9fe6e8}
 .rkf .foot{margin:14px 0 0;text-align:center;color:var(--mut);font-size:15px;letter-spacing:.03em}.rkf .foot b{color:var(--ink)}
 .rkf .empty{color:var(--mut)}
 .rkf h2:after{content:"";display:block;width:64px;height:5px;background:var(--nvac);margin:9px auto 0;transform:skewX(-25deg)}
@@ -404,9 +406,7 @@ dialog.sus-d:has(.te-h){overscroll-behavior:contain;padding:26px 24px max(30px,e
 .src{font-size:13px;margin-top:6px}
 
 /* Ranking: tu fila teñida con borde completo */
-.rkf .cut{color:var(--cut)}.rkf .cut:before,.rkf .cut:after{background:repeating-linear-gradient(90deg,var(--cut) 0 8px,transparent 8px 13px)}
 .rkf .r.yo{box-shadow:none;background:var(--nvacb);outline:1px solid color-mix(in srgb,var(--nvac) 45%,transparent);outline-offset:-1px;border-radius:10px}
-.rkf .r{border-top-color:var(--line)}
 
 /* Formularios y tarjetas de modo (Entrar, cambiar PIN…) */
 :root{color-scheme:light}
@@ -3116,13 +3116,15 @@ async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected
 // tabla), carta y nivel de cada uno, rayas (semanas ganadas) y qué se abre al tocar su carta. Mantener pulsada una fila la marca como favorita, y la foto se ve en grande al tocarla.
 // corte: solo en el Ayuntamiento (null, sin línea). st.vista: ya se bajó hasta tu fila en esta visita.
 function tablaRk(st,{filas,docs,yo,corona,rayas,corte=null,vacio,carta,nivel,abre,cab='',pie=''}){
-  const cae=corte===null?-2:filas.findIndex(r=>!(r.neta>corte)),linea=`<div class="cut">CORTE · ${fmt(corte||0)}</div>`,msj=CHARLA?.activa()?CHARLA:null,en=new Set(filas.map(r=>r.id));
+  const clave='rk-visita-'+OPOID;let vis={};if(filas.length){try{vis=JSON.parse(lsGet(clave))}catch(e){}vis=Ranking.visita(vis,filas,monday(madrid().key),Date.now());lsSet(clave,JSON.stringify(vis))}
+  const mueve=r=>{const d=(vis.base?.[r.id]||r.pos)-r.pos;return d?`<svg class="mv${d>0?' su':''}" viewBox="0 0 9 6" role="img" aria-label="${d>0?'Sube':'Baja'} ${Math.abs(d)}"><path d="M4.500 0 9 6H0z" fill="currentColor"/></svg>`:''};
+  const cae=corte===null?-2:filas.findIndex(r=>!(r.neta>corte)),linea=`<div class="cut">Corte <b>${fmt(corte||0)}</b></div>`,msj=CHARLA?.activa()?CHARLA:null,en=new Set(filas.map(r=>r.id));
   // Quien te ha escrito puede no haber respondido esta semana: sale debajo de la tabla, para que el mensaje no se quede sin sitio.
   const fuera=msj?msj.otros().filter(id=>!en.has(id)).map(id=>({id,n:docs.find(d=>d.id===id)?.n||'Participante'})):[],nombre=new Map([...filas,...fuera].map(r=>[r.id,r.n]));
   const nm=r=>msj&&r.id!==yo?`<button type="button" class="nm ab" data-m="${esc(r.id)}" aria-expanded="false">${esc(r.n)}</button>${msj.bocadillo(r.id)}`:`<span class="nm">${esc(r.n)}</span>`;
   const html=`<div class="rkf"><h2 class="sr">Ranking semanal</h2>${cab}${filas.length?'<div class="hd"><span></span><span></span><span>NETAS</span><span>RESP.</span></div>':''}
   ${filas.map((r,i)=>{const k=carta(r.id),nv=nivel(r.id);
-    return `${i===cae?linea:''}<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}${k?' kf':''}" data-k="${i}"${k?` style="${cartaFila(k)}"`:''}>${k?`<button type="button" class="kf-b" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p"><b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}${nv?`<b class="lv"><span class="sr">Nivel </span>${nv}</b>`:''}${nm(r)}${tallyMarks(rayas.get(r.id)||0)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${vacio}</p>`}
+    return `${i===cae?linea:''}<div class="r${i?'':' lead'}${i%2?' z':''}${r.pos<=3?' t'+r.pos:''}${r.id===yo?' yo':''}${corona.has(r.id)?' crowned':''}${k?' kf':''}" data-k="${i}"${k?` style="${cartaFila(k)}"`:''}>${k?`<button type="button" class="kf-b" aria-label="Ver la carta de ${esc(r.n)}"></button>`:''}<span class="p">${mueve(r)}<b>${r.pos}</b></span><span class="n ncell">${corona.has(r.id)?CROWN:''}<span class="nl">${cara(r.id,r.n,true)}${nv?`<b class="lv"><span class="sr">Nivel </span>${nv}</b>`:''}${nm(r)}${tallyMarks(rayas.get(r.id)||0)}</span></span><span class="g">${fmt(r.neta)}</span><span class="l">${r.resp||0}</span></div>`}).join('')||`<p class="empty">${vacio}</p>`}
   ${filas.length&&cae===-1?linea:''}
   ${fuera.length?`<div class="fu">${fuera.map(r=>`<div class="r"><span></span><span class="n ncell"><span class="nl">${cara(r.id,r.n)}${nm(r)}</span></span></div>`).join('')}</div>`:''}</div>${pie}`;
   // Se pinta varias veces por visita (copia guardada, conexión y cada cambio): con lo mismo no se toca.

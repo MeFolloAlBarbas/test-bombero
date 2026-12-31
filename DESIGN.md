@@ -137,7 +137,7 @@ Como mucho hay un botón principal por pantalla.
 - **Monkey · cuántas tarjetas al día** (16/12): una fila por respuesta, con el número en grande, cuándo acabas y cada cuánto vuelve una tarjeta como mucho. En ámbar, lo que no da tiempo o llega después de julio.
 - **Monkey · al acabar un mazo** (24/12): sin caja; título, las cifras del día en una línea (grandes y finas, separadas por líneas) y, si quedan tarjetas de hoy por salir, una fila entre dos líneas que dice cuántas, para cuándo y por qué, con su botón en píldora (`.mk-fin`, `.mk-quedan`).
 - **Monkey · Cómo vas** (30/12, «la ola»): cifra grande de bien sabidas, barra fina de lo sabido, lo que se aprende y lo que falta, y cuatro cifras sin caja. «Lo hecho y lo que viene», un solo gráfico: 14 días hechos en verde azulado apagado y 16 por venir con los colores de los contadores; hoy sale elegido y se lee encima con el dedo o las flechas; los descansos, un punto. Aciertos por mazo, una línea con su punto.
-- **Ranking**: tu fila con tinte `--nvacb` y borde completo de `--nvac` al 45 %. El líder solo lleva la medalla de oro. Los favoritos llevan el nombre en `--nvac`. `--cut` se usa solo en el corte.
+- **Ranking**: tu fila con tinte `--nvacb` y borde completo de `--nvac` al 45 %. El líder solo lleva la medalla de oro. Los favoritos llevan el nombre en `--nvac`. `--cut` se usa solo en el corte. La línea del corte es fina, con un resplandor debajo («Brasa», 31/12). A la izquierda del puesto, un triángulo si se ha subido (`--nvac`) o bajado (`--mut`) desde la última visita, sin número.
 
 ## Detalles del navegador (también son diseño)
 
