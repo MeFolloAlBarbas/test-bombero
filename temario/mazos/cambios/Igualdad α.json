@@ -399,6 +399,24 @@
    "retiradas": [],
    "sustituidas": {},
    "divididas": {}
+  },
+  {
+   "version": "1.17",
+   "fecha": "2026-12-31",
+   "tipo": "menor",
+   "motivo": "Notas de Pedro (31/12): enunciados que dicen lo que preguntan",
+   "cuentas": {
+    "activas": 67
+   },
+   "añadidas": [],
+   "modificadas": [
+    "1712614838509817",
+    "184121359381738"
+   ],
+   "importantes": [],
+   "retiradas": [],
+   "sustituidas": {},
+   "divididas": {}
   }
  ]
 }

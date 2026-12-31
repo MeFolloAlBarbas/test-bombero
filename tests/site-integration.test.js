@@ -122,9 +122,9 @@ test('al publicar, la versión nueva llega a todos los archivos',{skip:process.p
   fs.rmSync(tmp,{recursive:true});});
 test('todos los recursos precargados por el Service Worker existen en el paquete',()=>{
   const sw=read('firebase-messaging-sw.js');
-  const match=sw.match(/const APP_FILES = \[([\s\S]*?)\];/);
-  assert.ok(match,'No se encuentra la lista de recursos offline.');
-  const files=[...match[1].matchAll(/'([^']+)'/g)].map(x=>x[1]);
+  const listas=[...sw.matchAll(/const (?:APP|MONKEY)_FILES = \[([\s\S]*?)\];/g)];
+  assert.equal(listas.length,2,'No se encuentran las listas de recursos offline.');
+  const files=listas.flatMap(m=>[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]));
   assert.ok(files.length>=20,'El app shell debe cubrir los recursos esenciales.');
   for(const name of files)assert.ok(fs.existsSync(path.join(root,name)),`Falta el recurso precargado: ${name}`);
 });
@@ -157,6 +157,17 @@ test('el Service Worker: lo que lleva ?v= sale de la caché sin pedirlo; con otr
   await pide('laboratorio.json');await pide('laboratorio.json');assert.equal(pedidas.length,4,'sin ?v=, siempre de la red');
   await pide('index.html','navigate');await pide('index.html','navigate');assert.equal(pedidas.length,6,'la página, siempre de la red');
   red=false;assert.equal(await pide('laboratorio.json'),'laboratorio.json');assert.equal(await pide('index.html','navigate'),'index.html');assert.equal(await pide('dia.js?v=3'),'dia.js?v=2','sin red, lo que haya');
+});
+test('el Service Worker: lo que pesa de Monkey, al abrirlo; al actualizarse, solo a quien ya lo tenía (31/12)',async()=>{
+  const vm=await import('node:vm'),W='https://web/',M=new Set(),oye={},u=r=>typeof r==='string'?r:r.url;let pide=[];
+  const cache={async add(r){pide.push(u(r).replace(W,''));M.add(u(r));},async match(r){return [...M].some(k=>k.split('?')[0]===u(r))||undefined;}};
+  const self={registration:{scope:W},location:{origin:'https://web'},addEventListener:(t,f)=>{oye[t]=f;}};
+  vm.runInNewContext(read('firebase-messaging-sw.js'),{self,URL,Response,Date,Promise,setTimeout,caches:{open:async()=>cache,keys:async()=>[]},importScripts(){throw Error('sin red');}});
+  const lanza=async(t,data)=>{pide=[];const L=[];oye[t]({data,waitUntil:p=>L.push(p)});await Promise.all(L);return pide;},pesa=L=>L.filter(f=>/anim-|animacion\.js|mnemo-palabras/.test(f));
+  const una=await lanza('install');assert.ok(una.includes('monkey/main.js'));assert.deepEqual(pesa(una),[],'quien no abre Monkey no lo baja');
+  assert.deepEqual(await lanza('message','otra cosa'),[]);
+  M.add(W+'monkey/anim-tala.js?v=abc');const dos=await lanza('message','monkey-abierto');assert.ok(dos.includes('monkey/mnemo-palabras.json')&&dos.includes('monkey/animacion.js'));assert.ok(!dos.includes('monkey/anim-tala.js'),'lo que ya está no se repite');
+  assert.deepEqual(await lanza('message','monkey-abierto'),[]);assert.equal(pesa(await lanza('install')).length,dos.length+1,'versión nueva: a quien ya lo tenía se le pone al día');
 });
 test('«El servidor no responde» solo sale si de verdad no responde por ninguna ruta, no por un fallo suelto (22/12)',async()=>{
   const vm=await import('node:vm'),h=read('index.html'),i=h.indexOf('let apiVia=null;'),src=h.slice(i,h.indexOf('\nlet BLOQ',i));

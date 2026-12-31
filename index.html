@@ -110,7 +110,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .stat{background:var(--card);border-radius:8px;padding:12px 14px;text-align:center}
 .stat b{display:block;font-size:24px;font-weight:600;line-height:1.1}
 .stat span{font-size:13px;color:var(--mut)}
-.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 26px}
+
 .mode{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .mode h2{font-size:17px}.mode p{margin:0;color:var(--mut);font-size:14px}
 .mode .btn{margin-top:auto}
@@ -144,14 +144,14 @@ summary{cursor:pointer}
 @media(max-width:600px){.stats{gap:8px}.stat{padding:10px}.bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 3em}}
 .today{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .today h2{font-size:17px}.today p{margin:2px 0 0;color:var(--mut);font-size:14px}
-.row2{display:flex;gap:8px;flex-wrap:wrap}
+
 .st{font-size:14px}
 .sq{font-size:12px;color:var(--mut);margin:6px 0}
 .op.rv{cursor:default}.op.okc{background:var(--okb);border:2px solid var(--okl);color:var(--okt);font-weight:600}.op.koc{background:var(--kob);border:2px solid var(--kol);color:var(--kot);font-weight:600}
-.dayrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.mut{color:var(--mut);font-size:14px}
+.mut{color:var(--mut);font-size:14px}
 .rk{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:8px;align-items:center;border-left:3px solid;border-radius:0;padding:3px 8px;margin:0 0 3px;font-size:13px;line-height:1.3}
 .rk.pass{background:var(--okb);border-color:var(--okl);color:var(--okt)}.rk.fail{background:var(--kob);border-color:var(--kol);color:var(--kot)}
-.rk .pos{font-size:14px;font-weight:600}.rk .who b{font-weight:600;font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .why{display:block;font-size:11px;opacity:.85}
+.rk .pos{font-size:14px;font-weight:600}
 .rk .sc{text-align:right}.rk .sc{display:flex;gap:14px;align-items:baseline;white-space:nowrap}.rk .sc .ac{font-size:13px;opacity:.8}.rk .sc b{font-size:14px;font-weight:700}.rk .sc span{font-size:11px;white-space:nowrap}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs a{color:var(--ink);text-decoration:none;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:8px}.tabs a:hover{background:var(--card)}
 .start{text-align:center;padding:36px 0}.start h2{font-size:22px;margin:4px 0 6px}.start p{color:var(--mut);margin:0 0 26px}
@@ -189,19 +189,19 @@ dialog.fiesta[open]{display:grid;grid-template-columns:min(100%,430px);place-con
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .op.vot .vbar{background:rgba(255,255,255,.09)}}:root[data-theme=dark] .op.vot .vbar{background:rgba(255,255,255,.09)}
 .op.vot.okc .vbar{background:color-mix(in srgb,var(--okl) 22%,transparent)}.op.vot.koc .vbar{background:color-mix(in srgb,var(--kol) 20%,transparent)}
 @keyframes gap{from{opacity:0;transform:translateY(-4px)}}
-.gpt{font-weight:700;font-size:16px}.gpd{font-size:15px;line-height:1.45;margin:4px 0 8px}
-.gpf{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
-.gchip{font-size:12px;border-radius:99px;padding:1px 9px;background:var(--card);color:var(--mut);white-space:nowrap}
-.gpf a{color:var(--inl);cursor:pointer;font-weight:600;white-space:nowrap}
+
+
+
+
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:10px;padding:3px;margin:0 0 16px}
 .seg :is(button,a){font:inherit;font-size:15px;border:0;background:transparent;color:var(--mut);border-radius:8px;min-height:40px}
 .seg :is(button,a).on{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .seg{grid-template-columns:repeat(5,1fr)!important}.seg :is(button,a){font-size:13px;padding:0 1px}
 .rk{grid-template-columns:2.2em minmax(0,1fr) auto!important;gap:10px!important;border-left:0!important;border-radius:8px!important;padding:9px 12px!important;margin:0 0 5px!important;font-size:15px!important}
-.rk .pos{text-align:center;font-weight:700}.rk .who b{font-size:15px!important}.rk .sc .ac{font-size:13px!important;opacity:.75}.rk .sc b{font-size:15px!important}
+.rk .pos{text-align:center;font-weight:700}.rk .sc .ac{font-size:13px!important;opacity:.75}.rk .sc b{font-size:15px!important}
 .rk.yo{box-shadow:inset 0 0 0 2px currentColor}
 .bloq{text-align:center;padding:40px 10px}.bloq h2{font-size:20px;margin:0 0 8px}.bloq p{color:var(--mut)}
-.podio{list-style:none;padding:0;margin:0 0 6px}.podio li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;background:var(--card);margin:0 0 5px}.podio .pm{font-size:20px}.podio .pn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.podio .pt{font-size:14px;color:var(--mut);white-space:nowrap}
+.podio{list-style:none;padding:0;margin:0 0 6px}.podio li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;background:var(--card);margin:0 0 5px}.podio .pn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.podio .pt{font-size:14px;color:var(--mut);white-space:nowrap}
 .flojos{list-style:none;padding:0;margin:0 0 6px}.flojos li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;background:var(--kob);color:var(--kot);margin:0 0 5px;font-size:15px}
 .fsu{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 12px}.fsu th,.fsu td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--line)}.fsu th:first-child,.fsu td:first-child{text-align:left}
 .qhead2{display:flex;justify-content:space-between;align-items:center;gap:10px}.qhead2 .meta{margin:0}
@@ -237,7 +237,7 @@ dialog.fiesta[open]{display:grid;grid-template-columns:min(100%,430px);place-con
 .rkf .cut:before,.rkf .cut:after{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--cut) 22%,#ffb486 50%,var(--cut) 78%,transparent)}
 .rkf .cut:after{z-index:-2;left:8%;right:8%;top:-22px;height:44px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cut) 42%,transparent),transparent)}
 .rkf .p{position:relative}.rkf .mv{position:absolute;left:-7px;top:50%;width:9px;height:6px;margin-top:-3px;color:var(--mut);transform:scaleY(-1)}.rkf .mv.su{color:var(--nvac);transform:none}.rkf .r.kf .mv{color:rgba(255,255,255,.82)}.rkf .r.kf .mv.su{color:#9fe6e8}
-.rkf .foot{margin:14px 0 0;text-align:center;color:var(--mut);font-size:15px;letter-spacing:.03em}.rkf .foot b{color:var(--ink)}
+
 .rkf .empty{color:var(--mut)}
 .rkf h2:after{content:"";display:block;width:64px;height:5px;background:var(--nvac);margin:9px auto 0;transform:skewX(-25deg)}
 .rkf .p{font-style:italic}
@@ -245,7 +245,7 @@ dialog.fiesta[open]{display:grid;grid-template-columns:min(100%,430px);place-con
 .rkf .r.t1 .p b{background:#d9a514;color:#16120a}.rkf .r.t2 .p b{background:#b9c0c8;color:#14171b}.rkf .r.t3 .p b{background:#c47a3d;color:#1a0f06}
 .rkf .r{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .rkf .r.fav .n{color:var(--nvac)}
-.note.cuenta a.mate{white-space:nowrap;flex:none;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:15px;letter-spacing:.08em;background:var(--nvacb);padding:1px 7px;border-radius:6px}.note.cuenta a{color:var(--nvac);text-decoration:none;font-weight:600}.note.cuenta a:hover{text-decoration:underline}
+.note.cuenta a{color:var(--nvac);text-decoration:none;font-weight:600}.note.cuenta a:hover{text-decoration:underline}
 .rkf .r.pulse{animation:rkp .3s ease}@keyframes rkp{50%{transform:scale(.97)}}
 /* Estilo unificado con el ranking (28/11): botón principal y resumen semanal */
 .go{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--nvac);color:var(--bg);border-radius:10px;font-size:30px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
@@ -267,7 +267,7 @@ dialog.fiesta[open]{display:grid;grid-template-columns:min(100%,430px);place-con
 .dspr.yo{background:var(--nvacb);outline:1px solid color-mix(in srgb,var(--nvac) 45%,transparent);outline-offset:-1px;border-radius:10px}.dspr span:last-child{color:var(--nvac)}.dspr span.pd{color:var(--mut);font-weight:400}
 .dspres{text-align:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:21px;padding:8px;border-radius:8px;margin:6px 0 4px}
 .dspres.ok{background:var(--okb);color:var(--okt)}.dspres.ko{background:var(--kob);color:var(--kot)}.dspres.wa{background:var(--wab);color:var(--wat)}
-.dspnote{text-align:center;font-size:16px;margin:10px 0 0;padding:8px;border-radius:8px;background:var(--wab);color:var(--wat);font-weight:700;letter-spacing:.03em}
+
 .dsp{max-width:440px;margin:0 auto}.dsp h1.pr{font-size:22px;white-space:nowrap}.dsp h1{text-align:center;position:static;width:auto;height:auto;clip:auto;overflow:visible}.dsp .cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .dsp .top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0 10px}
 .dsp .box{background:var(--card);border-radius:10px;padding:8px 6px;text-align:center}.dsp .box b{display:block;font-size:26px;line-height:1.1}.dsp .box span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
@@ -285,7 +285,7 @@ dialog.fiesta[open]{display:grid;grid-template-columns:min(100%,430px);place-con
 .dsp .intento{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
 /* Mascota de cuerpo entero (29/11): misma escala que la de busto; ocupa el hueco de 44 px y el resto sobresale */
 .masc{position:relative;z-index:1;width:44px;height:44px;flex:none}.masc img{position:absolute;left:-20.4px;top:-3.5px;width:87px;height:59px;pointer-events:none;max-width:none}
-.rkf h2.dsph{font-size:26px;line-height:1.15;margin-bottom:14px;white-space:normal;overflow:visible;text-overflow:clip}.rkf h2.dsph b{font-weight:inherit}.dspbt{margin-top:18px}.dspcon{margin-bottom:16px!important;text-align:center;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
+.rkf h2.dsph{font-size:26px;line-height:1.15;margin-bottom:14px;white-space:normal;overflow:visible;text-overflow:clip}.rkf h2.dsph b{font-weight:inherit}.dspbt{margin-top:18px}
 .dspbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dspbt button{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.02em;font-size:20px;line-height:1.1;white-space:nowrap;padding:13px 6px;overflow:hidden;border-radius:10px;width:100%;margin:0;cursor:pointer}
 .dspbt .sec{background:transparent;color:var(--nvac);border:2px solid var(--nvac)}
 /* ===== Diseño v3 (9/12/2026): guía en DESIGN.md ===== */
@@ -310,7 +310,7 @@ html{accent-color:var(--nvac);scrollbar-color:var(--line) transparent}
 :focus-visible{outline:2px solid var(--nvac);outline-offset:2px}
 button,a{touch-action:manipulation}
 h1,h2,h3,.start h2{text-wrap:balance}
-.tnum,.rkf .g,.rkf .l,.vpc{font-variant-numeric:tabular-nums}
+.rkf .g,.rkf .l,.vpc{font-variant-numeric:tabular-nums}
 
 /* Cabecera: nombre de la oposición como título y selector de secciones */
 .opo .chev{width:14px;height:14px;opacity:.6}
@@ -427,7 +427,7 @@ iframe{color-scheme:normal}
 .seg :is(button,a).on{background:var(--surf);box-shadow:var(--sh1);font-weight:600}
 .seg :is(button,a).on::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:3px;margin-left:-7px;background:var(--nvac);transform:skewX(-25deg)}
 /* Monkey con la misma voz */
-.monkey-app .mk-icon,.monkey-app .mk-sync{min-height:44px;border-radius:12px;background:var(--surf);border-color:var(--line);box-shadow:var(--sh1)}.monkey-app .mk-icon{width:44px}
+.monkey-app .mk-icon{min-height:44px;border-radius:12px;background:var(--surf);border-color:var(--line);box-shadow:var(--sh1)}.monkey-app .mk-icon{width:44px}
 .monkey-app .mk-primary,.monkey-app .mk-secondary{font-family:var(--bt);font-weight:600;font-size:15px;min-height:44px;border-radius:12px;padding:8px 16px}
 .monkey-app .mk-primary{box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 16px -8px var(--nvac)}
 .monkey-app .mk-secondary{background:var(--surf);border-color:var(--line);box-shadow:var(--sh1)}
@@ -641,7 +641,7 @@ header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var
 @media(max-width:999px){.invitado.con-test header .in>a[href="#perfil"]{width:auto;padding:0 6px;font:600 16px var(--bt);color:var(--nvac)}.invitado.con-test header .in>a[href="#perfil"]::before{content:none}.invitado:has(#nf) header .in>a[href="#perfil"],.invitado:has(#nf) main::before{display:none!important}}
 .btn.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .gbtn .gico{flex:none}
-.osep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:2px 0}.osep:before,.osep:after{content:"";flex:1;height:1px;background:var(--line)}
+
 .instbox>div{flex:1;min-width:0}.instbox b:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m-5-5 5 5 5-5M5 20h14'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m-5-5 5 5 5-5M5 20h14'/%3E%3C/svg%3E")}
 .pushbox .x{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:24px;line-height:1;cursor:pointer}
 .sus-va.prot-va{display:flex;align-items:center;justify-content:center;gap:10px}.prot-va .gico{background:#fff;border-radius:50%;padding:3px}
@@ -885,7 +885,7 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-cara button{min-height:36px;margin-right:16px;padding:0;border:0;background:none;color:var(--mut);font:500 14px var(--bt)}
 .pf-tema{display:flex;gap:2px;padding:4px;margin-bottom:12px;border-radius:14px;background:var(--card)}
 .pf-tema button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:var(--mut);font:600 15px var(--bt)}
-.pf-et{margin:4px 0 6px 4px;color:var(--mut);font:600 13px var(--bt)}
+
 .pf-tema button[aria-pressed=true]{background:var(--surf);color:var(--ink);box-shadow:var(--sh1)}
 .pf-lista{margin-bottom:18px;border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden}
 .pf-lista>*{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 16px var(--bt);text-align:left;text-decoration:none}
@@ -952,9 +952,9 @@ dialog.sus-d.pag{width:min(1240px,calc(100% - 32px));padding:0;background:var(--
 .pf-sola{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--surf)}
 .pf-pie{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:14px 0 4px;font:13.5px var(--bt)}
 .pf-pie a,.pf-pie button{margin:0;padding:12px 2px;min-height:0;border:0;background:none;box-shadow:none;color:var(--mut);font:inherit;text-transform:none;letter-spacing:0;text-decoration:none}.pf-pie .sal{color:var(--kot)}
-.pf-acc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;border:1px solid var(--line);border-radius:14px;background:var(--line);overflow:hidden}.pf-acc:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}.pf-acc:has(>:nth-child(4))>:last-child:nth-child(odd){grid-column:1/-1}
-.pf-acc>*{display:grid;place-items:center;min-height:48px;box-sizing:border-box;padding:4px;border:0;border-radius:0;background:var(--surf);color:var(--ink);font:500 14.5px/1.2 var(--bt);text-align:center;text-decoration:none}
-.pf-acc .sal{color:var(--kot)}
+
+
+
 header:has(~main .perfil) .in>:not(.tabs){display:none}header:has(~main .perfil),header:has(~main .perfil) .in{padding:0}
 #app:has(.perfil){padding-top:calc(env(safe-area-inset-top) + 20px);padding-bottom:calc(var(--barra,0px) + 12px)}.perfil:has(.pf-acc>:nth-child(4)){--pf:366px}.perfil:has(#pfWid){--pf:565px}
 /* Cartas de prestigio (17/12). La carta mide 15 × 21 em: cambia de tamaño con font-size. Dibujos en img/cartas, sacados de cartas-motor.js */
@@ -1065,7 +1065,7 @@ body:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-ar
 button.va:disabled{position:relative;overflow:hidden}button.va:disabled::after{content:"";position:absolute;inset:auto 0 0;width:auto;height:3px;margin:0;background:currentColor;transform-origin:0 50%;transform:scaleX(.3);animation:btnVa 1.1s ease-in-out infinite alternate}@keyframes btnVa{from{transform:translateX(0) scaleX(.3)}to{transform:translateX(70%) scaleX(.3)}}
 .chk{width:1.05em;height:1.05em;vertical-align:-.16em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chk path{stroke-dasharray:1;animation:chk .28s .08s ease-out both}@keyframes chk{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 #aviso.aviso{box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);white-space:normal;border-radius:20px;line-height:1.35;text-align:center;visibility:hidden;opacity:0;transition:transform .3s cubic-bezier(.2,1.3,.4,1),opacity .2s,visibility 0s .3s}#aviso.con-b{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 8px 8px 18px;text-align:left}#aviso.con-b button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:var(--nvac);color:var(--bg);font:600 15px var(--bt);cursor:pointer}#aviso.aviso.show{visibility:visible;opacity:1;transition-delay:0s}/* los avisos largos salían cortados en el móvil; y al irse, quedaban encima de la barra (22/12) */
-.nt-lapiz{flex:none;display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mut)}.nt-lapiz svg{width:19px;height:19px}.nt-lapiz.on{color:var(--nvac)}.nt-lapiz.on path{fill:currentColor;fill-opacity:.35}.qhead2:has(.nt-lapiz),.hv-top:has(.nt-lapiz){gap:4px}.qhead2 .nt-lapiz{margin-left:auto}.tj-t .nt-lapiz{margin:-14px 0 -14px 4px;vertical-align:middle}.enun .nt-lapiz{margin:-12px 0 -12px 2px;vertical-align:middle}
+.nt-lapiz{flex:none;display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mut)}.nt-lapiz svg{width:19px;height:19px}.nt-lapiz.on{color:var(--nvac)}.nt-lapiz.on path{fill:currentColor;fill-opacity:.35}.qhead2:has(.nt-lapiz),.hv-top:has(.nt-lapiz){gap:4px}.qhead2 .nt-lapiz{margin-left:auto}.enun .nt-lapiz{margin:-12px 0 -12px 2px;vertical-align:middle}
 .nt{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-sizing:border-box;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--surf);color:var(--ink);font:400 16px/1.4 var(--bt)}.nt::backdrop{background:rgba(8,12,12,.6)}.nt h2{margin:0 0 12px;font:700 24px var(--bc)}.nt-ref{margin:0 0 10px;color:var(--mut);font-size:14px}.nt textarea,.sug textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:400 17px/1.4 var(--bt);resize:vertical}.nt-b{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}.nt-b .btn{min-height:44px;padding:0 18px;border-radius:22px;font:500 16px var(--bt);letter-spacing:0;text-transform:none}
 .nt-l{max-height:52dvh;overflow:auto}.nt-l button{display:block;width:100%;padding:12px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit}.nt-l small{display:block;color:var(--mut);font-size:13px}
 .empty+.go{display:block;width:auto;min-height:48px;margin:14px auto;padding:0 26px;border-radius:24px;font:500 17px var(--bt);letter-spacing:0;text-transform:none;box-shadow:none}
@@ -1944,15 +1944,15 @@ function asturiasRender(h){
 function bcmRender(h){
   if(FS?.bound&&PID)miraTest();run=null;homeBtn.hidden=true;
   if(h==='bcm/monkey'){window.scrollTo(0,0);toledoMonkey();return}
-  if(h==='bcm/ranking'){bcmRanking();return}
+  if(h==='bcm/ranking'){abreBcm('ranking','rk');return}
   if(h==='bcm/comunidad'){comunidad();return}
   if(h==='bcm/duelo'){duelo();return}
-  if(h==='bcm/desempate'){bcmDesempate();return}
-  if(h==='bcm/repaso'){bcmRepaso();return}
+  if(h==='bcm/desempate'){abreBcm('desempate');return}
+  if(h==='bcm/repaso'){abreBcm('repaso');return}
   if('#'+h in PAGT){paginaTemario();return}
   if(h==='bcm/test'||h==='bcm/psico'){test();return}
   if(h!=='bcm/hoy'){try{window.history.replaceState(null,'','#bcm/hoy')}catch(e){}paintTabs()}
-  bcmHoy();
+  abreBcm('hoy','hoy');
 }
 function toledoMonkey(){
   // Si Monkey ya está abierto en esta misma pantalla, no se vuelve a montar (conserva la tarjeta en curso).
@@ -2083,7 +2083,7 @@ function showMaquina(){
   b.onclick=async()=>{
     if(b.dataset.done){cerrarMaquina();return}
     b.disabled=true;vib(20);
-    let r;try{const x=await diaApi('/tirada',bcm?{opo:'bcm'}:{});r=x.r;if(bcm&&HB.d){HB.d.tir=r;HB.d.com=x.com;bcmGuarda()}}catch(e){document.getElementById('mres').textContent=e.estado?e.message:'Sin conexión: inténtalo en un momento';b.disabled=false;return}
+    let r;try{const x=await diaApi('/tirada',bcm?{opo:'bcm'}:{});r=x.r;if(bcm&&HB.d){HB.d.tir=r;HB.d.com=x.com;BCMP.guarda()}}catch(e){document.getElementById('mres').textContent=e.estado?e.message:'Sin conexión: inténtalo en un momento';b.disabled=false;return}
     SFX.lever();const gana=r!=='none';
     let fin;
     if(gana)fin=[r,r,r];
@@ -3014,114 +3014,19 @@ function tallyMarks(n){
   return `<span class="tally" role="img" aria-label="${n} semana${n===1?'':'s'} ganada${n===1?'':'s'}">${h}</span>`;
 }
 const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 8.2 7.6 11 12 3.6 16.4 11l4.8-2.8L19 19H5L2.8 8.2z" fill="currentColor"/></svg>';
-// Hoy de la Comunidad de Madrid (Pedro, 24/12): la portada y la pregunta del Ayuntamiento, con 4 respuestas y sin Chulito. Su día lo lleva entero el servidor
-// (servidor/src/hoy-bcm.js) y nada va a S. HB.q: hay una pregunta abierta (HB.el, su pie) y lo que llegue por detrás no la quita.
-// Lo último que mandó se guarda («bcm-hoy», 24/12): al abrir se pinta sin esperar a la red. Con preguntas pendientes se espera a saber cuáles se han respondido en
-// otro dispositivo (HB.ok), 4 s como mucho, como en el Ayuntamiento (alDia).
-const HB={d:null,pid:'',hora:0,q:false,el:null,ok:false,t:0,f:'',vista:null},enBcmHoy=()=>location.hash==='#bcm/hoy'&&HB.pid===PIDT();
-// ¿Vale lo que hay? Del mismo día y sin horas abiertas después.
-const bcmVale=()=>{const {key,hour}=madrid();return HB.d?.hoy===key&&(dow(key)===0||!HOURS.some(h=>h>HB.hora&&h<=hour))};
-const bcmGuarda=()=>{if(PIDT()&&!invitado())lsSet('bcm-hoy',JSON.stringify({pid:HB.pid,hora:HB.hora,d:HB.d}));quitaAviso()};
-function bcmCopia(){const yo=PIDT();if(HB.pid!==yo)Object.assign(HB,{d:null,pid:yo,ok:false,t:0});if(HB.d||invitado())return;
-  try{const c=JSON.parse(lsGet('bcm-hoy'));if(c.pid!==yo)return;const {key,hour}=madrid(),dom=dow(key)===0;HB.d=c.d;HB.hora=c.hora;
-    if(c.d.hoy<key&&(dom||hour<9)){HB.d={hoy:key,ids:dom?[]:HOURS.map(()=>null),banco:[],e:{},x:c.d.x};HB.hora=hour}}catch(e){}}   // día nuevo y nada abierto: la cuenta atrás ya se sabe
-// Lo que llega del servidor. Una respuesta dada mientras venía no se pierde.
-const bcmTrae=()=>bcmTrae.va||=(async()=>{const {key,hour}=madrid(),yo=HB.pid,d=invitado()?await bcmSuelto(key):await diaApi('?opo=bcm');if(HB.pid!==yo)return;if(!Array.isArray(d.banco)||!Array.isArray(d.ids))throw new Error('No se han podido cargar las preguntas.');
-  if(HB.d?.hoy===d.hoy)for(const h in HB.d.e)if(!d.e[h]&&d.ids[h-9]===HB.d.e[h].id){const q=bcmQ(h);d.e[h]=HB.d.e[h];if(q)d.banco=d.banco.map(z=>z.id===q.id?q:z)}
-  Object.assign(HB,{d,hora:hour,ok:true,t:Date.now()});bcmGuarda();cbPon(d.carta);bcmPon(d.x)})().finally(()=>{bcmTrae.va=null});
-// Al conectar y al volver a la web: sin esperar al resto de la conexión. Desde otra pestaña, Hoy se va trayendo.
-function bcmAlDia(){if(OPOID!=='bcm'||invitado()||lsGet('bcm-estreno'))return;if(location.hash==='#bcm/ranking')bcmRanking();else if(location.hash==='#bcm/hoy')bcmHoy();else{bcmCopia();bcmTrae().catch(()=>{})}}
-const bcmQ=h=>HB.d.banco.find(q=>q.id===HB.d.ids[h-9]),bcmPend=()=>HOURS.filter(h=>bcmQ(h)&&!HB.d.e[h]);
-async function bcmHoy(sal){run=null;homeBtn.hidden=true;bcmCopia();if(HB.el?.isConnected&&!sal&&enBcmHoy())return;window.scrollTo(0,0);HB.q=false;
-  const inv=invitado(),espera=()=>{if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy')};
-  // Si no ha cambiado nada, no se repinta.
-  const pinta=()=>{const f=JSON.stringify([{...HB.d,x:0},madrid().hour,avisoUnico()]);if(HB.f===f&&HB.vista?.isConnected)return;bcmPortada();HB.f=f;HB.vista=app.firstElementChild;bcmTirada()};
-  if(bcmVale()&&(HB.ok||!inv&&!bcmPend().length))pinta();else{espera();if(bcmVale())setTimeout(()=>{if(enBcmHoy()&&!HB.q&&bcmVale()&&app.querySelector('.esq[data-k=hoy]'))pinta()},4000)}
-  if(!inv&&!FS?.bound){if(syncNote)falla('Hoy necesita conexión.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
-  if(HB.ok&&bcmVale()&&Date.now()-HB.t<3000)return;
-  try{await bcmTrae();if(enBcmHoy()&&!HB.q)pinta()}catch(e){if(enBcmHoy()&&!HB.q)falla(e.message)}
-  function falla(t){if(bcmVale())return pinta();noAbre(t,()=>FS?.bound||invitado()?bcmHoy():location.reload())}}
-// Sin cuenta (Pedro, 24/12): las de bienvenida, como en el Ayuntamiento. Vienen con su solución; lo respondido vive en este navegador («bcm-inv») y pasa a la cuenta que cree.
-const bcmInv=()=>{try{return JSON.parse(lsGet('bcm-inv'))||{}}catch(e){return {}}};
-async function bcmSuelto(key){const r=await apiFetch('/dia/invitado?opo=bcm',{cache:'no-store'});if(!r.ok)throw new Error('No se han podido cargar las preguntas.');
-  const {nuevo}=await r.json(),{dia,resp={}}=bcmInv(),ids=nuevo?.ids||[],e={};if(dia===key)for(const h in resp)if(ids[h-9])e[h]={id:ids[h-9],a:resp[h]};return {hoy:key,ids,banco:nuevo?.banco||[],e,antes:!!dia&&dia<key}}
-function bcmApunta(h,q,o){const {hoy}=HB.d,g=bcmInv(),resp=g.dia===hoy?g.resp:{};resp[h]=o;lsSet('bcm-inv',JSON.stringify({dia:hoy,resp}));canal('responde');return {e:{id:q.id,a:o},q:q.votos&&o!==null?{...q,votos:q.votos.map((n,i)=>n+(i===o))}:q}}
-// Recién creada la cuenta: lo de hoy se responde en el servidor; lo de otro día no cuenta, y ya no se le repiten. Si algo falla, se intenta al volver a abrir la web.
-const estrenoBcm=()=>estrenoBcm.va||=mandaBcm().finally(()=>{estrenoBcm.va=null});   // al crear la cuenta se pide desde dos sitios: un solo envío
-async function mandaBcm(){if(!PID||lsGet('bcm-estreno')!==PID)return;const {dia,resp={}}=bcmInv(),hoy=madrid().key;
-  try{if(dia&&dia<hoy)await diaApi('/estreno',{opo:'bcm',dia});else for(const h in resp)await diaApi('/responder',{opo:'bcm',dia,hora:+h,o:resp[h]});
-    lsSet('bcm-estreno','');lsSet('bcm-inv','');await bcmTrae.va?.catch(()=>{});HB.t=0;if(enBcmHoy()&&!HB.q)bcmHoy()}catch(e){}}
-function bcmPortadaInv(){const {key,hour}=madrid(),{e,ids,antes}=HB.d,P=antes?[]:bcmPend(),hs=HOURS.filter(h=>e[h]),du=`<div id="hoyR">${DUELOS[dueloClave()]?.tarjeta()||''}</div>`;HB.q=false;
-  if(P.length)return bcmPregunta(P[0]);
-  if(!antes&&!hs.length){app.innerHTML=`<div class="start"><p class="iv-t">Las próximas preguntas salen ${hour<9&&dow(key)!==0?'hoy':dow(key)===6?'el lunes':'mañana'} a las 9:00.<br>Mientras, prueba estas:</p><a class="go go2 iv-a" href="#bcm/test">20 preguntas de prueba</a></div>`;return}
-  const cl=h=>Dia.resultado(e[h],bcmQ(h)).clase;
-  app.innerHTML=`${antes?du:''}<div class="iv">${antes?'':`<p class="iv-n"><b>${hs.filter(h=>cl(h)==='ok').length}</b> de ${hs.length}</p><div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>`<li class="${e[h]?cl(h):h===HOURS.find(x=>x>hour)?'sig':'fu'}">${e[h]?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`).join('')}</ol></div>`}${pideCuenta(antes,hs.length,dow(key))}${GARANTIA}</div>${antes?'':du}<div class="hoy-n">${testCarta()}</div>`;
-  app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));const b=document.getElementById('gIn');b.onclick=()=>pulsaGoogle(b,aviso);if(lsGet(dueloClave()))ponDuelo()}   // solo si ha hecho la demo
-function bcmPortada(){if(invitado())return bcmPortadaInv();const {key,hour}=madrid(),{ids,e}=HB.d,P=bcmPend(),n=P.length,du=`<div id="hoyR">${DUELOS[dueloClave()]?.tarjeta()||bcmFila()}</div>`;HB.q=false;
-  if(n){app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}</p><button class="go go2" id="bGo">Comenzar</button></div>${du}${avisoUnico()}${SUGERIR}`;bindPush();document.getElementById('bGo').onclick=()=>bcmPregunta(P[0])}
-  else{const nxt=ids.length?HOURS.find(h=>h>hour):0;CDF=nxt?parse(key)+nxt*36e5:proxMs(key,hour,0,dow(key)===0);const r=CDF-madridMs();
-    app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div><div class="cd"><p>Próxima pregunta en</p><b id="cdN" class="${r>=36e5?'lg':''}" role="timer">${fmtCuenta(r)}</b></div>${ids.length?`<div class="tiraw"><ol class="tira" style="--n:12" aria-label="Preguntas de hoy">${HOURS.map(h=>{const q=e[h]&&bcmQ(h);
-      return `<li class="${q?Dia.resultado(e[h],q).clase:h===nxt?'sig':'fu'}">${q?`<button type="button" data-h="${h}" aria-label="Pregunta de las ${h}:00"><i></i></button>`:'<i></i>'}${h}</li>`}).join('')}</ol></div>`:''}${notaHtml(HB.d.sem,HB.d.sem?.max)}<div class="hoy-n"><a class="cambios" href="#bcm/manuales" style="grid-column:1/-1"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a></div>${du}<div id="dsp"></div>${avisoUnico()}${SUGERIR}</div></div>`;
-    bindPush();
-    app.querySelectorAll('.tira [data-h]').forEach(b=>b.onclick=()=>bcmVer(+b.dataset.h));cuentaTick();encajarHome();bcmDsp()}
-  document.getElementById('bSug').onclick=sugerir;ponDuelo()}
-function bcmVer(h){const q=bcmQ(h),e=HB.d.e[h],a=e.wa??e.a;hoja(`Pregunta de las ${h}:00`,el=>{el.innerHTML=`<div class="qhead2" style="padding-right:48px"><p class="meta">${h}:00 · ${esc(q.t)}</p>${invitado()?'':bcmBm(q.id)}</div><p class="enun">${esc(q.q)}</p><div style="display:grid;gap:8px;margin-bottom:12px">${opsVistas(q,a,q.o.length)}</div>${a===null?'<p class="note">La dejaste en blanco.</p>':e.wa!=null?'<p class="note">Te salvó el escudo.</p>':''}${explCorta(q,a,true)}`;pintaVotos(el.querySelectorAll('.op.rv'),q.votos)})}
-function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.keys(HB.d.e).length,hay=van+bcmPend().length;HB.q=true;
-  pintaPreg(q,barajaFija([0,1,2,3],q.id+'|'+PIDT()),{arriba:inv?`<p class="iv-l">${van?`${van+1} de ${hay}`:`Tienes <b>${hay===1?'1 pregunta':hay+' preguntas'}</b>, sin cuenta`}</p>`:''});
-  const nav=HB.el=document.getElementById('nav'),bs=[...app.querySelectorAll('#ops .op,#blank')],sigue=()=>nav.isConnected&&enBcmHoy();
-  // Escudo y 50/50, uno por pregunta. Los gasta el servidor.
-  const usado=()=>{const g=HB.d.gasto?.[h];if(g?.t==='esc')document.getElementById('avq').innerHTML=chu('Escudo activado','manc');for(const v of g?.x||[])app.querySelector(`#ops .op[data-o="${v}"]`)?.classList.add('tach');return !!g};
-  if(!inv&&!usado()){nav.insertAdjacentHTML('afterend',comIcons(['f50','esc']));bindIcons(async t=>{if(bindIcons.va||bs[0].disabled)return;bindIcons.va=1;
-    try{const x=await diaApi('/comodin',{opo:'bcm',dia:hoy,hora:h,t});if(HB.d?.hoy===hoy){HB.d.gasto={...HB.d.gasto,[h]:{t:x.t,x:x.x}};HB.d.com=x.com;bcmGuarda();if(sigue()){usado();document.getElementById('cw')?.remove()}}}
-    catch(e){aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento')}bindIcons.va=0})}
-  bs.forEach(b=>b.onclick=async()=>{const o=b.id?null:+b.dataset.o;let x;if(bindIcons.va)return;bs.forEach(z=>z.disabled=true);b.classList.add('va');
-    try{x=inv?bcmApunta(h,q,o):await diaApi('/responder',{opo:'bcm',dia:hoy,hora:h,id:q.id,o})}
-    catch(e){if(!sigue())return;b.classList.remove('va');bs.forEach(z=>z.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)bcmHoy(true);return}
-    b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z);if(x.sem)HB.d.sem=x.sem;bcmGuarda()}
-    if(!sigue())return;if(x.ya){aviso('Ya la respondiste en otro dispositivo');bcmPortada();return}
-    const s=x.q,salva=x.e.wa!=null,P=bcmPend();if(!inv)app.querySelector('.qhead2').insertAdjacentHTML('beforeend',bcmBm(q.id));
-    pintaResp(s,o,{gris:o===null||salva,texto:salva?'Escudo: 0 netas':o===null?'0 netas':o===s.c?'+1 neta':'−0,33 netas',votos:els=>{pintaVotos(els,s.votos);bcmPon(x.x,app.querySelector('#ops .okc'))},
-      boton:P.length?'Siguiente pregunta':inv?'Ver resultado':'Continuar',sigue:()=>P.length?bcmPregunta(P[0]):bcmPortada()})})}
-// Su desempate: la tarjeta de Hoy, si hay empate y está abierto, y la pantalla (desempate-bcm.js).
-const bcmFilas=async()=>{if(!RKB.d||Date.now()-RKB.t>=3000){const d=await testApi('/ranking?opo=bcm');RKB.d=d;RKB.t=Date.now();RKB.pid=PIDT()}return RKB.d.filas};
-const bcmEmpate=E=>{const m=RANKING.abierto(),g=RANKING.ganador(E.E,m);return '<div class="dspl">'+RANKING.ordenar(E.E,m).map(r=>`<div class="dspr${r.id===PID?' yo':''}"><span>${esc(r.n)}</span>${r.des?.fin?`<span>${r.des.pts} pts</span>`:'<span class="pd">Aún no ha jugado</span>'}</div>`).join('')+'</div>'+
-  (g?`<div class="dspres ${g.id===PID?'ok':'ko'}">${g.id===PID?'¡Vas ganando el desempate!':esc(g.n)+' va ganando el desempate'}</div>`:'')};
-async function bcmDsp(){const m=RANKING.abierto();if(!m||!FS?.bound||invitado())return;let F;try{F=await bcmFilas()}catch(e){return}
-  const el=document.getElementById('dsp'),E=Ranking.empatados(F,m,PID);if(!el||!E||!enBcmHoy())return;const mia=E.E.find(r=>r.id===PID).des;
-  el.innerHTML=`<div class="dspc"><h3>Desempate</h3>${bcmEmpate(E)}${mia?.fin?'':`<button class="go" id="bDsp">${mia?'SEGUIR':'JUGAR'}</button>`}</div>`;const b=document.getElementById('bDsp');if(b)b.onclick=()=>go('bcm/desempate');encajarHome()}
-async function bcmDesempate(){run=null;homeBtn.hidden=true;const sigue=()=>location.hash==='#bcm/desempate';if(app.querySelector('.dsp[data-va]'))return;app.innerHTML=esq('Cargando…');
-  if(!FS?.bound){if(syncNote)app.innerHTML='<p class="empty" role="alert">El desempate necesita conexión.</p>';return}   // al terminar de conectar se vuelve a pintar
-  const m=await abrePantalla(()=>import('./desempate-bcm.js?v='+APPV),sigue,'Cargando…','No se ha podido abrir. Comprueba tu conexión.',bcmDesempate);
-  if(!m||!sigue()||app.querySelector('.dsp'))return;const mia=RKB.d?.filas.find(f=>f.id===PID)?.w[RANKING.abierto()]?.des;
-  m.abrir({app,esc,aviso,sigue,empezado:!!mia,api:(r,d)=>diaApi('/desempate'+r,{opo:'bcm',...d}),salir:()=>go('bcm/hoy'),resultado:async()=>{RKB.t=0;const E=Ranking.empatados(await bcmFilas(),RANKING.abierto(),PID);return E?bcmEmpate(E):''}})}
-// Su Repaso: solo lo que guarda cada uno. Las erratas, los parecidos y las normas son del temario del Ayuntamiento.
-const BR={d:null,pid:''},bcmBm=id=>`<button type="button" class="bm${HB.d?.guard?.[id]?' on':''}" data-bmb="${id}" aria-label="Guardar pregunta">${HB.d?.guard?.[id]?'<span>Guardada</span>':''}${BMSVG}</button>`;
-async function bcmGuardaQ(id,si){const x=await diaApi('/guardar',{opo:'bcm',id,si});if(HB.d){HB.d.guard=x.guard;bcmGuarda()}BR.d=null;
-  document.querySelectorAll(`[data-bmb="${id}"]`).forEach(b=>{b.classList.toggle('on',si);b.innerHTML=(si?'<span>Guardada</span>':'')+BMSVG})}
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-bmb]');if(!b||b.disabled)return;const id=+b.dataset.bmb,va=async si=>{b.disabled=true;try{await bcmGuardaQ(id,si);aviso(si?'Guardada en Repaso':'Quitada de Guardadas');if(location.hash==='#bcm/repaso')bcmRepaso()}catch(x){aviso(x.estado?x.message:'Sin conexión: inténtalo en un momento')}b.disabled=false};
-  if(HB.d?.guard?.[id])return va(false);
-  if(DUELOS[dueloClave()]?.gratis()&&Object.values(HB.d?.guard||{}).some(t=>new Date(t).toLocaleDateString('sv',{timeZone:'Europe/Madrid'})===madrid().key))return aviso('Hoy ya has guardado una. Mañana podrás guardar otra.');
-  va(true)});
-const bcmFila=()=>{const n=Object.keys(HB.d?.guard||{}).length;return `<div class="hoy-l"><a href="#bcm/repaso"><span>Repaso<small>Las preguntas que guardas</small></span><small>${n||''}</small>${FLE}</a></div>`};
-async function bcmRepaso(){run=null;homeBtn.hidden=true;const aqui=()=>location.hash==='#bcm/repaso';if(BR.pid!==PIDT()){BR.d=null;BR.pid=PIDT()}
-  const cab=`<a class="rp-vu" href="#bcm/hoy">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}Hoy</a><h2 class="sr">Repaso</h2>`,pinta=()=>{const G=new Map();for(const x of BR.d)G.has(x.q.t)?G.get(x.q.t).push(x):G.set(x.q.t,[x]);
-    app.innerHTML=`<div class="rp">${cab}${[...G].sort((a,b)=>parseInt(a[0])-parseInt(b[0])).map(([t,X])=>`<details class="rp-t" open><summary>${esc(t)}<small>${X.length}</small>${FLE.replace('m9 18 6-6-6-6','m6 9 6 6 6-6')}</summary>${X.map(({q,a})=>`<details class="rp-i"><summary><span>${caraFallo({q,tu:a})}</span></summary><div class="rp-c">${a!==null&&a!==q.c?tuError(q,a):''}${rpBien(esc(q.o[q.c]))}${explCorta(q,q.c)}<div class="rp-a"><button type="button" data-bmb="${q.id}">Quitar de Guardadas</button>${notaBtn(q)}</div></div></details>`).join('')}</details>`).join('')||'<p class="rp-m">Aquí irán las preguntas que guardes con el marcador, al responderlas.</p>'}</div>`};
-  if(BR.d)pinta();else{window.scrollTo(0,0);app.innerHTML=esq('Cargando…')}if(!FS?.bound)return;
-  try{const d=await diaApi('/guardadas?opo=bcm');if(!aqui())return;const igual=JSON.stringify(d.guardadas)===JSON.stringify(BR.d);BR.d=d.guardadas;if(!igual)pinta()}
-  catch(e){if(aqui()&&!BR.d){app.innerHTML=`<div class="rp">${cab}<p class="empty" role="alert">${esc(e.message)}</p></div>`}}}
-// Ranking de la Comunidad de Madrid (23/12): el suyo, con lo que hace cada uno en su Hoy y en su Test esta semana. Lo suma el servidor; aquí solo se ordena y se pinta.
-// Como en el del Ayuntamiento, se pinta al momento con lo último que se vio («bcm-rk») y se pone al día al llegar.
+// La Comunidad de Madrid: su Hoy, su Repaso, su desempate y su ranking están en hoy-bcm.js, que se baja si es la que se prepara (31/12). Aquí queda lo que también
+// miran otras pantallas: HB (su día) y RKB (su ranking), vacíos hasta entonces. HB.q: hay una pregunta abierta (HB.el, su pie). HB.pid no vale como nadie hasta abrirla.
+const HB={d:null,pid:0,hora:0,q:false,el:null,ok:false,t:0,f:'',vista:null},enBcmHoy=()=>location.hash==='#bcm/hoy'&&HB.pid===PIDT();
 const RKB={d:null,pid:'',t:0,el:null,pinta:null};
-async function bcmRanking(){run=null;homeBtn.hidden=true;if(!RKB.el?.isConnected){window.scrollTo(0,0);RKB.vista=0}const yo=PIDT();if(RKB.pid!==yo){Object.assign(RKB,{d:null,pid:yo,t:0});try{const c=JSON.parse(lsGet('bcm-rk'));if(c.pid===yo)RKB.d=c.d}catch(e){}}
-  if(RKB.d&&RKB.d.sem!==monday(madrid().key))RKB.d=null;   // la de la semana pasada no se enseña
-  const aqui=()=>location.hash==='#bcm/ranking'&&RKB.pid===PIDT(),pinta=()=>{if(!aqui())return;const {sem,filas}=RKB.d,{corona,rayas}=RANKING.victorias(filas),F=new Map(filas.map(f=>[f.id,f])),x=id=>F.get(id)?.x||0;
-    tablaRk(RKB,{filas:RANKING.filas(filas,sem),docs:[...filas,...RK.docs],yo,corona,rayas,vacio:'Todavía nadie ha respondido esta semana.',carta:id=>F.get(id)?.c,nivel:id=>Cartas.nivel(x(id)).n,abre:(id,n)=>({p:F.get(id).c,id,n,da:cbDatos(x(id),rayas.get(id)||0)}),
-      pie:'<p class="note" style="text-align:center;margin-top:16px">Cuenta lo que haces en Hoy y en Test. Repetir una pregunta que ya acertaste no suma hasta pasados 21 días.</p>'});RKB.el=app.firstElementChild};RKB.pinta=pinta;
-  if(RKB.d)pinta();else app.innerHTML=esq('Cargando ranking…','rk');
-  if(!FS?.bound){if(syncNote&&!RKB.d)falla('El ranking necesita conexión con la base de datos.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
-  if(RKB.d&&Date.now()-RKB.t<3000)return;   // recién traído al conectar
-  try{const d=await testApi('/ranking?opo=bcm');if(RKB.pid!==PIDT())return;RKB.d=d;RKB.t=Date.now();lsSet('bcm-rk',JSON.stringify({pid:RKB.pid,d}));bcmPon(RKB.d.filas.find(f=>f.id===PID)?.x);pinta();fotos().then(pinta)}catch(e){if(aqui()&&!RKB.d)falla(e.message)}
-  function falla(t){noAbre(t,()=>FS?.bound?bcmRanking():location.reload())}}
+let BCMP=null;
+const traeBcm=unaVez(()=>import('./hoy-bcm.js?v='+APPV).then(m=>BCMP=m.crear({madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos,get FS(){return FS},get PID(){return PID},get OPOID(){return OPOID},get RK(){return RK},get syncNote(){return syncNote},get run(){return run},set run(v){run=v},get CDF(){return CDF},set CDF(v){CDF=v}})));
+if(OPOID==='bcm')setTimeout(()=>traeBcm().catch(()=>{}));   // detrás de esta página, que aún no ha acabado de definirlo todo
+// Abre una de sus pantallas (hoy, ranking, desempate o repaso). k: la silueta mientras se baja.
+async function abreBcm(cual,k){if(BCMP)return BCMP[cual]();const donde=location.hash;if(!app.querySelector('.esq'))app.innerHTML=esq('Cargando…',k);
+  try{await traeBcm()}catch(e){console.error(e);if(location.hash===donde)noAbre('No se ha podido abrir. Comprueba tu conexión.',render);return}
+  if(location.hash===donde&&OPOID==='bcm')BCMP[cual]()}
+const bcmAlDia=()=>{if(OPOID==='bcm')traeBcm().then(b=>b.alDia()).catch(()=>{})};
+const estrenoBcm=()=>estrenoBcm.va||=(PID&&lsGet('bcm-estreno')===PID?traeBcm().then(b=>b.estreno()).catch(()=>{}):Promise.resolve()).finally(()=>{estrenoBcm.va=null});   // al crear la cuenta se pide desde dos sitios: un solo envío
 // La tabla del ranking, la misma en las dos oposiciones (31/12). Quien la pide pone los datos: filas (ya ordenadas), docs (para el nombre de quien ha escrito y no está en la
 // tabla), carta y nivel de cada uno, rayas (semanas ganadas) y qué se abre al tocar su carta. Mantener pulsada una fila la marca como favorita, y la foto se ve en grande al tocarla.
 // corte: solo en el Ayuntamiento (null, sin línea). st.vista: ya se bajó hasta tu fila en esta visita.
@@ -3257,7 +3162,7 @@ async function intervencion(q){const r=run,{k,h}=r.ctx,sigue=()=>run===r;let ant
       acaba:()=>pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sale:()=>location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')})}
   catch(e){console.error(e);if(sigue())noAbre('No se ha podido abrir. Comprueba tu conexión.',()=>intervencion(q))}}
 // La pantalla de una pregunta de Hoy, la misma en las dos oposiciones (31/12): aquí solo está lo que se ve. Con qué se responde y dónde se guarda lo pone cada una:
-// answer (Ayuntamiento, en S) y bcmPregunta (Comunidad, en el servidor). ord: las opciones en el orden de cada persona; la cuarta puede venir en q.o; la de Chulito, en q.o4.
+// answer (Ayuntamiento, en S) y bcmPregunta (Comunidad, en hoy-bcm.js). ord: las opciones en el orden de cada persona; la cuarta puede venir en q.o; la de Chulito, en q.o4.
 function pintaPreg(q,ord,{arriba='',chip='',marca='',img=''}={}){
   window.scrollTo(0,0);const t=o=>q.o[o]??q.o4;
   app.innerHTML=`${arriba}
@@ -3362,7 +3267,7 @@ function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c;
 // En la portada, el duelo si toca; si no, una de Repaso.
 const repasoHoy=key=>DUELOS[dueloClave()]?.tarjeta()||repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`;
 const repasoInv=()=>DUELOS[dueloClave()]?.tarjeta()||'';   // sin Repaso: al acabar, una sola cosa que hacer (30/12)
-function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;if(OPOID==='bcm'){e.innerHTML=DUELOS[dueloClave()]?.tarjeta()||(invitado()?'':bcmFila());encajarHome();return}if(invitado()){e.innerHTML=repasoInv();return}const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
+function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;if(OPOID==='bcm'){if(!BCMP)return;e.innerHTML=DUELOS[dueloClave()]?.tarjeta()||(invitado()?'':BCMP.fila());encajarHome();return}if(invitado()){e.innerHTML=repasoInv();return}const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
 function bindRepaso(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=repasoCarta(key);bindRepaso(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};
   k.querySelector('#rpV').onclick=()=>{const {x}=repasoUna(key);RP.c=x.c;RP.tm=new Map([[x.tema,true]]);RP.ab=new Set([x.id]);RP.ir=x.id};   // entra en Repaso con esa ya abierta, y solo esa
   k.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{RP.k=(RP.k||0)+ +b.dataset.d;pon(`[data-d="${b.dataset.d}"]`)})}
@@ -3584,13 +3489,13 @@ let lastPend=null,lastHora=null;
 function recargarDatos(){return BANCO.refrescar().then(()=>sinEstrenar()||suNuevo()&&sinBajar()?traeHoy():0)}
 /* Se pide al servidor al cambiar la hora y mientras falte la pregunta de una hora ya abierta (16/12: con el reloj del dispositivo
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
-function repasaHora(){if(!BANK.length)return;quitaAviso();const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();else if(cambia&&enBcmHoy())bcmHoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
+function repasaHora(){if(!BANK.length)return;quitaAviso();const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if(cambia&&!run&&enInicio())traeSuelto();else if(cambia&&enBcmHoy())BCMP.hoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
-function chkPend(){if(enBcmHoy()&&HB.d&&!bcmVale()&&navigator.onLine){bcmHoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#admin','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#racha','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
+function chkPend(){if(enBcmHoy()&&HB.d&&!BCMP.vale()&&navigator.onLine){BCMP.hoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#admin','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#racha','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
 window.addEventListener('hashchange',render);
 document.getElementById('tabs').addEventListener('click',e=>{if(run&&!run.va&&e.target.closest('a[href="#inicio"]')){home.go=false;if(location.hash==='#inicio')render();return}   // con una pregunta abierta, «Hoy» vuelve a la portada; si no, la abriría otra vez
-  if(HB.q&&location.hash==='#bcm/hoy'&&e.target.closest('a[href="#bcm/hoy"]')){bcmHoy(true);return}
+  if(HB.q&&location.hash==='#bcm/hoy'&&e.target.closest('a[href="#bcm/hoy"]')){BCMP.hoy(true);return}
   const mk=e.target.closest('a:is([href="#tarjetas"],[href$="/monkey"])');if(mk&&location.hash===mk.getAttribute('href')){const v=document.querySelector('.mk-lat');
     // En el ordenador, otro toque cierra o abre sus apartados (Pedro, 23/12). Estudiando no se ven, y en el móvil no están: lleva a la biblioteca.
     if(v&&(v.hidden||v.offsetParent)&&MQ_ANCHO.matches&&!document.querySelector('#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-area')){mueveLateral(()=>{v.hidden=!v.hidden});mk.setAttribute('aria-expanded',String(!v.hidden))}else window.MonkeyHome?.()}});
