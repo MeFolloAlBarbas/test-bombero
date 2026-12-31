@@ -728,7 +728,7 @@ html.hv-on{overflow:hidden}
 .cam h2{margin:0;padding:8px 52px 0 0;font:500 clamp(26px,7vw,34px)/1.12 var(--bt);letter-spacing:-.015em;text-wrap:balance}.cam h2 span{display:inline-block}.cam nav{display:flex;gap:4px;margin:18px 0;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surf)}.cam nav a{flex:1;display:grid;place-items:center;min-height:44px;border-radius:999px;color:var(--mut);font-weight:600;text-decoration:none}.cam nav [aria-current]{background:var(--c1);color:var(--bg)}.cam nav+small{display:block;margin:0 2px 12px;font-size:14px;color:var(--mut)}.cam .lead{margin:0 0 18px;font-size:17px}
 .cam .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cam .cuadro{padding:12px 14px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;background:var(--surf)}.cam .cuadro h3{margin:0 0 6px;font:600 17px/1.25 var(--bt);letter-spacing:0;text-transform:none;color:var(--c)}
 .cam ul{margin:0;padding-left:16px;font-size:14.5px;line-height:1.35}.cam li{margin:5px 0}.cam li small{color:var(--mut);font-size:12px;white-space:nowrap}.cam .cuadro p{margin:8px 0 0;font-size:12.5px;color:var(--mut)}.cam .ancho{grid-column:1/-1}.cam .pie{margin-top:24px;text-align:center;font-size:13px;color:var(--mut)}
-.cam .comp{position:absolute;top:2px;right:48px;z-index:2;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--c1);color:var(--bg);font:600 15px var(--bt);cursor:pointer}.cam .comp:active{opacity:.8}.cam .comp~h2{padding-right:172px}
+:is(.cam,.vg) .comp{position:absolute;top:2px;right:48px;z-index:2;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--c1);color:var(--bg);font:600 15px var(--bt);cursor:pointer}:is(.cam,.vg) .comp:active{opacity:.8}.cam .comp~h2{padding-right:172px}
 .cam .blq{margin:22px 2px 8px;font:600 17px/1.25 var(--bt);letter-spacing:0;text-transform:none}.cam .lis{padding:0;list-style:none;border:1px solid var(--line);border-radius:14px;background:var(--surf);overflow:hidden}.cam .lis li{display:flex;align-items:center;gap:12px;margin:0;padding:10px 14px;font-size:16px}.cam .lis li+li{border-top:1px solid var(--line)}.cam .lis .num{flex:none;min-width:40px;font-weight:600;color:var(--c1);font-variant-numeric:tabular-nums}.cam .lis div{flex:1;min-width:0;line-height:1.25}.cam .lis b{display:block;font-weight:600}.cam .lis small{font-size:13px;white-space:normal}.cam .lis em{font-style:normal;color:var(--c2)}.cam .lis .en{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:48%}.cam .lis .en a{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;color:var(--c1);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}.cam .lis .no b{color:var(--mut)}.cam .lis .nuevo{background:color-mix(in srgb,var(--c3) 12%,transparent);box-shadow:inset 4px 0 var(--c3)}.cam .lis .nuevo :is(.num,.en a){color:var(--c3)}.cam .lis .nuevo .en a{border-color:var(--c3)}.cam .lis .nuevo i{margin-left:4px;padding:1px 8px;border-radius:999px;background:var(--c3);color:var(--bg);font:600 12px/1.5 var(--bt);white-space:nowrap}.cam .nota{margin:14px 2px 0;font-size:14px;color:var(--mut)}
 .hoy-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:calc(24px*var(--k,1)) 0 0}
 /* El regalo de «Invita y gana», a la izquierda de la cuenta atrás (Pedro, 25/12): quieto hasta que se toca; pulsado se agita (.agita) y al soltar se abre (.abre) */
@@ -762,6 +762,7 @@ a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:no
 /* Móvil: bajas, con el texto delante y la mascota asomando por detrás; lo que queda bajo el texto se desvanece */
 @media(max-width:639px){.hoy-n a{min-height:88px;padding:11px 12px}.hoy-n a>:is(b,small){position:relative;z-index:1}.hoy-n a small{max-width:74px;color:color-mix(in srgb,var(--ink) 82%,transparent)}.hoy-n a .ic{position:absolute;right:-16px;bottom:0;width:auto;height:84px;margin:0;-webkit-mask:var(--m);mask:var(--m);--m:linear-gradient(90deg,transparent 26%,#000 50%)}.hoy-n a[href="#open"] .ic{right:-32px;--m:linear-gradient(90deg,transparent 40%,#000 58%)}}
 @media(min-width:640px){.hoy-n a{height:136px;padding-top:13px}.hoy-n b{font-size:25px}.hoy-n a{padding-left:18px}.hoy-n a .ic{position:absolute;right:0;bottom:0;width:auto;height:98px;margin:0}}
+.hoy-n a[href="#viga"]{grid-column:1/-1}.hoy-n a[href="#viga"] small{max-width:min(190px,52%)}.hoy-n a[href="#viga"] .ic{right:0;-webkit-mask:none;mask:none}.hoy-n a[href="#viga"] .ic img{transform:none}@media(min-width:640px){.hoy-n a[href="#viga"]{height:112px}.hoy-n a[href="#viga"] small{max-width:none}.hoy-n a[href="#viga"] .ic{height:108px}}@media(max-width:639px) and (max-height:700px){.hoy-n a[href="#viga"]{min-height:0;height:58px;justify-content:center}.hoy-n a[href="#viga"] small{display:none}.hoy-n a[href="#viga"] .ic{height:56px}}
 @media(prefers-reduced-motion:reduce){.hoy-n .ic img{transition:none}}
 .inv-t{margin:4px 44px 8px 2px;font:600 23px/1.2 var(--bt);letter-spacing:-.01em;text-transform:none;color:var(--ink);text-wrap:balance}.inv-p{margin:0 2px 16px;font:16px/1.5 var(--bt)}
 /* La fila de Repaso, cuando no hay carta */
@@ -2420,7 +2421,7 @@ function home(){
   ${sun&&dow(key)?visperaHtml(key):cuentaHtml(key,hour,nxt,sun)}
   ${notaHtml(w,RANKING.maximo(monday(key)))}
   <div id="modo">${modoHtml()}</div>
-  <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}</div>
+  <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}${vigaCarta()}</div>
   <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
   <div id="avs">${avisoUnico(eligeModo())}</div>${SUGERIR}</div>
@@ -3272,6 +3273,8 @@ function repasoLista(){
     repasoLista.L=L;repasoLista.falta=falta}
   return [...tarjetasLista().map(x=>({c:'tj',id:'q:'+x.q.id,tema:x.q.t,t:caraFallo(x),img:!!qimg(x.q),ver:()=>verFallo(x)})),...repasoLista.L];
 }
+// La viga: en la portada, una tarjeta a todo el ancho (la maza, arriba; al tocarla, pega); con preguntas pendientes, una fila.
+const vigaCarta=()=>OPOID==='madrid'?`<a href="#viga"><b>Cómo follarte la viga</b><small>Técnica y entreno para la prueba de la maza</small>${escena('viga')}</a>`:'';
 const vigaFila=()=>OPOID==='madrid'?`<a href="#viga"><span>Cómo follarte la viga<small>Técnica y entreno para la prueba de la maza</small></span>${FLE}</a>`:'';
 const repasoFila=()=>`<a href="#repaso"><span>Repaso<small>Erratas, parecidos, normas y lo que guardas</small></span><small>${repasoLista().length||''}</small>${FLE}</a>`;
 // Una de Repaso en la portada, en un orden distinto cada día. Las que llevan imagen, solo en la lista: aquí no caben.
@@ -3282,7 +3285,7 @@ function repasoCarta(key){const c=repasoUna(key);if(!c)return '';const {x}=c;
   return `<section class="rp-k" id="rpK" aria-label="Repaso"><a id="rpV" href="#repaso"><p class="mut"><span>${esc(x.tema)}</span><span>${REPASO.find(r=>r[0]===x.c)[2]}</span></p><span class="t">${x.t}</span></a>${c.n>1?`
   <div class="pie"><button type="button" data-d="-1" aria-label="Anterior">${FLE.replace('m9 18 6-6-6-6','m15 18-6-6 6-6')}</button><button type="button" data-d="1" aria-label="Siguiente">${FLE}</button></div>`:''}</section>`}
 // En la portada, el duelo si toca; si no, una de Repaso.
-const repasoHoy=key=>{const t=DUELOS[dueloClave()]?.tarjeta()||repasoCarta(key)||'';return `${t}<div class="hoy-l">${t?'':repasoFila()}${vigaFila()}</div>`};
+const repasoHoy=key=>DUELOS[dueloClave()]?.tarjeta()||repasoCarta(key)||`<div class="hoy-l">${repasoFila()}</div>`;
 const repasoInv=()=>DUELOS[dueloClave()]?.tarjeta()||'';   // sin Repaso: al acabar, una sola cosa que hacer (30/12)
 function pintaRepasoHoy(){const e=document.getElementById('hoyR');if(!e)return;if(OPOID==='bcm'){if(!BCMP)return;e.innerHTML=DUELOS[dueloClave()]?.tarjeta()||(invitado()?'':BCMP.fila());encajarHome();return}if(invitado()){e.innerHTML=repasoInv();return}const {key}=madrid();e.innerHTML=repasoHoy(key);bindRepaso(key);encajarHome()}
 function bindRepaso(key){const k=document.getElementById('rpK');if(!k)return;const pon=q=>{k.outerHTML=repasoCarta(key);bindRepaso(key);document.querySelector('#rpK '+q)?.focus({preventScroll:true})};

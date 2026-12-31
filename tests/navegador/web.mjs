@@ -927,7 +927,10 @@ await paso('se pasa del ordenador al móvil y se vuelve sin repetir la tarjeta',
 // Temario (23/12): una tarjeta en Hoy; dentro se elige entre los manuales, enlazados a la web de quien los publica, y lo que cambia.
 await parte(7);
 await paso('«Temario» se abre desde Hoy, enlaza a las webs oficiales, cambia a «Qué cambia» y se cierra con la cruz',async()=>{const d=await Dispositivo.abre('manuales',{width:390,height:844},{hora:'2026-12-13T12:30:00+01:00'}),{g}=d;
-  await d.entra('4417','Mar Prueba');await g.waitForSelector('.hoy-n');await d.limpia();await g.click('.hoy-n [href="#manuales"]');await g.waitForSelector('.cam .lis a');
+  await d.entra('4417','Mar Prueba');await g.waitForSelector('.hoy-n');await d.limpia();
+  // La viga, a todo el ancho y con sus dos dibujos (31/12).
+  assert.ok(await g.evaluate(async()=>{const v=document.querySelector('.hoy-n a[href="#viga"]'),r=v.getBoundingClientRect(),t=document.querySelector('.hoy-n').getBoundingClientRect();await Promise.all([...v.querySelectorAll('img')].map(i=>i.decode()));return Math.abs(r.width-t.width)<1&&document.documentElement.scrollHeight<=innerHeight+1}),'la tarjeta de la viga, entera y sin desplazarse');
+ await g.click('.hoy-n [href="#manuales"]');await g.waitForSelector('.cam .lis a');
   const L=await g.$$eval('.cam .lis a',a=>a.map(x=>x.href));assert.ok(L.length>30);const N=L.filter(u=>u.includes('/manuales-2026/'));assert.equal(N.length,10,'abrir y descargar');assert.equal(await g.locator('.cam .lis a[download]').count(),5);assert.ok(L.every(u=>N.includes(u)||u.startsWith('https://')),'algún manual no va a una web oficial');for(const u of N)assert.ok((await g.request.head(u)).ok(),'no está '+u);
   assert.ok(await g.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'la lista de manuales se sale de ancho');
   await g.evaluate(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.compartido=d}})});await d.limpia();await g.click('.cam .comp');assert.equal(await g.evaluate(()=>window.compartido?.url),'https://mefollolaviga.es/manuales');

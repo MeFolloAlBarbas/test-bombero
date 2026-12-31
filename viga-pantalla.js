@@ -24,7 +24,7 @@ const FUENTES=[
   ['Qué entrenamiento sube la velocidad del golpe (revisión)','https://doi.org/10.1177/17479541251397649']];
 
 const NOCHE='--cu:#6d8387;--cu2:#46585c;--luz:#8ea3a6;--pan:#54696d;--bot:#34474c;--sue:#22343a;--ace:#8d9da2;--ace2:#5b6b70;--mus:#ff8038;--fu:#ffa468';
-const CSS=`.vg{position:relative;max-width:720px;margin:0 auto;font:16px/1.5 var(--bt);--cu:#b4c2c4;--cu2:#8fa0a3;--luz:#cdd8d9;--pan:#6f8286;--bot:#3d4d50;--sue:#1f2a2c;--mus:#f0641e;--fu:#c2410c;--ace:#7c8b90;--ace2:#5f6d72;--mad:#c99c62;--cas:#e9b93a;--gu:#3b4a4c}:root[data-theme=dark] .vg{${NOCHE}}
+const CSS=`.vg{--c1:var(--nvac);position:relative;max-width:720px;margin:0 auto;font:16px/1.5 var(--bt);--cu:#b4c2c4;--cu2:#8fa0a3;--luz:#cdd8d9;--pan:#6f8286;--bot:#3d4d50;--sue:#1f2a2c;--mus:#f0641e;--fu:#c2410c;--ace:#7c8b90;--ace2:#5f6d72;--mad:#c99c62;--cas:#e9b93a;--gu:#3b4a4c}:root[data-theme=dark] .vg{${NOCHE}}
 .vg h2{margin:0;padding:8px 172px 0 0;font:500 clamp(26px,7vw,34px)/1.12 var(--bt);letter-spacing:-.015em}.vg button{font-family:var(--bt);cursor:pointer;touch-action:manipulation}
 .vg-n{display:flex;gap:4px;margin:18px 0 22px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surf)}.vg-n button{flex:1;min-height:44px;border:0;border-radius:999px;background:none;color:var(--mut);font-size:16px;font-weight:600}.vg-n [aria-selected=true]{background:var(--nvac);color:var(--bg)}
 .vg h3{margin:40px 0 0;font:600 21px/1.2 var(--bt);letter-spacing:-.01em;text-transform:none}.vg h3+p{margin:6px 0 14px;color:var(--mut)}
