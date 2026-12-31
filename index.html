@@ -2577,7 +2577,7 @@ async function servidorApi(ruta,datos,falla,via){
 const pagoApi=(ruta,datos)=>servidorApi('/pago'+ruta,datos,'Los pagos no responden ahora.');
 const SUS={mazos:['Tarjetas','9,90',['Todos los mazos del temario en Monkey','Los temas nuevos, sin pagar más']],
   test:['Test','7,90',['Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, sin pagar más']],
-  ambos:['Las dos','14,90',['Todos los mazos del temario en Monkey','Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, sin pagar más'],'Ahorras 3,51&nbsp;€']};
+  ambos:['Las dos','14,90',['Todos los mazos del temario en Monkey','Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, sin pagar más'],'Ahorras&nbsp;3,51&nbsp;€']};
 // Los de SUS van sin IVA (Pedro, 31/12: «el 7,90 en grande con + IVA»). Esto es lo que se cobra, y sale siempre al lado: mismas cifras en scripts/stripe-preparar.mjs, condiciones.html, monkey/main.js y test-pantalla.js.
 const SUS_TOTAL={mazos:'11,98',test:'9,56',ambos:'18,03'};
 const I_OK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
