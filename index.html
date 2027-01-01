@@ -2023,9 +2023,10 @@ function toledoTerritorio(){
   pre.mod.then(m=>m.mount(el,{usuario:NAME,volver:()=>setOpo('madrid'),nube,paquete:pre.buf,esperarNube:fsListo}))
     .catch(e=>{window.TERR_PRE=null;el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Territorio: '+esc(e&&e.message||e)+'. Recarga la página e inténtalo de nuevo.</p>'});
 }
+const correoA=asunto=>`<a href="mailto:hola@mefollolaviga.es?subject=${encodeURIComponent(asunto)}" style="color:inherit">hola@mefollolaviga.es</a>`;
 function render(){
   if(seMuda())return;
-  if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}
+  if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web. Si crees que es un error, escríbenos a '+correoA('Acceso desactivado')+' con tu nombre de perfil.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}
   const h=location.hash.slice(1);
   syncOpoFromHash(h);
   syncHeader();
@@ -3558,7 +3559,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   ${!change?`${avisoG?`<p class="note" style="margin:0">${avisoG==='pin'?'Tu PIN o tu nombre han cambiado. Entra con los nuevos.':'Tu perfil está protegido con Google.'}</p>`:''}${botonGoogle()}${nuevoAqui()?GARANTIA:''}${ne}<details id="nPin"${nuevoAqui()?'':' open'}><summary>Entrar con nombre y PIN</summary><div class="iv-p"><p>Solo si ya tenías perfil.</p>${cNombre}${cPin}${ok}</div></details>`
   :gn?`${cNombre}${ne}${ok}<details id="nPin"><summary>Ya tenía perfil</summary><div class="iv-p"><p>Escribe arriba tu nombre de siempre y aquí tu PIN.</p>${cPin}</div></details><p class="note" style="margin:0;text-align:center">${correo?esc(correo)+' · ':''}<a href="#" id="gOut">Usar otra cuenta</a></p>`
   :`${cn?'<p>Conservas tu progreso y tu puesto en el ranking.</p>'+cNombre:''}${pinOk?cPin:''}${ne}${ok}<button type="button" class="btn sec" id="nc">Cancelar</button>`}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="manuales.html">Manuales oficiales, gratis</a><br><a href="privacidad.html">Privacidad</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="aviso-legal.html#nombre">El nombre</a></p>':''}`;
-  const $n=document.getElementById('ne'),err=msg=>{$n.textContent=msg;$n.hidden=false},gIn=document.getElementById('gIn');if(gIn)gIn.onclick=()=>pulsaGoogle(gIn,err);
+  const $n=document.getElementById('ne'),err=msg=>{$n.innerHTML=esc(msg).replace('hola@mefollolaviga.es',correoA('No puedo entrar'));$n.hidden=false},gIn=document.getElementById('gIn');if(gIn)gIn.onclick=()=>pulsaGoogle(gIn,err);
   const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=async e=>{e.preventDefault();if(!nuevoAqui())return salir();await CUENTA.salir();location.reload()};   // sin cuenta aún: se cambia de Google sin perder lo respondido
   const nm=document.getElementById('nm'),pn=document.getElementById('pn'),nb=document.getElementById('nb'),sp=document.getElementById('sp'),dp=document.getElementById('nPin');
   if(cn)nm.value=NAME;if(gn)nm.value=propone;

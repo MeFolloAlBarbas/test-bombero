@@ -125,7 +125,7 @@
           return SOLO_GOOGLE;   // Pedro, 18/12: los perfiles nuevos, solo con Google; nombre y PIN solo abren los que ya existen
         }
         cambiada(); return '';
-      } catch (e) { return e && e.code === 'permission-denied' ? 'Este perfil ya no se abre con PIN: entra con su cuenta de Google. Si nunca lo protegiste, pide al administrador que lo recupere.' : 'No se ha podido entrar. Comprueba la conexión e inténtalo de nuevo.'; }
+      } catch (e) { return e && e.code === 'permission-denied' ? 'Este perfil ya no se abre con PIN: entra con su cuenta de Google. Si nunca lo protegiste, escríbenos a hola@mefollolaviga.es con tu nombre de perfil y lo recuperamos.' : 'No se ha podido entrar. Comprueba la conexión e inténtalo de nuevo.'; }
     }
 
     // ===== Mudanza =====
