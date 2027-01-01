@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {answerCard,balanceWindow,weekday,instantForDayStart,localDayKey,estudioDay,diasDeEstudio,dayNumber,keyFromDayNumber,DAY_MS} from '../monkey/core.js';
-import {allocateDay,rebalanceSchedule,safeAdvanceCandidates} from '../monkey/planner.js';
+import {answerCard,balanceWindow,weekday,instantForDayStart,localDayKey,estudioDay,effectiveFactor,diasDeEstudio,dayNumber,keyFromDayNumber,DAY_MS} from '../monkey/core.js';
+import {allocateDay,correrDias,rebalanceSchedule,safeAdvanceCandidates} from '../monkey/planner.js';
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid';
 const at=(day,h=18)=>instantForDayStart(day,tz)+h*3600e3;
 
@@ -68,3 +68,18 @@ test('al repartir, un sábado guardado a 0,5 pesa como un día entero',()=>{
   assert.equal(estudioDay('2027-01-04',10,week,k=>({...carga,'2027-01-16':1})[k]||0,16),'2027-01-16');
 });
 
+
+test('«Hoy no estudio»: cada día toca lo que iba a tocar, los plazos no cambian y al quitarlo vuelve a como estaba',()=>{
+  const hoy='2026-12-31',S={...week,6:1},P={...S,dates:{[hoy]:-1}},dias=['2026-12-30',hoy,'2027-01-01','2027-01-02','2027-01-04','2027-01-05'],o={today:hoy,timezone:tz};
+  const cards=dias.flatMap((d,i)=>Array.from({length:i+2},(_,j)=>({id:d+j,phase:'review',nominalInterval:5,dueKind:'calendar',dueDay:d,lastAnsweredAt:at('2026-12-26')})));
+  cards.push({id:'hecha',phase:'learning',nominalInterval:1,dueKind:'calendar',dueDay:'2027-01-01',lastAnsweredAt:at(hoy)},{id:'nueva',phase:'new'},{id:'corta',phase:'learning',dueKind:'short',dueDay:hoy});
+  assert.equal(effectiveFactor(hoy,P),0);
+  const aplica=(L,x)=>{const M=new Map(x.map(([c,y])=>[c.id,y]));return L.map(c=>({...c,...M.get(c.id)}));},va=correrDias(cards,hoy,P,1,o),tras=aplica(cards,va),dia=id=>tras.find(c=>c.id===id).dueDay;
+  assert.deepEqual(['2027-01-010','2027-01-020','2027-01-040','2027-01-050','hecha',hoy+'0'].map(dia),['2027-01-02','2027-01-04','2027-01-05','2027-01-06','2027-01-01',hoy]);
+  for(const [c,x] of va){assert.equal(diasDeEstudio('2026-12-26',x.dueDay,P),diasDeEstudio('2026-12-26',c.dueDay,S));assert.equal(x.dueAt,instantForDayStart(x.dueDay,tz));}
+  assert.deepEqual(aplica(tras,correrDias(tras,hoy,S,-1,o)).map(c=>c.dueDay),cards.map(c=>c.dueDay));
+  // Un día que aún no ha llegado: las de ese día también se corren, y las de antes no.
+  const F='2027-01-02',Q={...S,dates:{[F]:-1}},fut=aplica(cards,correrDias(cards,F,Q,1,o));
+  assert.deepEqual(['2027-01-010','2027-01-020','2027-01-040'].map(id=>fut.find(c=>c.id===id).dueDay),['2027-01-01','2027-01-04','2027-01-05']);
+  assert.deepEqual(aplica(fut,correrDias(fut,F,S,-1,o)).map(c=>c.dueDay),cards.map(c=>c.dueDay));
+});

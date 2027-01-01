@@ -514,6 +514,16 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-b-n{display:flex;gap:10px;font:600 16px/1.1 var(--bt);font-variant-numeric:tabular-nums}
 .monkey-app .mk-b-total .mk-b-n{font-size:18px}
 .monkey-app .mk-b-ir{flex-basis:100%;min-height:54px;margin-top:20px;border-radius:14px;background:#2f6f73;color:#fff;font:600 18px var(--bt);text-transform:none;letter-spacing:0}
+.monkey-app .mk-b-no{flex-basis:100%;min-height:44px;margin:4px 0 -14px;border:0;background:none;color:var(--mut);font:500 16px var(--bt);text-transform:none;letter-spacing:0;box-shadow:none;transition:transform .1s,color .1s}.monkey-app :is(.mk-b-no,.mk-b-si):active{transform:scale(.97);color:var(--ink)}
+/* «Hoy no estudio» (31/12): todo se corre hacia la derecha, hacia mañana, y vuelve por ahí */
+.monkey-app .mk-se-va{display:none}
+@media(prefers-reduced-motion:no-preference){.monkey-app .mk-pausa .mk-b-total{position:relative}
+.monkey-app .mk-pausa .mk-se-va{display:block;position:absolute;left:0;top:0;pointer-events:none;font:700 64px/.8 var(--bc);font-variant-numeric:tabular-nums;animation:mkSeVa .34s cubic-bezier(.5,0,.8,.4) both}@keyframes mkSeVa{18%{transform:translateX(-7px);opacity:1}to{transform:translateX(min(56vw,340px)) skewX(-8deg);opacity:0;filter:blur(5px)}}
+.monkey-app .mk-pausa.mk-correse .mk-b-total>b{color:transparent;background:linear-gradient(105deg,var(--ink) 44%,var(--nvac) 50%,var(--ink) 56%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:mkLlega .5s .26s cubic-bezier(.2,1.25,.35,1) backwards,mkLuz .8s .6s cubic-bezier(.4,0,.3,1) both}@keyframes mkLlega{from{opacity:0;transform:translateX(-34px)}}@keyframes mkLuz{from{background-position:100% 0}to{background-position:0 0}}
+.monkey-app .mk-pausa.mk-correse .mk-b-total>:is(.hoy,.mk-b-si){animation:mkPop .32s .34s cubic-bezier(.2,.8,.3,1) backwards}.monkey-app .mk-pausa.mk-correse .mk-b-total>.mk-b-si{animation-delay:.42s}
+.monkey-app .mk-pausa.mk-regresa .mk-b-total>b{animation:mkVuelve .5s cubic-bezier(.2,1.2,.35,1) backwards}@keyframes mkVuelve{from{opacity:0;transform:translateX(120px)}}
+.monkey-app .mk-pausa .mk-puerta strong{animation:mkLlega .42s .3s cubic-bezier(.2,1.2,.35,1) backwards}.monkey-app .mk-pausa.mk-regresa .mk-puerta strong{animation-name:mkVuelve;animation-delay:.08s}.monkey-app .mk-pausa.mk-correse .mk-puerta:nth-child(2) strong{animation-delay:.36s}.monkey-app .mk-pausa.mk-regresa .mk-puerta:nth-child(2) strong{animation-delay:.13s}.monkey-app .mk-pausa.mk-correse .mk-puerta:nth-child(3) strong{animation-delay:.42s}.monkey-app .mk-pausa.mk-regresa .mk-puerta:nth-child(3) strong{animation-delay:.18s}}
+.monkey-app .mk-b-total.libre>b{flex-basis:100%;font-size:44px;line-height:1}.monkey-app .mk-b-total.libre .hoy{flex-basis:100%;margin-top:8px;line-height:1.35}.monkey-app .mk-b-total.libre .hoy:empty{display:none}.monkey-app .mk-b-si{flex-basis:100%;min-height:54px;margin-top:10px;border-radius:14px}
 .monkey-app .mk-puertas{display:grid;gap:12px}
 .monkey-app .mk-puertas.lisas{gap:10px}.monkey-app .mk-puertas.lisas .mk-puerta{min-height:78px}@media(min-width:640px){.monkey-app .mk-puertas.lisas{grid-template-columns:1fr 1fr}}   /* sin dibujo: los de la Comunidad de Madrid */
 /* Demo (18/12): el aviso de terminada, debajo de los contadores */
@@ -794,7 +804,7 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .monkey-app .mk-quedan button{flex:none}
 .monkey-app .mk-fin :is(.mk-primary,.mk-secondary),.monkey-app .mk-quedan button{border-radius:999px;padding-inline:20px}
 /* Con su nombre: el libro solo no decía a dónde lleva (Pedro, 31/12) */
-.monkey-app .mk-est-cab .mk-tem{position:relative;display:flex;align-items:center;gap:7px;width:auto;height:36px;min-height:36px;margin:4px 4px 4px 0;padding:0 14px 0 11px;border-radius:999px;background:color-mix(in srgb,var(--nvac) 18%,var(--card));color:var(--nvac);font:600 15px/1 var(--bt)}.mk-tem b{font-weight:600}.mk-tem::after{content:"";position:absolute;inset:-4px 0}@media(hover:hover){.monkey-app .mk-est-cab .mk-tem:hover:not(:disabled){background:color-mix(in srgb,var(--nvac) 28%,var(--card));color:var(--nvac)}}.monkey-app .mk-tem:disabled{visibility:hidden}
+.monkey-app .mk-est-cab .mk-tem{position:relative;display:flex;align-items:center;gap:7px;width:auto;height:36px;min-height:36px;margin:4px 4px 4px 0;padding:0 14px 0 11px;border-radius:999px;background:color-mix(in srgb,var(--nvac) 18%,var(--card));color:var(--nvac);font:600 15px/1 var(--bt)}.mk-tem b{font-weight:600}.mk-tem::after{content:"";position:absolute;inset:-4px 0}@media(hover:hover){.monkey-app .mk-est-cab .mk-tem:hover:not(:disabled){background:color-mix(in srgb,var(--nvac) 28%,var(--card));color:var(--nvac)}}.monkey-app .mk-tem:disabled{visibility:hidden}.monkey-app .mk-tem[aria-busy=true] :is(svg,b){opacity:.5;transition:opacity .2s .15s}
 /* Cómo funciona Monkey (guia.js, 30/12): a pantalla completa en el móvil y en una hoja fija en el ordenador, para que los botones no cambien de sitio. */
 .monkey-app .mk-guia>section{display:flex;overflow:hidden;flex-direction:column;box-sizing:border-box;width:100%;height:100%;padding:max(8px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));background:var(--bg,#fff);color:var(--ink,#222)}
 @media(min-width:600px){.monkey-app .mk-guia>section{width:480px;height:min(720px,calc(100dvh - 32px));padding:12px 28px 24px;border:1px solid var(--mk-line);border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}}
@@ -837,3 +847,17 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .mk-g-cuerpo[data-p=dudas] .mk-g-dice{min-height:0;padding-bottom:18px}
 @media(max-height:700px){.mk-g-dice{min-height:118px;padding-top:4px}.mk-g-dice h3{font-size:28px}.mk-g-dice p{font-size:16px}.monkey-app .mk-g-carta{min-height:170px;padding:18px 20px}.mk-g-linea{margin-top:46px}.mk-g-vuelve b{font-size:48px}}
 @media(prefers-reduced-motion:reduce){.mk-g-linea s,.mk-g-colores li,.mk-g-pasos i{transition:none}}
+/* Tablas (31/12): una línea bajo las puertas y, dentro, los temas en una fila que se desliza y las tablas sin cajas. */
+.monkey-app .mk-tb-ir{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin-top:10px;padding:0 18px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer}.monkey-app .mk-tb-ir b{font:600 21px/1 var(--bc)}.monkey-app .mk-tb-ir span{font-size:26px;color:var(--mut)}
+.monkey-app .mk-tb{max-width:560px;font-variant-numeric:tabular-nums}
+.monkey-app .mk-tb-t{display:flex;gap:20px;margin:0 -4px;padding:0 4px;overflow-x:auto;scrollbar-width:none}.monkey-app .mk-tb-t::-webkit-scrollbar{display:none}
+.monkey-app .mk-tb-t button{flex:none;min-width:44px;min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;color:var(--mut);font:400 16px var(--bt);text-transform:none;letter-spacing:0;cursor:pointer}.monkey-app .mk-tb-t [aria-pressed=true]{color:var(--ink);border-color:var(--nvac)}
+.monkey-app .mk-tb-k{margin:14px 0 0;color:var(--mut);font-size:15px}.mk-tb-k b,.mk-tb td.s{color:var(--nvac)}
+.mk-tb table{width:100%;margin:24px 0 38px;border-collapse:collapse}.mk-tb caption{padding:0 0 6px;text-align:left;font:800 25px/1.1 var(--bc);color:var(--ink)}
+.mk-tb :is(th,td){padding:9px 0 9px 12px;text-align:right;font-weight:400;white-space:nowrap}.mk-tb tr>:first-child{padding-left:0;text-align:left}
+.mk-tb thead>tr>*{position:sticky;top:0;color:var(--mut);font-size:14px;line-height:1.2;white-space:normal;vertical-align:bottom;border-bottom:1px solid var(--line)}.mk-tb tbody td{font-size:17px;font-weight:600}.mk-tb tbody th{white-space:normal;line-height:1.25}
+.mk-tb tbody tr:nth-child(5n):not(:last-child)>*{border-bottom:1px solid var(--line)}.mk-tb tr>.x{text-align:left}.mk-tb tbody td.x{white-space:normal;font-size:16px;font-weight:400;line-height:1.25}
+.mk-tb .w :is(th,td){padding-left:8px;font-size:15px}.mk-tb .w thead>tr>*{font-size:13px}.mk-tb .w tr>:first-child{padding-left:0}
+.mk-tb tbody tr{cursor:pointer}.mk-tb tr.on>*{background:var(--nvacb)}.mk-tb tr.on>:first-child{border-radius:8px 0 0 8px;box-shadow:-8px 0 var(--nvacb)}.mk-tb tr.on>:last-child{border-radius:0 8px 8px 0;box-shadow:8px 0 var(--nvacb)}
+.mk-tb.baja thead>tr>*{background:var(--bg)}   /* solo al bajar: sobre la brasa de arriba se vería la banda */
+@media(min-width:640px){.monkey-app .mk-tb-t{flex-wrap:wrap;gap:0 20px}}
