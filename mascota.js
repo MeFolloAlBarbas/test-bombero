@@ -24,9 +24,22 @@ const CSS=`.msc{position:absolute;left:0;bottom:0;border:0;pointer-events:auto;b
 .msc-f h2{margin:4px 0 14px;font:700 26px/1.15 var(--bc,system-ui);text-wrap:balance}
 .msc-f p{margin:10px 0 0;line-height:1.45;text-wrap:balance}.msc-f .v{margin:0;color:var(--mut,#9db0ae);font-size:14.5px}
 .msc-f strong{display:block;margin:12px 0 2px;font:700 64px/1 var(--bc,system-ui)}
+.msc-f label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;text-align:left}.msc-f input[type=text]{width:90px;min-height:44px;box-sizing:border-box;border:1px solid var(--mut,#9db0ae);border-radius:12px;background:transparent;color:inherit;font:600 16px var(--bt,system-ui);text-align:center}
+.msc-f fieldset{display:flex;justify-content:center;gap:24px;border:0;padding:0;margin:0 0 8px}.msc-f fieldset label{margin:0;gap:6px;min-height:44px}
 .msc-f button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:16px;background:var(--ink,#eef3f1);color:var(--bg,#0f1514);font:600 17px var(--bt,system-ui)}.msc-f button.no{margin-top:6px;background:none;color:var(--mut,#9db0ae)}`;
 // El huevo (img/mascota/huevo.webp): 4 filas, una por rareza, y 6 poses: entero, grieta, más grietas, a punto, mitad de abajo y tapa.
 const HW=48,HH=176/3;
+// Gorila: las marcas de cada prueba, en segundos o en minutos:segundos. Lo que se deja vacío no cuenta.
+export function marcas(PRUEBAS,antes,guarda){
+  const d=document.createElement('dialog');d.className='msc-f';d.setAttribute('aria-labelledby','msc-t');const a=antes||{sexo:'h',t:{}};
+  const pinta=s=>!s?'':s<100?String(s).replace('.',','):Math.floor(s/60)+':'+String(Math.round(s%60*10)/10).padStart(2,'0').replace('.',',');
+  const lee=x=>{const m=/^(?:(\d+):)?(\d+(?:[.,]\d+)?)$/.exec(x.trim());return m?(+m[1]||0)*60+ +m[2].replace(',','.'):0};
+  d.innerHTML=`<form method="dialog"><h2 id="msc-t">Tus marcas</h2><p class="v">En segundos; el 1.500, como 4:50. Deja vacío lo que no hayas medido.</p>
+  <fieldset><legend class="sr">Baremo</legend>${[['h','Hombres'],['m','Mujeres']].map(([v,n])=>`<label><input type="radio" name="sexo" value="${v}"${a.sexo===v?' checked':''}> ${n}</label>`).join('')}</fieldset>
+  ${PRUEBAS.map(p=>`<label>${p[1]}<input type="text" inputmode="${p[0]===2?'text':'decimal'}" name="p${p[0]}" value="${pinta(a.t[p[0]])}" autocomplete="off"></label>`).join('')}
+  <button class="si" value="si">Guardar</button><button class="no" value="no">Cancelar</button></form>`;
+  document.body.append(d);d.onclose=()=>{if(d.returnValue==='si'){const f=d.querySelector('form'),t={};for(const p of PRUEBAS){const s=lee(f['p'+p[0]].value);if(s)t[p[0]]=s}guarda({sexo:f.sexo.value,t})}d.remove()};d.showModal();
+}
 export function mascota({m,come,img='img/mascota/',guarda,datos}){
   if(!document.getElementById('msc-css'))document.head.insertAdjacentHTML('beforeend',`<style id="msc-css">${CSS}</style>`);
   const [nombre,w,h]=ANIMALES[m.a],e=etapa(m.d),k=TAM[e]/3,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -37,9 +50,9 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
   const anim=(f,ms,o)=>quieto?Promise.resolve():s.animate(f,{duration:ms,...o}).finished.catch(()=>{});
   const espera=ms=>new Promise(r=>setTimeout(r,ms));
   // La ficha, como la del Buddy de Claude: cada animal vigila una cosa tuya y te aconseja sobre ella.
-  function ficha(){
+  async function ficha(){
     if(!datos||document.querySelector('.msc-f'))return;const d=document.createElement('dialog'),n=.5;d.className='msc-f';const [rareza,tono]=RAREZAS[RAREZA[m.a]];d.style.setProperty('--r',tono);d.setAttribute('aria-labelledby','msc-t');
-    const q=datos(m.a);
+    const q=await datos(m.a);if(document.querySelector('.msc-f'))return;
     d.innerHTML=`<i aria-hidden="true" style="width:${w*n}px;height:${h*n}px;background-image:url(${img}${m.a}.webp);background-size:${w*8*n}px ${h*n}px"></i><em>${rareza}</em><h2 id="msc-t">Te ha tocado ${ARTICULO[m.a]||'un'} ${nombre.toLowerCase()}</h2><p class="v">${q.vigila}</p>${q.que?`<strong>${q.cifra}</strong><p class="v">${q.que}</p>`:''}<p>${q.consejo}</p>${q.boton?`<button type="button" class="si">${q.boton}</button><button type="button" class="no">Ahora no</button>`:'<button type="button" class="si">Vale</button>'}`;
     document.body.append(d);d.querySelectorAll('button').forEach(x=>x.onclick=()=>{d.close();if(x.className==='si')q.hacer?.()});d.onclose=()=>d.remove();d.showModal();
   }

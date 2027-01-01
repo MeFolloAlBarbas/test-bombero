@@ -2455,17 +2455,26 @@ ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNo
 // La mascota (1/1/2027), a prueba: solo la ve Pedro, con la rana, y en su Hoy ocupa el sitio de la moneda del equipo. El resto, igual que antes.
 function aPrueba(){const p=PID||lsGet('pid');return OPOID==='madrid'&&!!p&&(lsGet('adm-si')||'').endsWith('|'+p)}
 let MSC=null;
-async function ponMascota(){try{if(!MSC)MSC=Promise.all([import('./mascota.js?v='+APPV),import('./mascota-datos.js?v='+APPV)]).then(([{mascota,entra},{datos}])=>{MSCD=datos;let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
+async function ponMascota(){try{if(!MSC)MSC=Promise.all([import('./mascota.js?v='+APPV),import('./mascota-datos.js?v='+APPV)]).then(([{mascota,entra,marcas},{datos,claveErrata,PRUEBAS}])=>{MSCD={datos,claveErrata,pideMarcas:(m,g)=>marcas(PRUEBAS,m,g)};let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
     const sorteo=[.99];/* a Pedro, que es quien la prueba, le toca legendaria (1/1); al abrirla a todos, fuera */
     return mascota({m:m?.al?m:{...entra(null,'',()=>sorteo.pop()??Math.random()).m,d:1,al:1}/* huevo nuevo; sin al, es el de la rana fija */,img:'img/mascota/',datos:datosMascota,guarda:x=>{try{localStorage.setItem('bm-mascota',JSON.stringify(x))}catch(e){}}})});
   const p=await MSC,e=document.getElementById('msc');if(e&&!e.firstChild)p.pon(e)}catch(e){MSC=null;console.error(e)}}
-// Lo que vigila su animal, cada uno lo suyo (mascota-datos.js). El botón de la ficha pone preguntas, lleva a una pantalla o apunta un entreno.
+// Lo que vigila su animal, cada uno lo suyo (mascota-datos.js). El botón de la ficha pone preguntas o tarjetas, lleva a una pantalla o pide las marcas.
 let MSCD=null,LOTE=null;
 const porCazar=()=>S.fallos.map(byId).filter(q=>q&&!Dia.sinSolucion(q));
-const entrenos=()=>{try{return JSON.parse(localStorage.getItem('bm-entrenos'))||[]}catch(e){return []}};
-function datosMascota(a){const d=MSCD(a,{S,byId,temas:Temas.COMUNIDAD,porCazar:porCazar(),erratas:LAB.err,entrenos:entrenos(),hoy:madrid().key,proximoOpen:Dia.proximoOpen});
-  if(d.ids)d.hacer=()=>{LOTE={ids:d.ids,crono:d.crono};go('fallos')};else if(d.ir)d.hacer=()=>go(d.ir);
-  else if(d.entrena)d.hacer=()=>{try{localStorage.setItem('bm-entrenos',JSON.stringify([...entrenos(),madrid().key].slice(-60)))}catch(e){}aviso('Entreno apuntado')};
+const mscLee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},mscPon=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const enPlazo=p=>Promise.race([p,new Promise((ok,mal)=>setTimeout(()=>mal(new Error('tarda')),4000))]);
+async function datosMascota(a){
+  let test={},cartas=null;
+  const {TEMAS,EN_ESPERA,temaDe}=await import('./test-reglas.js?v='+APPV);   // los temas del examen, con el nombre que les da Test
+  if(['sable','oso','tejon','golem','dragon'].includes(a))try{test=(await enPlazo(testApi(''))).temas||{}}catch(e){try{test=JSON.parse(lsGet('test-'+PID)).d.temas||{}}catch(x){}}
+  if(a==='hercules'||a==='cocodrilo')try{cartas=await (await import('./monkey/main.js?v='+APPV)).mascotaCartas()}catch(e){console.warn('[mascota]',e)}
+  const d=MSCD.datos(a,{S,byId,temas:TEMAS.filter(t=>!EN_ESPERA.includes(t)),nombre:temaDe,porCazar:porCazar(),erratas:LAB.err,vistasErr:mscLee('bm-erratas-vistas')||[],test,fechasTest:mscLee('bm-test-fechas')||{},cartas,marcas:mscLee('bm-marcas'),ritmo:mscLee('bm-raptor'),hoy:madrid().key});
+  if(a==='buho')mscPon('bm-erratas-vistas',LAB.err.map(MSCD.claveErrata));   // al abrir la ficha quedan vistas
+  if(d.ids)d.hacer=()=>{LOTE={ids:d.ids,crono:d.crono};go('fallos')};
+  else if(d.cartas)d.hacer=()=>{window.MK_LISTA={ids:d.cartas,nombre:d.nombre};go('tarjetas')};
+  else if(d.marcas)d.hacer=()=>MSCD.pideMarcas(mscLee('bm-marcas'),m=>{mscPon('bm-marcas',m);aviso('Marcas guardadas')});
+  else if(d.ir)d.hacer=()=>go(d.ir);
   return d}
 // #fallos: las preguntas que ha pedido su animal, o cinco fallos barajados. El que aciertas deja de contar.
 function cazaFallos(){const l=LOTE;LOTE=null;const qs=!aPrueba()?[]:l?l.ids.map(byId).filter(q=>q&&!Dia.sinSolucion(q)):porCazar().sort(()=>Math.random()-.5).slice(0,5);
@@ -2749,7 +2758,7 @@ async function miraTest(){const k=PID+madrid().key,antes=testSi(),K=opK(),copia=
 let TT_DE='',TT_AP='';   // la pantalla de Test que está puesta y el apartado al que se va desde la otra
 // La pantalla de Test de cada quien. También se crea sin abrirla, para mandar lo que se acabó sin conexión (cola.js).
 async function creaTest(clave,{bcm,psi,op,aqui}={}){const m=await traeTest();
-  return TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,claves,deslizar,tuError,duelo:()=>psi?null:DUELOS[dueloClave()],probada:mal=>{if(!bcm)lsSet('demo-fin',PIDT()+'|'+ +mal)},votos:pintaVotos,vibra:vib,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
+  return TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,claves,deslizar,tuError,duelo:()=>psi?null:DUELOS[dueloClave()],respondidas:T=>{if(!bcm){const f=mscLee('bm-test-fechas')||{};for(const t of T)if(t)f[t]=madrid().key;mscPon('bm-test-fechas',f)}},probada:mal=>{if(!bcm)lsSet('demo-fin',PIDT()+'|'+ +mal)},votos:pintaVotos,vibra:vib,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde,p)=>{if(bcm)return bcmPon(p?.x,desde);if((S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
         acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()},pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
         sinAcceso:()=>{lsSet('test-si'+(bcm?'-bcm':''),'');syncHeader();if(location.hash===aqui){if(bcm||conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}
@@ -3494,7 +3503,7 @@ function answerYa(o,ent,del){
   const suelta=run.mode==='suelta',caza=run.mode==='caza',mas=caza&&run.i+1<run.qs.length;if(suelta){canal('responde');lsSet('muestra',madrid().key)}
   if(!blank&&!suelta)record(q,ok);
   save();if(run.mode==='dia'||caza)flushCloud();
-  const crono=caza&&run.ctx;if(crono){crono.ms+=Date.now()-crono.t0;if(!mas)aviso(`${Math.round(crono.ms/1000/run.qs.length)} segundos por pregunta. En el examen tienes 60.`)}
+  const crono=caza&&run.ctx;if(crono){crono.ms+=Date.now()-crono.t0;if(!mas){const s=Math.round(crono.ms/1000/run.qs.length),r=mscLee('bm-raptor');mscPon('bm-raptor',{mejor:Math.min(s,r?.mejor??s),ultimo:s,previo:r?.ultimo??null});aviso(`${s} segundos por pregunta. ${!r?'En el examen tienes 60.':s<r.mejor?'Tu mejor marca.':'Tu mejor: '+r.mejor+'.'}`)}}
   const pts=caza?blank?'En blanco':ok?'Cazado':'Se te ha escapado':suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   pintaResp(q,o,{texto:pts,res:run.escFail?chu(`<strong>El escudo te ha salvado</strong>. ${pts}`,'manc','sola'):undefined,
     votos:els=>{if(!suelta&&!caza)(run.mode==='dia'&&!blank?votar(q.id,o):Promise.resolve()).finally(()=>votosEn(els,q.id,o,del))},
