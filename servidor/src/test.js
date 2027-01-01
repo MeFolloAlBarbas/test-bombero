@@ -3,9 +3,9 @@
 import { jugados } from './desempate-bcm.js';
 import { Fallo, quien, quienDemo } from './persona.js';
 import { acceso, darAcceso, impago, apuntaDemo, bcmAbierta } from './acceso.js';
-import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, elegir, corregir, puntua } from '../../test-reglas.js';
+import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, EXTRAS, elegir, corregir, puntua } from '../../test-reglas.js';
 import { TEMA, RAP, TEMA_BCM, TEMA_PSI, BIENVENIDA, BIENVENIDA_BCM, GANCHO } from './demo.js';
-import { duRepaso, duAcaba, atenderDuelo } from './duelo.js';
+import { duExtras, duAcaba, atenderDuelo } from './duelo.js';
 import { lunes } from './comunidad.js';
 import { sumaTest } from './nivel.js';
 import { enOpen } from './open.js';
@@ -182,7 +182,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
         const { results } = await db.prepare('SELECT ids FROM test_tandas WHERE pid = ?1 AND dia < ?2').bind(y.pid, semana).all(), antes = new Set(results.flatMap(x => JSON.parse(x.ids)));
         if ([...dadas].filter(id => !antes.has(id)).length + n > NUEVAS_SEMANA) { repasa = true; porTema = new Map([...porTema].map(([t, L]) => [t, L.filter(id => dadas.has(id) || antes.has(id) || id in v)])); }
       }
-      const ids = elegir({ tipo: b.tipo, temas, n, porTema, vistas: v, repaso: sim ? [] : await duRepaso(db, y, opo, fecha, indice, v), recientes: ultimas.filter((x, i) => x.dia === fecha || i === ultimas.length - 1).flatMap(x => JSON.parse(x.ids)), examen, nivel: indice.nivel }), [r, conteo] = await Promise.all(['SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))', 'SELECT * FROM test_conteo WHERE id IN (SELECT value FROM json_each(?1)) AND o0 + o1 + o2 + o3 >= 20'].map(s => db.prepare(s).bind(JSON.stringify(ids)).all()));
+      const ids = elegir({ tipo: b.tipo, temas, n, porTema, vistas: v, recientes: ultimas.filter((x, i) => x.dia === fecha || i === ultimas.length - 1).flatMap(x => JSON.parse(x.ids)), examen, nivel: indice.nivel }), [r, conteo] = await Promise.all(['SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))', 'SELECT * FROM test_conteo WHERE id IN (SELECT value FROM json_each(?1)) AND o0 + o1 + o2 + o3 >= 20'].map(s => db.prepare(s).bind(JSON.stringify(ids)).all()));
       const de = new Map(r.results.map(x => { const q = limpia(JSON.parse(x.j)); return [q.id, q]; })), van = ids.filter(id => de.has(id));
       if (!van.length) throw repasa ? new Fallo(429, `Esta semana ya has visto ${NUEVAS_SEMANA.toLocaleString('es-ES', { useGrouping: 'always' })} preguntas nuevas y de estos temas no tienes ninguna para repasar. Elige otros o espera unos días.`) : new Fallo(404, 'Todavía no hay preguntas de esos temas.');
       // El tope se vuelve a mirar en la misma orden que apunta la tanda: con muchas peticiones a la vez, todas habían leído la misma suma y pasaban.
@@ -191,7 +191,8 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       // av: por tema, cuántas claves ha acertado alguna vez y cuántas hay · cl: clave que aún no ha acertado · votos: cuántos marcaron cada opción, desde 20 respuestas.
       for (const x of conteo.results) if (de.has(x.id)) { const q = de.get(x.id); q.votos = [x.o0, x.o1, x.o2, x.o3].slice(0, q.o.length); }
       const av = {}, sabe = id => !!v[id]?.[2]; for (const id of van) { const q = de.get(id); if (indice.nivel.get(id) === 'clave' && !sabe(id)) q.cl = 1; if (!(q.t in av)) { const C = (indice.porTema.get(q.t) || []).filter(x => indice.nivel.get(x) === 'clave'); av[q.t] = [C.filter(sabe).length, C.length]; } }
-      return responder({ id: f.id, av, preguntas: van.map(id => de.get(id)), ...(repasa && { repasa }) });
+      const extra = sim || opo === 'psi' ? [] : await duExtras(db, y, opo, fecha, indice, limpia, { ids: van, temas, vistas: v });   // dos fallos de otros días, para el final
+      return responder({ id: f.id, av, ...(extra.length && { extra }), preguntas: van.map(id => de.get(id)), ...(repasa && { repasa }) });
     }
     if (ruta === '/acabar') {
       const f = Number.isInteger(b.id) && await db.prepare('SELECT * FROM test_tandas WHERE id = ?1 AND pid = ?2').bind(b.id, y.pid).first();
@@ -219,16 +220,17 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
         db.prepare("SELECT json_extract(p.value, '$.de') AS id FROM desempate, json_each(desempate.j) p WHERE semana < ?1").bind(lunes(fecha)).all()]);
       const hoy = g?.dia === fecha ? g.n : 0;
       if (!dueno && hoy + b.n > TOPE_RAP) throw new Fallo(429, 'Has llegado al máximo de rápidas de hoy. Mañana puedes seguir.');
-      const v = JSON.parse(g?.j || '{}'), pasadas = new Set(jugadas.results.map(x => x.id)), quiere = new Set(temas.length ? temas : TEMAS), porTema = new Map(), azar = Math.random;
-      for (const id of todas.results.flatMap(x => JSON.parse(x.ids))) { const t = tema.get(id); if (quiere.has(t) && (libre.has(id) || pasadas.has(id))) { if (!porTema.has(t)) porTema.set(t, []); porTema.get(t).push([id in v ? (v[id] ? 2 : b.peor === true ? -1 : 1) : 0, azar(), id]); } }
+      const v = JSON.parse(g?.j || '{}'), pasadas = new Set(jugadas.results.map(x => x.id)), quiere = new Set(temas.length ? temas : TEMAS), porTema = new Map(), azar = Math.random, mal = [];
+      for (const id of todas.results.flatMap(x => JSON.parse(x.ids))) { const t = tema.get(id); if (!libre.has(id) && !pasadas.has(id)) continue; if (v[id] === 0) mal.push([quiere.has(t) ? 0 : 1, azar(), id]); if (quiere.has(t)) { if (!porTema.has(t)) porTema.set(t, []); porTema.get(t).push([id in v ? (v[id] ? 2 : b.peor === true ? -1 : 1) : 0, azar(), id]); } }
       const colas = [...porTema.values()].map(L => L.sort((p, q) => p[0] - q[0] || p[1] - q[1])), ids = [];
       // Una de cada tema por vuelta; dentro de cada vuelta, los temas en orden distinto.
       while (ids.length < b.n && colas.some(L => L.length)) for (const L of colas.sort(() => azar() - .5)) if (L.length && ids.length < b.n) ids.push(L.shift()[2]);
       if (!ids.length) throw new Fallo(404, 'Todavía no hay rápidas de esos temas.');
-      const r = await db.prepare('SELECT id, j FROM rapidas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, x.j]));
+      const extra = mal.filter(x => !ids.includes(x[2])).sort((p, q) => p[0] - q[0] || p[1] - q[1]).slice(0, EXTRAS).map(x => x[2]);   // dos falladas antes, para el final; no cuentan en el resultado
+      const r = await db.prepare('SELECT id, j FROM rapidas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids.concat(extra))).all(), de = new Map(r.results.map(x => [x.id, x.j]));
       if (!await db.prepare(`INSERT INTO rap_vistas (pid, j, dia, n) VALUES (?1, '{}', ?2, ?3) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + excluded.n, dia = excluded.dia
         WHERE ?4 OR CASE WHEN dia = excluded.dia THEN n ELSE 0 END + excluded.n <= ?5 RETURNING n`).bind(y.pid, fecha, ids.length, dueno ? 1 : 0, TOPE_RAP).first()) throw new Fallo(429, 'Has llegado al máximo de rápidas de hoy. Mañana puedes seguir.');
-      return responder({ preguntas: await conPorque(db, ids.map(id => { const { q, o, c } = JSON.parse(de.get(id)); return { id, t: tema.get(id), q, o, c }; })) });
+      return responder({ preguntas: await conPorque(db, ids.concat(extra).map(id => { const { q, o, c } = JSON.parse(de.get(id)); return { id, t: tema.get(id), q, o, c, ...(extra.includes(id) && { ex: 1 }) }; })) });
     }
     if (ruta === '/rapidas/vistas') {
       const v = b.v && typeof b.v === 'object' && !Array.isArray(b.v) ? Object.entries(b.v) : [];
