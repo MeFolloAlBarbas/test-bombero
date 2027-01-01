@@ -62,6 +62,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`Con respuestas de hace más de 1 h que su dispositivo no ha mandado: ${viejas}.`);
     // Las de semanas anteriores, también sin ans.
     const viejos = Object.entries(p).flatMap(([pid, v]) => Object.keys(v.weeks || {}).filter(k => k !== M && v.weeks[k]?.ans).map(k => [new F.FieldPath('p', pid, 'weeks', k, 'ans'), F.FieldValue.delete()])).flat();
+    // Antes de que mande el servidor: a quién le bajaría o subiría la nota, y quién tiene más respuestas en su fila que en el servidor. Solo totales.
+    const S = cuentas(R, id => C.get(id), sab), dif = Object.entries(p).filter(([pid, v]) => { const w = v.weeks?.[M], s = S.get(pid); return (w?.resp || 0) !== (s?.[0] || 0) || w?.resp && w.neta !== Math.round((s[1] - 0.33 * s[2]) * 100) / 100; });
+    console.log(`Distintas entre la fila y el servidor: ${dif.length}; con más respuestas en la fila: ${dif.filter(([pid, v]) => (v.weeks?.[M]?.resp || 0) > (S.get(pid)?.[0] || 0)).length}; en el servidor y sin fila: ${[...S.keys()].filter(k => !p[k]).length}.`);
     if (process.argv[2] !== 'si') return;
     if (cambios.length || viejos.length) { t.update(ref, ...cambios.flatMap(([pid, , n]) => [new F.FieldPath('p', pid, 'weeks', M), n]), ...viejos); console.log('Corregidas.'); }
     // Lo único que se lee sin perfil: quién sigue en el ranking y su carta, sin nombres. Lo usa servidor/src/semana.js.

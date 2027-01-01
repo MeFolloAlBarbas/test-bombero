@@ -1243,9 +1243,11 @@ function rkSet(body){const {fs}=FS,{campos,nuevo}=RANKING.envio(PID,NAME,body.we
     throw e;
   })}
 function rkDel(pid){const {fs}=FS;return fs.updateDoc(rkRef(),new fs.FieldPath('p',pid),fs.deleteField()).catch(()=>{})}
+// El ranking lo cuenta el servidor (2/1/2027, servidor/src/clasificacion.js). Si no contesta, vale rk/todo, que se sigue escribiendo para las webs sin actualizar.
+const rkLista=p=>Object.entries(p||{}).map(([id,v])=>Ranking.fila(id,v)),rkTrae=async()=>{try{const L=rkLista((await servidorApi('/ranking',null,'')).p);if(L.length)return L}catch(e){}return rkFromAgg(await FS.fs.getDoc(rkRef()))};
 function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries(p).map(([id,v])=>Ranking.fila(id,v))}
-async function rkAll(){const {fs}=FS;
-  try{const L=rkFromAgg(await fs.getDoc(rkRef()));if(L.length)return rkAll.last=L}catch(e){}
+async function rkAll(){
+  try{const L=await rkTrae();if(L.length)return rkAll.last=L}catch(e){}
   // Si la lectura falla un momento, vale la última lista buena (la de esta visita o la copia del navegador).
   return rkAll.last||RK.docs}
 // El ranking se escribe como mucho una vez cada 2 minutos (y al salir o al abrir el ranking), no en cada respuesta.
@@ -2556,14 +2558,13 @@ function ranking(sel){
   if(!RK.unsub){
     if(RK.docs.length||localNow())drawRanking();else app.innerHTML=esq('Cargando ranking…','rk');
     const rkErr=()=>{if(RK.docs.length){stopRanking();return}app.innerHTML='<p class="empty" role="alert">No se ha podido cargar el ranking. Inténtalo de nuevo en un momento.</p><div class="nav" style="justify-content:center"><button class="btn" id="rkRetry">Reintentar</button></div>';stopRanking();document.getElementById('rkRetry').onclick=()=>ranking()};
-    // Una sola fuente (16/12): el documento único rk/todo. La colección antigua ranking/{pid} no se actualiza desde el 2/12 y,
-    // al usarse de respaldo, enseñaba otro ranking; ahora, si la lectura falla o viene vacía, se queda lo último bueno.
-    RK.unsub=FS.fs.onSnapshot(rkRef(),d=>{
-      const L=rkFromAgg(d);if(!L.length)return;
+    // Se pide al entrar y cada minuto mientras se mira.
+    const trae=()=>rkTrae().then(L=>{const s=JSON.stringify(L);if(!L.length||RK.unsub!==fin||s===trae.s)return;trae.s=s;
       RK.docs=L;rkAll.last=L;guardarCopiaRanking(L);cartasAdelanta();
       if(location.hash==='#ranking')drawRanking();
       fotos(marcaFotos(L)).then(()=>{if(location.hash==='#ranking')drawRanking()});
-    },rkErr);
+    },()=>{if(RK.unsub===fin)rkErr()}),cada=setInterval(()=>{if(!document.hidden)trae()},6e4),fin=()=>clearInterval(cada);
+    RK.unsub=fin;trae();
   }else drawRanking();
 }
 // st: cuántos aciertan y fallan cada pregunta, del servidor (/dia/resumen).
