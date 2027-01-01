@@ -14,14 +14,6 @@ const DIA=[
   ['Los dos primeros golpes, para coger el sitio','Encuentra el ángulo y ya no cambies el gesto.'],
   ['Vigila la marca, no el reloj','El tiempo se para cuando dices «fin». Si dudas, un golpe más.'],
   ['Si avanza poco, no subas más la maza','Mismo ritmo y baja más rápido.']];
-const FUENTES=[
-  ['Notas de los 263 aprobados de 2026','https://s4straining.com/notas-fisicas-bomberos-ayuntamiento-madrid-2025/'],
-  ['Un opositor cuenta su maza de octubre de 2026 (vídeo)','https://www.youtube.com/watch?v=TTeJ5PMC4p0'],
-  ['La técnica en la prueba de los bomberos de EE. UU. (vídeo, en inglés)','https://www.youtube.com/watch?v=3lx6h7To34M'],
-  ['Forma física y tiempo con la maza en 89 aspirantes (estudio)','https://pmc.ncbi.nlm.nih.gov/articles/PMC8625752/'],
-  ['Cómo cuidan la espalda los bomberos al empujar y tirar (estudio)','https://backfitpro.com/medical-scientific-articles/2006/[114]Lett,K.(2006)Pushing-and-pulling-Personal-mechanics-influence-spine-loads[Ergonomics].pdf'],
-  ['Músculos y carga lumbar en el swing con pesa rusa (estudio)','https://www.semanticscholar.org/paper/Kettlebell-Swing,-Snatch,-and-Bottoms-Up-Carry:-and-McGill-Marshall/c9f9b6f774741584868c5252f65387ba3a49a9ec'],
-  ['Qué entrenamiento sube la velocidad del golpe (revisión)','https://doi.org/10.1177/17479541251397649']];
 
 const NOCHE='--cu:#6d8387;--cu2:#46585c;--luz:#8ea3a6;--pan:#54696d;--bot:#34474c;--sue:#22343a;--ace:#8d9da2;--ace2:#5b6b70;--mus:#ff8038;--fu:#ffa468';
 const CSS=`.vg{--c1:var(--nvac);position:relative;max-width:720px;margin:0 auto;font:16px/1.5 var(--bt);--cu:#b4c2c4;--cu2:#8fa0a3;--luz:#cdd8d9;--pan:#6f8286;--bot:#3d4d50;--sue:#1f2a2c;--mus:#f0641e;--fu:#c2410c;--ace:#7c8b90;--ace2:#5f6d72;--mad:#c99c62;--cas:#e9b93a;--gu:#3b4a4c}:root[data-theme=dark] .vg{${NOCHE}}
@@ -43,7 +35,7 @@ const CSS=`.vg{--c1:var(--nvac);position:relative;max-width:720px;margin:0 auto;
 .vg-m{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.vg-m th,.vg-m td{padding:9px 2px;border-bottom:1px solid var(--line);text-align:right;font-size:15px}.vg-m th:first-child{width:25%;text-align:left;font-weight:400;color:var(--mut)}.vg-m thead th{font:700 23px/1 var(--bc);color:var(--ink)}.vg-m thead th:first-child{font:400 15px var(--bt);color:var(--mut)}
 .vg-rit{display:grid;grid-template-columns:repeat(3,1fr);margin:0;border-bottom:1px solid var(--line)}.vg-rit div{padding:14px 4px;text-align:center}.vg-rit div+div{border-left:1px solid var(--line)}.vg-rit dt{font-size:14.5px;color:var(--mut)}.vg-rit dd{margin:0;font:800 34px/1 var(--bc);font-variant-numeric:tabular-nums}.vg-rit dd small{font-size:.55em;font-weight:700}.vg-rel{position:absolute;right:16px;top:12px;font:800 38px/1 var(--bc);font-variant-numeric:tabular-nums}
 .vg-m .me{background:var(--nvacb)}
-.vg-nt{margin:18px 0 0;font-size:15px;color:var(--mut)}.vg details{margin:36px 0 0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}.vg summary{display:flex;align-items:center;min-height:52px;padding:0;color:var(--mut);font:500 15.5px var(--bt);cursor:pointer;list-style:none}.vg summary::-webkit-details-marker{display:none}.vg summary::after{content:'';width:8px;height:8px;margin:0 6px 4px auto;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}.vg details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}.vg details a{display:flex;align-items:center;min-height:44px;color:var(--nvac);font-size:15.5px;line-height:1.3}
+.vg-nt{margin:18px 0 0;font-size:15px;color:var(--mut)}
 @media(min-width:700px){.vg-lam text{font-size:8.5px}.vg-lam .gr text{font-size:9.5px}.vg-l .ej{width:132px;height:132px}}
 @media(max-width:360px){.vg-t>div{grid-template-columns:84px 1fr}.vg-b li{grid-template-columns:88px 1fr 56px}.vg-m th,.vg-m td{font-size:13.5px}.vg-f button{font-size:15px}}`;
 // Las dos formas de llegar a la placa, de cerca.
@@ -103,7 +95,7 @@ export function crear(h){
     <h3>El caucho se come el golpe</h3><p>Es lo que la ha hecho tan dura, y las bases nuevas lo dejan fijo: EPDM de 1 cm en cada punta. El mismo golpe, contra las dos.</p><div class="vg-2" id="vgR"><div><div class="vg-lam"><svg viewBox="0 -24 160 136" aria-hidden="true">${rebote(0)}</svg>${PLAY('Repetir el golpe').replace('vg-pl','vg-pl der')}</div><p><b>Acero</b>La maza rebota: empuja más y te ayuda a subirla</p></div><div><div class="vg-lam"><svg viewBox="0 -24 160 136" aria-hidden="true">${rebote(1)}</svg></div><p><b>Caucho</b>Se hunde y casi no rebota: avanza menos y los 5 kg los subes tú</p></div></div>
     ${lista([['No esperes el rebote','Súbela con la cadera desde el primer golpe'],['Pega con toda la cara','De canto, el caucho se hunde en un punto y se traga mucho más'],['Muchos golpes y todos iguales','Cuenta lo que avanza en cada segundo, no en cada golpe']])}
     <h3>Se compensa con velocidad</h3><p>Cuánto más rápido hay que bajar la maza para recuperar lo que se come. Sale de la cadera, no de levantarla más.</p>${barras([20,33,50].map(p=>['Pierde '+p+' %',compensa(p),41]))}
-    <h3>Plana, siempre</h3><p>Se oye: plana suena seco; de canto, a roce.</p><div class="vg-2"><div><div class="vg-lam">${contacto()}</div><p><b>Plana</b>Toda la cara empuja y la viga sale recta</p></div><div><div class="vg-lam">${contacto(1)}</div><p><b>De canto</b>La maza gira, la viga se tuerce y roza el carril</p></div></div>${fuentes()}`}
+    <h3>Plana, siempre</h3><p>Se oye: plana suena seco; de canto, a roce.</p><div class="vg-2"><div><div class="vg-lam">${contacto()}</div><p><b>Plana</b>Toda la cara empuja y la viga sale recta</p></div><div><div class="vg-lam">${contacto(1)}</div><p><b>De canto</b>La maza gira, la viga se tuerce y roza el carril</p></div></div>`}
   function ataTecnica(){const s=$('.vg-d'),fondo=`<path class="q" d="${papel}"/>`,carril='<rect x="0" y="226" width="360" height="10" fill="var(--ace2)"/><path fill="var(--line)" d="M0 236h360v1.500H0z"/>';let u=PARADA[fase];   // golpes dados y por dónde va el siguiente
     const pon=(v,q)=>{u=v;const x=estado(v);let m='';for(let k=(x.d*(Math.floor(v)+x.paso))%10-10;k<380;k+=10)m+=`M${k.toFixed(1)} 229v3.500`;s.innerHTML=fondo+golpe(x,undefined,'',!q)+carril+`<path d="${m}" stroke="var(--surf)" opacity=".7"/>`+(q?COTAS[fase]():'')};
     const ponMal=(k,q)=>{const a=estado(u),b=ERRORES[fase],c=CARA-a.av+a.d*a.paso,z=(m,n)=>m+(n-m)*k,act={};for(const g of new Set([...Object.keys(a.act),...Object.keys(b.act)]))act[g]=z(a.act[g]||0,b.act[g]||0);s.innerHTML=fondo+golpe({p:a.p.map((v,i)=>z(v,b.p[i])),act,pies:a.pies.map(q=>q.map(v=>z(v,0)))},z(c,b.cara))+carril+(q?`<g class="mal">${COTAS_MAL[fase]()}</g>`:'')};
@@ -135,7 +127,7 @@ export function crear(h){
     <p class="vg-nt">En octubre de 2026, los 263 aprobados sacaron de media un <b style="color:var(--ink)">6,30</b>: la peor de todas las pruebas. Nadie sacó un 10.</p>
     <h3>Dónde pegar</h3><p>Al centro de la placa. Los tablones de los pies cambian la altura a la que te queda.</p><div class="vg-lam">${seccion()}</div>
     <h3>Ese día</h3><p>La haces justo después de los sacos, con un solo intento. El sentido lo elige el tribunal.</p>${lista(DIA)}
-    <h3>Te eliminan por</h3><p>Pegar fuera de la placa no elimina.</p>${lista(FUERA)}${fuentes()}`}
+    <h3>Te eliminan por</h3><p>Pegar fuera de la placa no elimina.</p>${lista(FUERA)}`}
   function ataExamen(){const s=$('#vgS'),rel=$('.vg-rel'),X=112;
     // k golpes dados y u, por dónde va el siguiente. La viga y la persona avanzan juntas sobre el carril, que no se mueve.
     const pon=(k,u,d,t)=>{const x=estado(k+u,d),b=-((k-1)*d+d*x.paso);s.innerHTML=`<g transform="translate(${(X+b).toFixed(1)} 0)">${golpe(x,undefined,'',t>0&&t<tiempo())}</g><rect x="8" y="226" width="414" height="10" fill="var(--ace2)"/><path class="c" stroke-width="1.500" d="M${X+CARA} 222v20M${X+CARA-200} 222v20"/><text x="${X+CARA}" y="253" text-anchor="middle">Inicio</text><text x="${X+CARA-200}" y="253" text-anchor="middle">Fin</text>`;rel.textContent=seg(t).replace(/^(\d+)$/,'$1,0')+' s'};
@@ -144,5 +136,4 @@ export function crear(h){
     $$('[data-t]').forEach(b=>b.onclick=()=>{nota=[5,7,10][b.dataset.t];cambia()});$$('[data-q]').forEach(b=>b.onclick=()=>{quien=+b.dataset.q+1;cambia()});
     $('.vg-pl').onclick=()=>{const T=tiempo(),r=ritmo(T),ciclo=T/(r.n-.42);let dado=0;const f=t=>{const q=.62+t/ciclo,k=Math.min(r.n,Math.floor(q));if(k>dado){dado=k;navigator.vibrate?.(12)}pon(k,k===r.n?Math.min(.3,q-k):q%1,r.cm,Math.min(T,t))};
       if(quieto())return f(T);mueve('s',T*1000,p=>f(p*T))}}
-  const fuentes=()=>`<details><summary>De dónde sale</summary><p class="vg-nt" style="margin:0 0 6px">La prueba, las medidas y las notas, de las bases del 18/12/2026 (BOAM 10.276, anexo IV).</p>${FUENTES.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}<p class="vg-nt">El peso de la viga, las alturas, los golpes de cada nota y los porcentajes son cálculos con esas medidas. El plan es una propuesta de entrenamiento: no está probado con opositores.</p></details>`;
   return {abrir}}
