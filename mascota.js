@@ -71,14 +71,14 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
   const suelta=()=>clearTimeout(dedo);b.onpointerdown=()=>{larga=false;if(s)dedo=setTimeout(()=>{larga=true;ficha()},500)};b.onpointerup=b.onpointercancel=b.onpointerleave=suelta;b.oncontextmenu=e=>e.preventDefault();
   // Mientras no lo abras, huevo, del color de su rareza: se mece de vez en cuando y se rompe al tocarlo.
   function arranca(){
-    if(!guarda||m.abierto===2)return empieza();
+    if(!guarda||m.abierto===3)return empieza();
     const fila=RAREZA[m.a],tono=RAREZAS[fila][1],trozo=p=>{const t=document.createElement('b');Object.assign(t.style,{backgroundImage:`url(${img}huevo.webp)`,backgroundSize:`${HW*6}px ${HH*4}px`,backgroundPosition:`${-p*HW}px ${-fila*HH}px`});return t};
     b.innerHTML='';const v=document.createElement('div'),c=trozo(0);v.className='h';v.append(c);b.append(v);b.setAttribute('aria-label','Un huevo: tócalo para abrirlo');
     const gira=g=>g.map(n=>({transform:`rotate(${n}deg)`})),ve=p=>{c.style.backgroundPosition=`${-p*HW}px ${-fila*HH}px`},luz=n=>`drop-shadow(0 0 ${n}px ${tono})`;
     const ani=(e,f,o)=>e.animate(f,{fill:'forwards',...o}).finished;
     if(!quieto)v.animate(gira([0,0,0,0,-7,7,-4,4,0]),{duration:2800,iterations:Infinity});
     b.onclick=async()=>{b.onclick=null;v.getAnimations().forEach(x=>x.cancel());
-      const abre=()=>{m={...m,abierto:2};guarda(m);b.onclick=toca;come=true;empieza()};
+      const abre=()=>{m={...m,abierto:3};guarda(m);b.onclick=toca;come=true;empieza()};
       if(quieto)return abre();
       const vibra=n=>{try{navigator.vibrate?.(n)}catch(e){}},tiembla=(g,ms)=>ani(v,gira([0,-g,g,-g,g,-g/2,0]),{duration:ms});
       try{
