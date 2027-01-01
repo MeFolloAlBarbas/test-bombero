@@ -1,7 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {answerCard,pasoTras,previewAnswers,dueFromInterval,localDayKey,instantForDayStart,DAY_MS,classifyCard} from '../monkey/core.js';
 
-test('primer aprendizaje: 15 min, 12 h, 1 d',()=>{const p=previewAnswers({phase:'new'});assert.deepEqual(p.map(x=>x.intervalMs),[900000,43200000,DAY_MS]);});
+test('primer aprendizaje: 15 min, 1 d, 2 d; tras «Otra vez», 12 h y 1 d',()=>{assert.deepEqual(previewAnswers({phase:'new'}).map(x=>x.intervalMs),[900000,DAY_MS,2*DAY_MS]);
+  const otra=answerCard({phase:'new'},'again').card;assert.deepEqual(previewAnswers(otra).map(x=>x.intervalMs),[900000,43200000,DAY_MS]);});
 test('intervalos de días vencen a medianoche local',()=>{const start=Date.UTC(2026,10,6,14,30);const r=dueFromInterval(start,DAY_MS,{0:0,1:1,2:1,3:1,4:1,5:1,6:1},'Europe/Madrid');assert.equal(r.dueDay,'2026-11-07');assert.equal(r.dueAt,instantForDayStart('2026-11-07','Europe/Madrid'));});
 test('calendario omite domingo descanso',()=>{const start=Date.UTC(2026,10,7,14);const r=dueFromInterval(start,DAY_MS,{0:0,1:1,2:1,3:1,4:1,5:1,6:1},'Europe/Madrid');assert.equal(r.dueDay,'2026-11-09');});
 test('contadores excluyen suspendidas, huérfanas y conflictos',()=>{const cards=[{id:'1',deckId:'a',phase:'new'},{id:'2',deckId:'b',phase:'learning'},{id:'3',deckId:'b',phase:'review',nominalInterval:16},{id:'4',deckId:'b',phase:'review',suspended:true},{id:'5',deckId:'b',phase:'new',orphan:true}];assert.deepEqual(cards.map(c=>classifyCard(c)),['new','learning','review',null,null]);});
@@ -38,10 +39,10 @@ function escalera(notas,extra={}){
 
 
 const cada={week:{1:1,2:1,3:1,4:1,5:1,6:1,0:1},timezone:'Europe/Madrid'};
-test('v13: siempre «Bien», 1, 2, 3, 5, 8, 12 y el máximo; con un máximo mayor sigue creciendo',()=>{
-  const {out,c}=escalera(Array(8).fill('good'));assert.deepEqual(out,[1,2,3,5,8,12,16,16]);assert.equal(c.phase,'review');assert.ok(c.fsrsS>16&&c.fsrsD>=1);
+test('v15: siempre «Bien», 2, 3, 5, 8, 12 y el máximo; con un máximo mayor sigue creciendo',()=>{
+  const {out,c}=escalera(Array(8).fill('good'));assert.deepEqual(out,[2,3,5,8,12,16,16,16]);assert.equal(c.phase,'review');assert.ok(c.fsrsS>16&&c.fsrsD>=1);
   let x={id:'x',phase:'new'},t=Date.UTC(2027,0,4,9);const L=[];for(let i=0;i<10;i++){const r=answerCard(x,'good',t,{...cada,maxInterval:30});x=r.card;L.push(Math.round(r.intervalMs/DAY_MS));t=x.dueAt;}
-  assert.deepEqual(L,[1,2,3,5,8,12,17,23,30,30]);
+  assert.deepEqual(L,[2,3,5,8,12,17,23,30,30,30]);
 });
 test('v13: una tarjeta que cuesta sube más despacio que una que se sabe',()=>{
   const facil=escalera(Array(7).fill('good')).out,dificil=escalera(['again','good','again','good','good','again','good','good','again','good','good','good','good','good']).out;

@@ -1,4 +1,6 @@
-export const ALGORITHM_VERSION = 14;
+export const ALGORITHM_VERSION = 15;
+// v15 (1/1/2027, Pedro): la primera respuesta a una nueva da 15 min, 1 día («Difícil») y 2 días («Bien»); antes, 15 min, 12 h y 1 día. Son los
+// días que FSRS calcula que aguanta. Si primero fue «Otra vez», sigue como antes (12 h o 1 día). Ninguna fecha puesta se mueve.
 // v14 (23/12, Pedro: «no quiero que haya saltos tan grandes de repente»): «Bien» sube un solo paso desde el plazo que tenía, aunque se acierte con
 // retraso (antes, una de 2 días acertada a los 10 saltaba a 12; ahora, a 3). El retraso sí cuenta en la memoria. Ninguna fecha puesta se mueve.
 // v13 (22/12, Pedro): un solo método. Monkey y FSRS se unen: la memoria de cada tarjeta (fsrsS, días que aguanta; fsrsD, lo difícil que es)
@@ -163,8 +165,8 @@ export function answerCard(card,grade,answeredAt=Date.now(),config={}){
     // Un paso más que el plazo que tenía. Tras un fallo, como mucho lo que tenía.
     const freno=fromPhase==='relearning'?congelado:ant?pasoTras(ant,MAX):1;
     const segunMemoria=nota=>fsrsInterval(trasNota(nota),RETENCION,MAX);
-    const bien=nueva?1:Math.max(ant,Math.min(freno,segunMemoria(3)));
-    n=g===3?bien:nueva?0:Math.min(ant||bien-1,bien-1,segunMemoria(2));
+    const bien=nueva?2:Math.max(ant,Math.min(freno,segunMemoria(3)));
+    n=g===3?bien:nueva?1:Math.min(ant||bien-1,bien-1,segunMemoria(2));
     c.frozenInterval=null;c.phase=n?'review':'learning';intervalMs=n?n*DAY_MS:MEDIO_DIA;}
   c.nominalInterval=n;
   c.calendarConfigVersion=cfg.calendarConfigVersion||c.calendarConfigVersion||1;
