@@ -15,7 +15,7 @@ export function entra(m,hoy,azar=Math.random){
 }
 const CSS=`.msc{position:absolute;left:0;bottom:0;border:0;pointer-events:auto;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform-origin:50% 100%;zoom:max(.65,var(--k,1))}
 .msc i{display:block;background-repeat:no-repeat;transform-origin:50% 100%}
-.msc .h{position:relative;width:48px;height:58.67px;transform-origin:50% 100%}.msc .h b{position:absolute;inset:0;background-repeat:no-repeat}.msc .h u{position:absolute;left:21px;top:30px;width:6px;height:6px}
+.msc>u{position:absolute;width:6px;height:5px;border-radius:50%;background:#77858c;box-shadow:-3px -3px 0 -1px #cfe4f0,3px -3px 0 -1px #cfe4f0;pointer-events:none}.msc .h{position:relative;width:48px;height:58.67px;transform-origin:50% 100%}.msc .h b{position:absolute;inset:0;background-repeat:no-repeat}.msc .h u{position:absolute;left:21px;top:30px;width:6px;height:6px}
 .msc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .msc-f{width:min(320px,calc(100% - 40px));box-sizing:border-box;padding:20px;border:3px solid var(--r);box-shadow:0 0 28px -6px var(--r);border-radius:24px;background:var(--bg,#0f1514);color:var(--ink,#eef3f1);text-align:center;font-family:var(--bt,system-ui)}
 .msc-f::backdrop{background:#000a}.msc-f i{display:block;margin:0 auto;background-repeat:no-repeat}
@@ -30,7 +30,7 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
   if(!document.getElementById('msc-css'))document.head.insertAdjacentHTML('beforeend',`<style id="msc-css">${CSS}</style>`);
   const [nombre,w,h]=ANIMALES[m.a],e=etapa(m.d),k=TAM[e]/3,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const b=document.createElement('button');b.type='button';b.className='msc';
-  let s,x=0,dir=1,fin=0,ocupada=false,vivo=true,ultimo=Date.now(),T;
+  let s,x=0,dir=1,fin=0,turno=0,ocupada=false,saltando=false,vivo=true,ultimo=Date.now(),T;
   const pose=n=>{s.style.backgroundPosition=`${-n*w*k}px 0`};
   const mira=()=>{b.style.transform=`translateX(${x}px)`;if(s)s.style.transform=dir<0?'scaleX(-1)':''};
   const anim=(f,ms,o)=>quieto?Promise.resolve():s.animate(f,{duration:ms,...o}).finished.catch(()=>{});
@@ -48,25 +48,36 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
   }
   // si Hoy no cabe, se queda en la esquina, sin moverse por encima de lo que hay
   const justo=()=>document.documentElement.scrollHeight>innerHeight+1;
-  const sentado=()=>{pose(0);s.getAnimations().forEach(a=>a.cancel());const t=dir<0?'scaleX(-1) ':'';anim([{transform:t+'scaleY(1)'},{transform:t+'scaleY(1.025)'},{transform:t+'scaleY(1)'}],2600,{iterations:Infinity})};
+  const sentado=()=>{pose(0);s.getAnimations().forEach(a=>a.cancel());const t=dir<0?'scaleX(-1) ':'';anim([{transform:t+'scale(1,1)'},{transform:t+'scale(.98,1.06)'},{transform:t+'scale(1,1)'}],1900,{iterations:Infinity,easing:'ease-in-out'})};
+  // La rana caza: llega una mosca, la mira agazapada y la atrapa con la lengua (el dibujo 5 ya trae la mosca en la punta).
+  async function mosca(sigue){
+    const f=document.createElement('u'),px=(dir<0?.09:.91)*w*k-3,py=.43*h*k-2;f.style.left=px+'px';f.style.top=py+'px';b.append(f);pose(1);
+    const vuela=(pasos,ms)=>f.animate(pasos.map(([a,c])=>({transform:`translate(${a*dir}px,${c}px)`})),{duration:ms,fill:'forwards'}).finished.catch(()=>{});
+    await vuela([[34,-34],[20,-40],[27,-18],[8,-24],[14,-6],[0,-12],[5,2],[0,0]],1700);
+    f.remove();if(!sigue())return;pose(5);await espera(650);if(sigue())pose(0);
+  }
   async function hace(q){
-    if(ocupada||!vivo)return;ocupada=true;s.getAnimations().forEach(a=>a.cancel());mira();
+    // un toque corta lo que esté haciendo: si no, con tanto movimiento muchos toques se perderían
+    if(!vivo||saltando||(ocupada&&q!=='toca'))return;const yo=++turno,sigue=()=>vivo&&yo===turno;ocupada=true;s.getAnimations().forEach(a=>a.cancel());b.querySelector(':scope>u')?.remove();mira();
     const t=dir<0?'scaleX(-1) ':'',tiembla=()=>anim([0,-2,2,-2,2,0].map(v=>({transform:`translateX(${v}px) ${t}`})),600);
     if(q==='come'){pose(5);await espera(2600)}
     else if(q==='zarpazo'){pose(3);await espera(700)}
     else if(q==='ruge'){pose(4);await tiembla();await espera(500)}
-    else if(q==='toca'){
+    else if(q==='toca'){saltando=true;
       const tope=justo()?0:Math.max(0,b.parentNode.clientWidth-b.offsetWidth),de=x;dir=-dir;
       if(tope&&(x+dir*44<0||x+dir*44>tope))dir=-dir;x=Math.max(0,Math.min(tope,x+dir*44));mira();pose(2);
       if(!quieto)await b.animate([{transform:`translate(${de}px,0)`},{transform:`translate(${(de+x)/2}px,-26px)`},{transform:`translate(${x}px,0)`}],{duration:460,easing:'ease-in-out'}).finished.catch(()=>{});
-      pose(4);await anim([0,-2,2,-2,2,0].map(v=>({transform:`translateX(${v}px) ${dir<0?'scaleX(-1)':''}`})),600)}
+      pose(4);await anim([0,-2,2,-2,2,0].map(v=>({transform:`translateX(${v}px) ${dir<0?'scaleX(-1)':''}`})),600);saltando=false}
+    else if(q==='croa'){for(let i=0;i<3&&sigue();i++){pose(4);await anim([{transform:t+'scale(1)'},{transform:t+'scale(1.05,.97)'},{transform:t+'scale(1)'}],320);if(sigue()){pose(0);await espera(140)}}}
+    else if(q==='gira'){dir=-dir;mira();pose(6);await espera(900)}
+    else if(q==='mosca')await mosca(sigue)
     else if(q==='duerme'){pose(7);return void(ocupada=false)}
-    ocupada=false;sentado();
+    if(!sigue())return;ocupada=false;sentado();
   }
-  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada){if(justo()&&x){x=0;mira()}if(Date.now()-ultimo>6e4)hace('duerme');else{const r=Math.random();hace(r<.5?'zarpazo':'ruge')}}ciclo()},7000+Math.random()*8000)}
+  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada){if(justo()&&x){x=0;mira()}const r=Math.random();if(Date.now()-ultimo>18e4)hace('duerme');else if(m.a==='rana')hace(r<.4?'croa':r<.7?'mosca':r<.85?'gira':'zarpazo');else hace(r<.5?'zarpazo':'ruge')}ciclo()},3500+Math.random()*3500)}
   let nacido=false;
   const empieza=()=>{nacido=true;nace();if(come&&!guarda)hace('come');else sentado();if(!quieto)ciclo()};
-  let larga=false,dedo;const toca=()=>{ultimo=Date.now();if(larga){larga=false;return}if(s&&!ocupada)hace('toca')};b.onclick=toca;
+  let larga=false,dedo;const toca=()=>{ultimo=Date.now();if(larga){larga=false;return}if(s)hace('toca')};b.onclick=toca;
   // Mantener pulsado abre la ficha.
   const suelta=()=>clearTimeout(dedo);b.onpointerdown=()=>{larga=false;if(s)dedo=setTimeout(()=>{larga=true;ficha()},500)};b.onpointerup=b.onpointercancel=b.onpointerleave=suelta;b.oncontextmenu=e=>e.preventDefault();
   // Mientras no lo abras, huevo, del color de su rareza: se mece de vez en cuando y se rompe al tocarlo.
