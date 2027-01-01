@@ -146,10 +146,10 @@ export function crear(h){
   const RAP=()=>RP.qs[RP.cola[0]],bien=()=>RP.qs.filter(q=>RP.v[q.id]===1).length;
   function otra(){if(!RP.cola.length)return finRap();RP.ya=null;RP.ord=baraja();pintaRap();scrollTo(0,0)}
   // Se puede ir atrás (solo para mirar), y adelante sin contestar deja la pregunta en blanco: no se apunta como vista (Pedro, 1/1/2027).
-  const porque=q=>{if(!q.porque&&!q.rec&&!q.ojo)return '';return `<details class="tt-pq"><summary>Ver por qué</summary>${q.rec?`<p class="rec">${q.rec}</p>`:''}${q.porque?`<p>${q.porque}</p>`:''}${q.ojo?`<div><h4>Ojo</h4>${q.ojo}</div>`:''}</details>`};
+  const porque=q=>{if(!q.porque&&!q.rec)return '';return `<details class="tt-pq"><summary>Ver por qué</summary>${q.rec?`<p class="rec">${q.rec}</p>`:''}${q.porque?`<p>${q.porque}</p>`:''}</details>`};
   const avisa=q=>RP.demo?'':`<button type="button" class="tt-av" data-av="${q.id}">Avisar de un error</button>`;
   const ataAvisos=()=>$$('[data-av]').forEach(b=>b.onclick=e=>{e.stopPropagation();h.avisar(RP.qs.find(q=>q.id===+b.dataset.av))});
-  function pintaRap(){const w=RP.atras?RP.hist[RP.hist.length-RP.atras]:null,q=w?w.q:RAP(),n=RP.qs.length,hechas=RP.hist.length-RP.atras+1,ya=!!w||RP.ya!==null,marca=w?w.o:RP.ya,ord=w?w.ord:RP.ord;
+  function pintaRap(){const w=RP.atras?RP.hist[RP.hist.length-RP.atras]:null,q=w?w.q:RAP(),n=RP.qs.length,hechas=w?RP.hist.length-RP.atras+1:RP.hist.length,ya=!!w||RP.ya!==null,marca=w?w.o:RP.ya,ord=w?w.ord:RP.ord;
     raiz(`<div class="tt-q"><div class="tt-rt"><span class="tt-ri"><button type="button" id="ttX" aria-label="Salir">${X}</button>${RP.hist.length>RP.atras?`<button type="button" id="ttAn" aria-label="Pregunta anterior">${IZ}</button>`:''}</span><b aria-label="${hechas} de ${n}">${hechas} <span>/ ${n}</span></b><span class="tt-ri d"><button type="button" id="ttSg" aria-label="${ya?'Siguiente':'Dejar en blanco'}">${DE}</button></span></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
       <div class="tt-en"><p class="enun">${esc(q.q)}${w?h.nota(q):''}</p></div><div class="tt-op" id="ttOp">${ord.map((o,k)=>`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===marca?' koc':''):''}" data-o="${o}" ${ya?'aria-disabled="true"':''}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
       ${w?porque(q)+avisa(q):''}<p class="sr" role="status">${ya?(marca===q.c?'Correcta':'La buena es '+esc(q.o[q.c])):''}</p></div>`,'ra');document.body.classList.add('tt-r');

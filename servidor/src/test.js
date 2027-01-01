@@ -72,7 +72,7 @@ function conNuevos(temas, F, n) {
 }
 // El porqué de cada rápida es el de su pregunta del banco, que tiene el mismo id (Pedro, 1/1/2027). Solo viaja con la rápida, que ya lleva la respuesta.
 async function conPorque(db, L) {
-  const r = await db.prepare("SELECT id, json_extract(j, '$.rec') AS rec, json_extract(j, '$.porque') AS porque, json_extract(j, '$.ojo') AS ojo FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))").bind(JSON.stringify(L.map(q => q.id))).all();
+  const r = await db.prepare("SELECT id, json_extract(j, '$.rec') AS rec, json_extract(j, '$.porque') AS porque FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))").bind(JSON.stringify(L.map(q => q.id))).all();
   const de = new Map(r.results.map(({ id, ...x }) => [id, x]));
   return L.map(q => ({ ...q, ...de.get(q.id) }));
 }

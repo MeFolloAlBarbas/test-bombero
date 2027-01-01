@@ -130,7 +130,7 @@ test('servidor: las rápidas no adelantan Hoy ni el desempate; primero las nueva
   const res=n=>({de:n}),de=[...sq.prepare("SELECT id FROM preguntas WHERE json_extract(j,'$.t')='EPI'").all()].map(x=>x.id),R=de.filter(x=>reservada({id:x})),L=de.filter(x=>!reservada({id:x}));
   sq.prepare('INSERT INTO desempate VALUES (?,?)').run('2026-12-07',JSON.stringify([res(R[0])]));sq.prepare('INSERT INTO desempate VALUES (?,?)').run('2026-12-14',JSON.stringify([res(R[1])]));
   const T=AHORA,r=await pide(9,'/rapidas',{temas:['EPI'],n:50},T);assert.deepEqual(new Set(ids(r)),new Set([...L,R[0]]),'de la reserva, solo la de una semana ya jugada');
-  assert.deepEqual(Object.keys(r.preguntas[0]).sort(),['c','id','o','ojo','porque','q','rec','t']);assert.ok(r.preguntas.every(q=>q.t==='EPI'));
+  assert.deepEqual(Object.keys(r.preguntas[0]).sort(),['c','id','o','porque','q','rec','t']);assert.ok(r.preguntas.every(q=>q.t==='EPI'));
   await pide(9,'/rapidas/vistas',{v:Object.fromEntries(L.map((x,i)=>[x,i<3?0:1]))});const s=ids(await pide(9,'/rapidas',{temas:['EPI'],n:25},T));assert.equal(s[0],R[0],'la nueva, primero');assert.deepEqual(new Set(s.slice(1,4)),new Set(L.slice(0,3)),'después, las falladas');
   const p=ids(await pide(9,'/rapidas',{temas:['EPI'],n:25,peor:true},T));assert.deepEqual(new Set(p.slice(0,3)),new Set(L.slice(0,3)),'en «Lo que peor llevas», las falladas delante');assert.equal(p[3],R[0]);
   assert.deepEqual((await pide(9,'','',T)).rap,{EPI:[L.length-3,L.length]},'los aciertos de rápidas, por temas');
