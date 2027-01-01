@@ -1935,7 +1935,7 @@ function opoTransicion(nombre,cambia){
 // Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo; uno de Asturias, Asturias.
 function syncOpoFromHash(h){
   const tol=opoDeHash(h);
-  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='racha'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='desempate'||h==='practica'||h==='pregunta';
+  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='racha'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='desempate'||h==='practica'||h==='pregunta'||h==='fallos';
   const want=tol?tol:madrid?'madrid':OPOID;
   if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
 }
@@ -2044,7 +2044,7 @@ function render(){
   if(!h.startsWith('ranking'))RK.vista=0;
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
-  if(h==='hoy'||h==='inicio'||!h)home();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='duelo')duelo();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='hacienda')hacienda();else if(h==='desempate')desempate();else if(h==='practica')practica();else if(h==='pregunta')preguntaSuelta();else home();
+  if(h==='hoy'||h==='inicio'||!h)home();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='fallos')cazaFallos();else if(h==='duelo')duelo();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='hacienda')hacienda();else if(h==='desempate')desempate();else if(h==='practica')practica();else if(h==='pregunta')preguntaSuelta();else home();
   traeNotas();paintTabs();pintaLlama();if(h!=='hacienda'&&h!=='admin'&&h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='pregunta'&&h!=='duelo'&&!document.querySelector('dialog.prot[open]'))showMaquina()
 }
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
@@ -2458,9 +2458,12 @@ let MSC=null;
 async function ponMascota(){try{if(!MSC)MSC=import('./mascota.js?v='+APPV).then(({mascota})=>{let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
     return mascota({m:m?.a==='rana'?m:{a:'rana',d:1},img:'img/mascota/',datos:datosMascota,guarda:x=>{try{localStorage.setItem('bm-mascota',JSON.stringify(x))}catch(e){}}})});
   const p=await MSC,e=document.getElementById('msc');if(e&&!e.firstChild)p.pon(e)}catch(e){MSC=null;console.error(e)}}
-// Lo que vigila su animal. La rana, que caza moscas, tus fallos de Hoy; cada uno de los demás tendrá lo suyo.
-function datosMascota(){const n=S.fallos.length;
-  return {vigila:'Vigila tus fallos',cifra:n,que:n===1?'fallo de Hoy sin acertar':'fallos de Hoy sin acertar',consejo:n?'Cuando te los proponga, no los dejes pasar: son los puntos que tienes más cerca.':'Ninguno pendiente. Sigue así.'}}
+// Lo que vigila su animal. La rana, que caza moscas, tus fallos de Hoy, y te pone a cazarlos; cada uno de los demás tendrá lo suyo.
+const porCazar=()=>S.fallos.map(byId).filter(q=>q&&!Dia.sinSolucion(q));
+function datosMascota(){const n=porCazar().length;
+  return {vigila:'Vigila tus fallos',cifra:n,que:n===1?'fallo de Hoy sin acertar':'fallos de Hoy sin acertar',consejo:n?'Son los puntos que tienes más cerca.':'Ninguno pendiente. Sigue así.',...(n&&{boton:n>5?'Cazar 5':n===1?'Cazarlo':'Cazarlos',hacer:()=>go('fallos')})}}
+// #fallos: de cinco en cinco, barajados. El que aciertas deja de contar.
+function cazaFallos(){const qs=aPrueba()?porCazar():[];if(!qs.length)return go('inicio');start('caza',qs.sort(()=>Math.random()-.5).slice(0,5))}
 // Inicio sin barra de desplazamiento (10/12): si no cabe, se compacta poco a poco (--k de 1 a 0,45) hasta que quepa en la pantalla
 function encajarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';let k=1;w.style.setProperty('--k',k);
   const de=document.documentElement;while(de.scrollHeight>innerHeight+1&&k>.45){k=Math.round((k-.05)*100)/100;w.style.setProperty('--k',k)}
@@ -3482,13 +3485,13 @@ function answerYa(o,ent,del){
     if(run.sab)marcarSabotaje(run.sab,q.id,blank?'bl':run.escFail?'esc':ok?'ok':'ko');
     apuntaFiesta(k);
   }
-  const suelta=run.mode==='suelta';if(suelta){canal('responde');lsSet('muestra',madrid().key)}
+  const suelta=run.mode==='suelta',caza=run.mode==='caza',mas=caza&&run.i+1<run.qs.length;if(suelta){canal('responde');lsSet('muestra',madrid().key)}
   if(!blank&&!suelta)record(q,ok);
-  save();if(run.mode==='dia')flushCloud();
-  const pts=suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
+  save();if(run.mode==='dia'||caza)flushCloud();
+  const pts=caza?blank?'En blanco':ok?'Cazado':'Se te ha escapado':suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   pintaResp(q,o,{texto:pts,res:run.escFail?chu(`<strong>El escudo te ha salvado</strong>. ${pts}`,'manc','sola'):undefined,
-    votos:els=>{if(!suelta)(run.mode==='dia'&&!blank?votar(q.id,o):Promise.resolve()).finally(()=>votosEn(els,q.id,o,del))},
-    boton:suelta?'Seguir':pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sigue:()=>{location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')}});
+    votos:els=>{if(!suelta&&!caza)(run.mode==='dia'&&!blank?votar(q.id,o):Promise.resolve()).finally(()=>votosEn(els,q.id,o,del))},
+    boton:caza?mas?'Siguiente':'Volver a Hoy':suelta?'Seguir':pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sigue:()=>{if(mas){run.i++;return show()}location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')}});
   subeNivel(antes);
 }
 

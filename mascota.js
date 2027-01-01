@@ -19,7 +19,7 @@ const CSS=`.msc{position:absolute;left:0;bottom:0;border:0;pointer-events:auto;b
 .msc-f h2{margin:8px 0 14px;font:700 26px/1.15 var(--bc,system-ui);text-wrap:balance}
 .msc-f p{margin:10px 0 0;line-height:1.45;text-wrap:balance}.msc-f .v{margin:0;color:var(--mut,#9db0ae);font-size:14.5px}
 .msc-f strong{display:block;margin:12px 0 2px;font:700 64px/1 var(--bc,system-ui)}
-.msc-f button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:16px;background:var(--ink,#eef3f1);color:var(--bg,#0f1514);font:600 17px var(--bt,system-ui)}`;
+.msc-f button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:16px;background:var(--ink,#eef3f1);color:var(--bg,#0f1514);font:600 17px var(--bt,system-ui)}.msc-f button.no{margin-top:6px;background:none;color:var(--mut,#9db0ae)}`;
 const CASCARA='<path fill="#eef3f1" d="M5 0h4v1h2v2h1v2h1v3h1v5h-1v2h-2v1H9v1H5v-1H3v-1H1v-2H0V8h1V5h1V3h1V1h2z"/><path fill="#b9ced2" d="M11 5h1v3h1v5h-1v2h-2v1H6v-1h3v-1h2z"/><path fill="#c2571c" d="M4 5h2v2H4zM8 9h3v2H8zM3 11h2v2H3z"/>';
 const CORTE='0,8 2,9 4,7 6,10 8,7 10,10 12,8 14,9';   // por donde se parte
 const HUEVO=`<svg width="42" height="51" viewBox="0 0 14 17" shape-rendering="crispEdges" overflow="visible" aria-hidden="true"><defs><clipPath id="msc-a"><polygon points="-1,-1 15,-1 15,9 ${CORTE.split(' ').reverse().join(' ')} -1,8"/></clipPath><clipPath id="msc-b"><polygon points="-1,8 ${CORTE} 15,9 15,18 -1,18"/></clipPath></defs><g class="a"><g clip-path="url(#msc-a)">${CASCARA}</g></g><g class="b"><g clip-path="url(#msc-b)">${CASCARA}</g></g><polyline points="${CORTE}" fill="none" stroke="#06222a" stroke-width=".7" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;
@@ -36,8 +36,8 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
   function ficha(){
     if(!datos||document.querySelector('.msc-f'))return;const d=document.createElement('dialog'),n=.5;d.className='msc-f';d.setAttribute('aria-labelledby','msc-t');
     const q=datos();
-    d.innerHTML=`<i aria-hidden="true" style="width:${w*n}px;height:${h*n}px;background-image:url(${img}${m.a}.webp);background-size:${w*8*n}px ${h*n}px"></i><h2 id="msc-t">Te ha tocado ${ARTICULO[m.a]||'un'} ${nombre.toLowerCase()}</h2><p class="v">${q.vigila}</p><strong>${q.cifra}</strong><p class="v">${q.que}</p><p>${q.consejo}</p><button type="button">Vale</button>`;
-    document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();
+    d.innerHTML=`<i aria-hidden="true" style="width:${w*n}px;height:${h*n}px;background-image:url(${img}${m.a}.webp);background-size:${w*8*n}px ${h*n}px"></i><h2 id="msc-t">Te ha tocado ${ARTICULO[m.a]||'un'} ${nombre.toLowerCase()}</h2><p class="v">${q.vigila}</p><strong>${q.cifra}</strong><p class="v">${q.que}</p><p>${q.consejo}</p>${q.boton?`<button type="button" class="si">${q.boton}</button><button type="button" class="no">Ahora no</button>`:'<button type="button" class="si">Vale</button>'}`;
+    document.body.append(d);d.querySelectorAll('button').forEach(x=>x.onclick=()=>{d.close();if(x.className==='si')q.hacer?.()});d.onclose=()=>d.remove();d.showModal();
   }
   function nace(){
     b.innerHTML='';s=document.createElement('i');Object.assign(s.style,{width:w*k+'px',height:h*k+'px',backgroundImage:`url(${img}${m.a}.webp)`,backgroundSize:`${w*8*k}px ${h*k}px`});b.append(s);
