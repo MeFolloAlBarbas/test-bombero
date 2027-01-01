@@ -118,7 +118,7 @@ const dichoNo=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]');}catch{re
 // Cambios de la biblioteca: memoria → pintar → guardar → sincronizar, en monkey/coleccion.js (tests/coleccion.test.js).
 const coleccion=crearColeccion({cache,almacen:{guardar:(t,f)=>putOne(db,t,f),cambiar:(t,L)=>cambiarFilas(db,t,L),editar:e=>guardarEdicion(db,e),borrar:L=>softDeleteMany(db,L),recuperar:L=>undoDeleteMany(db,L)},derivar:t=>{if(t==='settings')return topeVerde();cache.cards=[...cache.cards];/* lista nueva: lo calculado con la anterior (el techo) ya no vale */if(t==='papelera')arbol.rehacer();else rutasTarjetas();},pintar:()=>renderView(),sincronizar:()=>sync?.schedule()});
 // Lo que toca hoy: los límites del día y los números azul, rojo y verde, en monkey/hoy.js (tests/hoy.test.js). La lista de hoy la lleva monkey/sesion.js (tests/sesion.test.js) con esos mismos límites.
-const deHoy=crearHoy({cache,arbol,hoy:()=>todayKey(),ampliada:()=>sesion.fila?.day===todayKey()&&sesion.fila?.extended>0,primero:()=>esDueno()&&!alumno(),bcm:()=>scopeAhora()==='bcm'});
+const deHoy=crearHoy({cache,arbol,hoy:()=>todayKey(),ampliada:()=>sesion.fila?.day===todayKey()&&sesion.fila?.extended>0,bcm:()=>scopeAhora()==='bcm'});
 const sesionDeVerdad=crearSesion({cache,base:()=>db,reglas:{...deHoy,vigente:f=>vigente(f),traer:(tareas,porId)=>traerTexto(tareas,porId)}});
 // La demo se estudia con una sesión que no guarda nada (Pedro, 24/12: «es solo una demo de demostración, un teatrillo»). «sesion» es la que esté abierta.
 const teatro=crearTeatro({cartas:ids=>cache.cards.filter(c=>ids.has(c.deckId)&&!c.deletedAt&&!c.conflict).sort((a,b)=>(a.sourceOrder??0)-(b.sourceOrder??0)),hoy:()=>todayKey(),traer:(tareas,porId)=>traerTexto(tareas,porId)});
@@ -147,23 +147,7 @@ async function irA(a){if(view==='editor'||editing){await goHome();if(!root||view
   else{view=a;renderView();if(a==='plan')abrirPlan($('.mk-plan-pag',root)).catch(showError);}
   scrollTo(0,0);}
 function tarjetasHTML(){
-  return `<h2 class="sr">Tarjetas</h2><div class="mk-sc-grupo">${filaSC('create-card',ICON.mas,'Crear tarjeta')}${filaSC('create-deck',ICON.mazo,'Crear mazo')}${filaSC('import',ICON.importar,'Importar mazo','De Anki o de una copia de Monkey')}</div><div class="mk-sc-grupo">${filaSC('mnemo',ICON.brain,'Reglas mnemotécnicas','Palabras para recordar cifras')}</div>${esDueno()&&!alumno()?`<div class="mk-sc-grupo">${filaSC('antes',ICON_CHECK,'Antes que nadie','Lo que les va a salir a los demás')}</div>`:''}`;}
-// «Antes que nadie» (Pedro, 31/12): las tarjetas que les van a salir a los demás y él no ha visto, o han cambiado desde que las estudió. Se miran con la
-// vista de siempre y no cuentan como estudio. servidor/src/antes.js. Cuál se ha mirado, en el servidor: vale para todos sus dispositivos.
-let antes=null;   // Map id de tarjeta → {sk, id, v}, mientras está abierta
-async function abrirAntes(){const b=$('[data-action=antes]',root);if(!b||b.disabled)return;b.disabled=true;
-  try{const {tarjetas}=await window.MonkeyMazos('/antes'+(scopeAhora()==='bcm'?'?opo=bcm':'')),porId=new Map(cache.cards.map(c=>[c.collectionId+c.sourceCardId,c])),M=new Map(),L=[];
-    // El mismo día del cambio no se sabe si la estudió antes o después: sale.
-    for(const [sk,id,fecha,v] of tarjetas){const c=porId.get(sk+id);if(!c||c.deletedAt||c.lastAnsweredAt&&localDayKey(c.lastAnsweredAt,cache.settings.timezone)>fecha)continue;L.push(c);M.set(c.id,{sk,id,v});}
-    const sin=L.filter(faltaTexto);if(sin.length)await mazosAlDia.trae(sin);if(!root||view!=='tarjetas')return;
-    const listas=L.filter(c=>!faltaTexto(c));if(!listas.length){toast(L.length?'Aún no han llegado las tarjetas. Prueba en un momento.':'Vas por delante de todos');return;}
-    antes=M;previewVolver='tarjetas';extVista=false;previewList=listas;previewDeckName='Antes que nadie';previewCard=listas[0];previewRevealed=false;editing=false;editingHtml=false;view='card';renderView();attachFrameBridge();}
-  finally{b.disabled=false;}}
-const enAntes=()=>view==='card'&&previewVolver==='tarjetas'&&!!antes?.has(previewCard?.id);
-async function antesVista(){if(!enAntes()||busy)return;busy=true;const c=previewCard,b=$('[data-action=antes-vista]',root);if(b)b.disabled=true;
-  try{await window.MonkeyMazos('/antes',antes.get(c.id));}catch(e){if(b)b.disabled=false;throw e;}finally{busy=false;}
-  antes.delete(c.id);const i=previewList.indexOf(c);previewList=previewList.filter(x=>x!==c);if(previewCard!==c||view!=='card')return;
-  previewCard=previewList[i]||previewList[0]||null;previewRevealed=false;if(!previewCard){view='tarjetas';toast('Vas por delante de todos');}renderView();if(previewCard)attachFrameBridge();}
+  return `<h2 class="sr">Tarjetas</h2><div class="mk-sc-grupo">${filaSC('create-card',ICON.mas,'Crear tarjeta')}${filaSC('create-deck',ICON.mazo,'Crear mazo')}${filaSC('import',ICON.importar,'Importar mazo','De Anki o de una copia de Monkey')}</div><div class="mk-sc-grupo">${filaSC('mnemo',ICON.brain,'Reglas mnemotécnicas','Palabras para recordar cifras')}</div>`;}
 function render(){if(!root)return;root.className='monkey-app';root.removeAttribute('aria-busy');root.innerHTML=`<div class="mk-top"><h2>Monkey</h2></div>${secsHTML()}<div class="mk-view" id="mk-view"></div><input id="mk-file" type="file" accept=".apkg,.colpkg,.monkey,application/zip" multiple hidden><input id="mk-restore" type="file" accept=".monkey,application/zip" hidden>`;
   if(!rootBound){root.addEventListener('load',e=>{if(e.target?.classList?.contains('mk-content-frame')){e.target.dataset.ready='1';if(view==='study'&&revealed&&lentoDe&&lentoDe===currentCard){lentoDe=null;e.target.contentWindow?.postMessage({monkeyLento:1},'*');}if(view==='study'&&!revealed)precargarSiguientes();/* hasta ahora no podía recibir imágenes */}},true);root.addEventListener('click',onClick);{let t0=null;root.addEventListener('touchstart',e=>{t0=e.touches.length===1&&e.target.closest?.('[data-preview-swipe]')&&!e.target.closest('button')?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null;},{passive:true});root.addEventListener('touchend',e=>{const s0=t0;t0=null;if(!s0||e.touches.length||view!=='card'||editing)return;const p=e.changedTouches[0],dx=p.clientX-s0.x,dy=p.clientY-s0.y;if(Math.abs(dx)>=60&&Math.abs(dx)>=Math.abs(dy)*1.5&&Date.now()-s0.t<=800)movePreview(dx<0?1:-1);},{passive:true});}root.addEventListener('change',onChange);root.addEventListener('focusout',rememberEditorField);root.addEventListener('dragover',onDragOver);root.addEventListener('dragleave',onDragLeave);root.addEventListener('drop',onDrop);root.addEventListener('pointerdown',onDeckPointerDown);root.addEventListener('contextmenu',onDeckContext);if(!window.__mkKeys){window.__mkKeys=1;document.addEventListener('keydown',e=>{const t=e.target;if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||!t?.closest?.('[contenteditable=true]')||!root?.contains(t))return;const k=(e.key||'').toLowerCase();if(k!=='u'&&k!=='b'&&k!=='i')return;e.preventDefault();document.execCommand('styleWithCSS',false,false);document.execCommand(k==='u'?'underline':k==='b'?'bold':'italic');},true);document.addEventListener('keydown',e=>onKeyDown(e));window.addEventListener('message',e=>onFrameMessage(e));}rootBound=true;}
   renderView();
@@ -450,7 +434,7 @@ function menuMas(abre){const w=root&&$('.mk-mas',root),m=w?.querySelector('.mk-m
   if(on&&!menuMas.ya){menuMas.ya=1;addEventListener('pointerdown',e=>{if(!e.target.closest?.('.mk-mas'))menuMas(false);},true);addEventListener('blur',()=>menuMas(false));/* el foco se va al marco de la tarjeta */
     addEventListener('keydown',e=>{const m=root&&$('.mk-mas-m:not([hidden])',root);if(!m)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();menuMas(false);$('.mk-mas>button',root)?.focus();return;}if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const L=[...m.children],i=L.indexOf(document.activeElement);L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus();},true);}}
 let previewVolver='search',extVista=false;   // extVista: se ven las tarjetas de una extensión, abierta desde su mazo
-function previewBack(){return volverHTML('back-search','Volver a '+(previewVolver==='search'?'Buscar':previewVolver==='tarjetas'?'Tarjetas':extVista?'la extensión':'los mazos'));}
+function previewBack(){return volverHTML('back-search','Volver a '+(previewVolver==='search'?'Buscar':extVista?'la extensión':'los mazos'));}
 function previewHTML(){
   const c=previewCard;
   if(!c)return `<div class="mk-study-top mk-est-cab">${previewBack()}<strong>${esc(sinAlfa(previewDeckName))}</strong>${fsButton()}</div><div class="mk-empty"><h3>No hay tarjetas en este mazo</h3></div>`;
@@ -512,7 +496,7 @@ const pintaLarga=()=>{const m=root&&$('.mk-card-area .mk-frame',root);if(!m)retu
   if(!n){n=document.createElement('div');n.className='mk-larga';m.append(n);if(document.activeElement?.tagName==='IFRAME')document.activeElement.blur();/* si no, el teclado se queda en el marco tapado */}
   const c=currentCard;if(!trucos)cargaTrucos().then(()=>{if(currentCard===c&&animaDe(c))pintaLarga();});
   montaLarga(n,c,{dibujo:animaDe(c)?(b,paso)=>{b.dataset.n=animaDe(c);verAnima(b,paso??(mitad(datosLarga(c))?2:0));}:null,pon:(g,largaMal)=>answerCurrent(g,{largaMal}).catch(showError),plazo:g=>previewAnswers(currentCard,schedConfig(currentCard.id)).find(p=>p.grade===g)?.display||''});};
-const caraEstudio=(c,tapada)=>{const e=escena(c);return renderFrame(e||(tapada?c.frontHtml:shownBack(c)),c.css,false,c,e?'est espera'+(tapada?' tapado':'')+(view==='card'?enAntes()?'':' mirar':isLeech(c)?' fallona':'')+(animaDe(c)?' anima':''):'');};
+const caraEstudio=(c,tapada)=>{const e=escena(c);return renderFrame(e||(tapada?c.frontHtml:shownBack(c)),c.css,false,c,e?'est espera'+(tapada?' tapado':'')+(view==='card'?' mirar':isLeech(c)?' fallona':'')+(animaDe(c)?' anima':''):'');};
 // Al editar una de los mazos α, el mismo aspecto que al estudiarla: la pregunta arriba y la respuesta en su panel (Pedro, 25/12). Solo cambia el CSS: lo que se guarda es lo de siempre.
 const caraEditar=(c,ed,dada)=>{const e=escena(c);return renderFrame(dada?ed.back:ed.front,ed.css,true,c,e?'st edita '+(/<div class="r (\w+)/.exec(e)?.[1]||''):'');};
 // Dentro del marco: coloca la ficha con motor() cuando ya se conocen las letras y las medidas de sus imágenes; si una imagen no llega, no espera más de 1,2 s.
@@ -1194,8 +1178,8 @@ function eligeInicio(){return new Promise(resolve=>{$('.mk-sheet-wrap',root)?.re
   const key=e=>{if(e.key==='Escape'){e.preventDefault();done();}};
   $('.mk-sheet-options button',w).onclick=done;w.addEventListener('click',e=>{if(e.target===w)done();});document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);requestAnimationFrame(()=>w.classList.add('in'));});}
 async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnected)return false;if(!root)return false;$('.mk-sheet-wrap',root)?.remove();const s=cache.settings,p=deHoy.plan(),today=todayKey(),fs=s.scheduler==='fsrs',temario=await temarioImportado();if(!root||sitio&&!sitio.isConnected)return false;let tocado=!sitio;
-  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),todos=datosMazos(),conExtension=m=>!!m.ext?.on,comun=cache.enOrden||esDueno()&&!alumno(),elige=comun?todos.filter(m=>!enPuerta(cache.decks.find(d=>d.id===m.id))):todos,mazos=todos;   // en orden, los del temario no se quitan ni se ordenan
-  const v={temas:{...s.temas},week:{...semanaInicial()},tope:maxGap(),techo:techoInicial(),modo:p?.modo||'vez',orden:p?.orden.length?p.orden:mazos.map(m=>m.id),fuera:new Set((p?.fuera||[]).filter(id=>!comun||elige.some(m=>m.id===id||m.ext?.id===id)))};
+  const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),todos=datosMazos(),conExtension=m=>!!m.ext?.on,elige=cache.enOrden?todos.filter(m=>!enPuerta(cache.decks.find(d=>d.id===m.id))):todos,mazos=todos;   // en orden, los del temario no se quitan ni se ordenan
+  const v={temas:{...s.temas},week:{...semanaInicial()},tope:maxGap(),techo:techoInicial(),modo:p?.modo||'vez',orden:p?.orden.length?p.orden:mazos.map(m=>m.id),fuera:new Set((p?.fuera||[]).filter(id=>!cache.enOrden||elige.some(m=>m.id===id||m.ext?.id===id)))};
   let ultimoTecho=v.techo||tarjetasDia()||800,plan=null,last=null,sem=[],cuadro=0,espera=0;
   const dentro=()=>mazosDentro(mazos,v.fuera);
   const cuantas=()=>{const ids=dentro();return cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c,today)).length;};
@@ -1212,8 +1196,8 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
       <div class="mk-mando"><b>Techo al día</b>${paso('techo','Techo')}<input class="mk-rep-barra" data-barra="techo" type="range" step="50" aria-label="Techo al día"><small data-v="esperan" aria-live="polite"></small></div>
       <div class="mk-mando"><b>Días de estudio</b><div class="mk-plan-sem">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wd="${d}">${'DLMXJVS'[d]}</button>`).join('')}</div></div>
       <div class="mk-mando"><b>Máximo sin repasar</b>${paso('tope','Días')}</div></div>
-    ${elige.length>(comun?0:1)?`<details class="mk-plan-mazos"><summary class="mk-cfg-row"><b>Mazos</b><span data-v="mazos"></span></summary>
-      ${comun?'<p class="mk-muted">Los del temario se abren poco a poco. Aquí eliges los tuyos.</p>':`<div class="mk-cfg-seg" role="group">${[['vez','Pocos a la vez'],['seguido','Uno detrás de otro']].map(([k,t])=>`<button type="button" data-modo="${k}">${t}</button>`).join('')}</div>`}
+    ${elige.length>(cache.enOrden?0:1)?`<details class="mk-plan-mazos"><summary class="mk-cfg-row"><b>Mazos</b><span data-v="mazos"></span></summary>
+      ${cache.enOrden?'<p class="mk-muted">Los del temario se abren poco a poco. Aquí eliges los tuyos.</p>':`<div class="mk-cfg-seg" role="group">${[['vez','Pocos a la vez'],['seguido','Uno detrás de otro']].map(([k,t])=>`<button type="button" data-modo="${k}">${t}</button>`).join('')}</div>`}
       ${elige.map(m=>`<button type="button" class="mk-plan-mazo" role="switch" data-mazo="${esc(m.id)}"><span>${esc(sinAlfa(m.nombre))}</span><small>${fmt(m.nuevas+(conExtension(m)?m.ext.nuevas:0))}</small><i aria-hidden="true"></i></button>`).join('')}</details>`:''}
     ${cache.enOrden?'<div class="mk-temas"></div>':''}
     <div class="mk-rep-actions">${sitio?'':'<button type="button" class="quiet" data-r="cancel">Cancelar</button>'}<button type="button" class="primary" data-r="apply" disabled>Guardar</button></div></div>`;
@@ -1224,7 +1208,7 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
     for(const b of w.querySelectorAll('[data-wd]')){const on=Number(v.week[b.dataset.wd]??1)>0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',`${WD_NAMES[b.dataset.wd]}: ${on?'estudio':'descanso'}`);}
     for(const b of w.querySelectorAll('[data-modo]')){b.classList.toggle('on',b.dataset.modo===v.modo);b.setAttribute('aria-pressed',b.dataset.modo===v.modo);}
     let n=0;for(const b of w.querySelectorAll('[data-mazo]')){const on=!v.fuera.has(b.dataset.mazo);n+=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);}
-    val('mazos',`${n===elige.length?'Todos':`${n} de ${elige.length}`}${n>1&&!comun?v.modo==='vez'?', pocos a la vez':', uno detrás de otro':''}`);};
+    val('mazos',`${n===elige.length?'Todos':`${n} de ${elige.length}`}${n>1&&!cache.enOrden?v.modo==='vez'?', pocos a la vez':', uno detrás de otro':''}`);};
   const calcular=()=>{if(!plan)return;const r=last=plan(v.n,v.techo),julio=metaJulio();
     // Cuánto pasan de su plazo, en el peor momento (Pedro, 30/12): el máximo de días solo se cumple si no hay cola.
     const e=r.demora.espera;val('esperan',!v.techo?'Cada día salen todas las que tocan':!e?'Ninguna tendrá que esperar':`Las que mejor te sabes esperan hasta ${e===1?'1 día':`${e} días`} más`);

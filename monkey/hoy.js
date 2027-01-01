@@ -2,7 +2,6 @@
 // Antes estaba repartido por main.js. La lista de hoy (sesion.js) y los contadores salen de aquí: un límite se cambia en un solo sitio y vale para los
 // dos, como en Anki. No pinta ni guarda. Pruebas en tests/hoy.test.js.
 //
-// primero(): si es el dueño, que estudia las nuevas en el orden en que les salen a quienes compran los mazos (Pedro, 31/12: para revisarlas antes que nadie).
 // cache: las listas en memoria y los ajustes. arbol: monkey/arbol.js. hoy(): el día de hoy. ampliada(): si se sigue estudiando en día de descanso.
 import { classifyCard, dayNumber, effectiveFactor, instantForDayStart, keyFromDayNumber, localDayKey } from './core.js?v=1';
 import { allocateDay, nuevasDesdeLarga, partesNuevas, repartirTecho } from './planner.js?v=1';
@@ -11,7 +10,7 @@ import { abiertos, claveFila, esNuevo, filaDe, sitio } from './abiertos.js?v=1';
 import { idMazo } from './arbol.js?v=1';
 import { ajustesDelDia, cupo as cupoDelPlan, planFijo } from './plan.js?v=1';
 
-export function crearHoy({ cache, arbol, hoy, ampliada = () => false, primero = () => false, bcm = () => false }) {
+export function crearHoy({ cache, arbol, hoy, ampliada = () => false, bcm = () => false }) {
   const plan = () => planFijo(cache?.settings), jornada = dia => effectiveFactor(dia, cache.settings.week);
 
   // ----- Límites del día -----
@@ -32,7 +31,7 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false, primero = 
   function mazosDelPlan() {
     const p = plan(); if (!p) return null;
     const fuera = new Set(p.fuera), no = arbol.sinEnchufar();
-    return new Set(cache.decks.filter(d => !d.deletedAt && (!fuera.has(d.id) || (cache.enOrden || primero()) && arbol.enPuerta(d)) && !no.has(d.id)).map(d => d.id));
+    return new Set(cache.decks.filter(d => !d.deletedAt && (!fuera.has(d.id) || cache.enOrden && arbol.enPuerta(d)) && !no.has(d.id)).map(d => d.id));
   }
   // Los temas del temario se abren para todos en el mismo orden (abiertos.js); los repasos salen siempre, y los mazos propios van aparte. cache.enOrden: lo dice el
   // servidor, que tampoco entrega un tema cerrado. Una suspendida sin descargar cuenta: el servidor no la ha entregado.
@@ -123,26 +122,12 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false, primero = 
 
   // ----- La lista de hoy (la lleva sesion.js) -----
   // «Uno detrás de otro»: orden de los mazos guardado en el plan, cada uno con su extensión; los que no estén, detrás.
-  const enSerie = () => plan()?.modo === 'seguido' && !cache.enOrden && !primero();
+  const enSerie = () => plan()?.modo === 'seguido' && !cache.enOrden;
   const ordenDelPlan = base => [...new Set([...plan().orden.flatMap(id => [id, arbol.extDe(id)?.id].filter(Boolean)), ...base])];
-  // Sitio de cada tarjeta del temario en el orden común, contando también las ya estudiadas. Solo cambia si cambia la colección.
-  let sitios = null;
-  function sitioComun() {
-    const no = arbol.sinEnchufar(), k = [...no].join();
-    if (sitios?.de === cache.cards && sitios.n === cache.cards.length && sitios.k === k) return sitios.M;
-    const D = new Map(cache.decks.filter(d => !d.deletedAt && !no.has(d.id) && arbol.enPuerta(d)).map(d => [d.id, []])), M = new Map(), van = new Map();
-    for (const c of cache.cards) if (!c.deletedAt) D.get(c.deckId)?.push(c);
-    for (const L of D.values()) L.sort((a, b) => (a.sourceOrder ?? 0) - (b.sourceOrder ?? 0) || String(a.id).localeCompare(String(b.id)));
-    ordenComun(cache.decks.filter(d => D.has(d.id)).map(d => comoMazo(d, D.get(d.id).length)), Infinity, bcm())
-      .forEach((id, i) => { const n = van.get(id) || 0; van.set(id, n + 1); M.set(D.get(id)[n].id, i); });
-    sitios = { de: cache.cards, n: cache.cards.length, k, M }; return M;
-  }
-  const colaComun = listas => { const M = sitioComun(), ya = new Set(listas.map(c => c.id)); return cache.cards.filter(c => c.phase === 'new' && !c.suspended && !c.deletedAt && M.has(c.id) && !ya.has(c.id)).sort((a, b) => M.get(a.id) - M.get(b.id)).map(c => c.deckId); };
   function temasDe(day, listas = []) {
     const total = new Map(), antes = new Map(), hechas = new Map(), mas = (m, id) => m.set(id, (m.get(id) || 0) + 1), mazo = new Map(cache.decks.map(d => [d.id, d]));
     for (const c of cache.cards) { if (c.deletedAt) continue; mas(total, c.deckId); if (empezada(c, day)) mas(hechas, c.deckId); else if (c.phase !== 'new') mas(antes, c.deckId); }
     for (const c of listas) mas(hechas, c.deckId);
-    if (primero()) return { puerta: id => { const d = mazo.get(id); return d && arbol.enPuerta(d) ? 'comun' : 0; }, hechas, cola: colaComun(listas) };
     return { puerta: id => { const d = mazo.get(id); return d && arbol.enPuerta(d) ? cache.enOrden ? filaDe(arbol.posTema(d), esNuevo(idMazo(d))) : arbol.bloqueDe(d) : 0; }, visto: cache.enOrden ? new Map(cache.decks.map(d => [d.id, -sitioDe(d)])) : new Map([...antes].map(([id, n]) => [id, n / total.get(id)])), hechas };
   }
   // Con plan y sin «uno detrás de otro»: pocos temas abiertos a la vez. Lo visto se mira sin contar lo de hoy, para que no cambien a mitad del día.

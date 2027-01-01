@@ -95,21 +95,6 @@ test('Monkey: el mazo aparece, se rellena, se corrige y se retira sin perder pro
   w=(await ver(d2)).filter(c=>!c.deletedAt);v=v.filter(c=>!c.deletedAt);assert.equal(w[0].dueDay,'2026-12-22');assert.equal(w.length,v.length);for(let i=0;i<w.length;i++)assert.deepEqual([w[i].id,await huella(w[i])],[v[i].id,await huella(v[i])],'las dos personas tienen exactamente lo mismo');
 });
 
-test('servidor: «Antes que nadie», lo que le puede salir mañana al más adelantado y Pedro no ha mirado en su versión',async()=>{
-  const antes=(n=9,d)=>pide(n,'/antes',d),lista=async()=>(await ok(await antes())).tarjetas,pub=path.join(tmp,'pub'),guarda=fs.readFileSync(path.join(pub,'mazos.json')),sks=['c','d','e'].map(x=>x.repeat(20));sq.exec('DELETE FROM maz_entregas');
-  assert.equal((await antes(3)).status,403,'solo el dueño');assert.equal((await antes(3,{sk:sks[0],id:'1',v:''})).status,403);
-  const pon=(sk,n,cambios={})=>{fs.mkdirSync(path.join(pub,sk),{recursive:true});fs.writeFileSync(path.join(pub,sk,'orden.json'),JSON.stringify(Array.from({length:n},(_,i)=>String(i+1))));fs.writeFileSync(path.join(pub,sk,'cambiadas.json'),JSON.stringify(cambios));};
-  pon(sks[0],900,{2:['2026-12-15','1.3']});pon(sks[1],300);pon(sks[2],50);fs.writeFileSync(path.join(pub,'mazos.json'),JSON.stringify([{sk:sks[0],mazo:'A',p:1002,o:900,n:900},{sk:sks[1],mazo:'L',p:2002,o:300,n:300},{sk:sks[2],mazo:'Extensión de A',p:1003,o:50,n:50},{sk:'f'.repeat(20),mazo:'C',p:1002,o:9,n:9,opo:'bcm'}]));
-  try{let L=await lista();assert.equal(L.length,100,'sin compradores, lo del primer día');assert.ok(!L.some(x=>x[0]===sks[2]),'sin extensiones');assert.deepEqual(L.find(x=>x[0]===sks[0]&&x[1]==='2'),[sks[0],'2','2026-12-15','1.3']);
-    const n=(L,sk)=>L.filter(x=>x[0]===sk).length;assert.ok(n(L,sks[0])>n(L,sks[1])&&n(L,sks[1])>20);
-    await ok(await antes(9,{sk:sks[0],id:'2',v:'1.3'}));await ok(await antes(9,{sk:sks[0],id:'1',v:''}));assert.equal((await lista()).length,98);
-    pon(sks[0],900,{2:['2026-12-16','1.4']});assert.equal((await lista()).length,99,'si vuelve a cambiar, vuelve a salir');assert.equal((await antes(9,{sk:'../x',id:'1',v:''})).status,400);
-    const da=(pid,dia,sk,n)=>sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run(pid,dia,sk,JSON.stringify(Array.from({length:n},(_,i)=>String(i+1))));
-    for(const p of ['v1','v2','v3','p9'])sq.prepare("INSERT INTO licencias (pid,producto,hasta) VALUES (?,'mazos',9e15)").run(p);da('gratis','2026-12-16',sks[1],280);da('v1','2026-12-15',sks[0],60);da('v1','2026-12-16',sks[1],40);da('v2','2026-12-16',sks[0],30);da('p9','2026-12-16',sks[0],800);sq.exec("INSERT OR IGNORE INTO maz_duenos VALUES ('p9')");
-    assert.equal((await lista()).length,199,'desde el que más lleva, sin contar a Pedro');
-    da('v3','2026-12-16',sks[1],290);L=await lista();assert.equal(n(L,sks[1]),290,'uno que se ha centrado en un mazo');
-  }finally{fs.writeFileSync(path.join(pub,'mazos.json'),guarda);sq.exec('DELETE FROM maz_entregas;DELETE FROM maz_vistas;DELETE FROM licencias');}
-});
 test('servidor: a quien paga, las nuevas en el orden del mazo; saltarse las de antes no sirve, y lo que ya tenía no lo atasca',{skip:!hay&&'falta fake-indexeddb'},async()=>{
   const {ponerseAlDia,rellenar}=await import('../monkey/plataforma.js'),L=JSON.parse(fs.readFileSync(path.join(tmp,'pub',info.sk,'orden.json')));assert.equal(L.length,info.n);
   // Un mazo largo: el mismo contenido con 400 ids.

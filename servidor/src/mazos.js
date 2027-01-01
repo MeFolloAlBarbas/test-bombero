@@ -3,11 +3,10 @@
 // últimos 7 días y sin responder, no llegan más nuevas hasta que las estudie (Pedro, 25/12). Pasados 7 días dejan de contar: así nadie se queda
 // atascado por los mazos que ha dejado de estudiar.
 import { Fallo, quien, quienDemo, esAdmin } from './persona.js';
-import { acceso, esDueno, darAcceso, apuntaDemo, bcmAbierta } from './acceso.js';
+import { acceso, darAcceso, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TOPE as TOPE_TEST } from './test.js';
 import { marca, marcaDe, marcasEn } from './marca.js';
 import { abiertos, topeDia } from '../../monkey/abiertos.js';
-import { antes as antesQueNadie } from './antes.js';
 export const SIN_ESTUDIAR = 400, TANDA = 60, POR_PAQUETE = 40, VENTANA = 150;   // VENTANA: de las que faltan de un mazo, cuántas se pueden pedir, desde la primera (Pedro, 30/12: el mismo orden para todos)
 const MARCA_TODOS = '2027-01-08';   // hasta entonces, solo a quien ya tiene la web que entiende la marca: con la anterior abierta, la tarjeta parecería incompleta
 const VIDA = 15 * 6e4;   // lo que dura el permiso de un paquete de imágenes
@@ -78,10 +77,6 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
       const M = marcasEn(b.t || ''), k = await firmaDe(env), { results } = await db.prepare('SELECT pid FROM maz_acceso UNION SELECT pid FROM licencias').all(), pids = [];
       if (M.length) for (const { pid } of results) if (M.includes(await marcaDe(k, pid))) pids.push(pid);
       return responder({ marcas: M.length, pids });
-    }
-    if (ruta === '/antes') {   // Monkey de Pedro: lo que les sale a los demás y aún no ha mirado
-      if (!await esDueno(db, y)) throw new Fallo(403, 'Solo para el administrador.');
-      return responder(await antesQueNadie(db, r => leer(env, r), { opo: url.searchParams.get('opo') === 'bcm' ? 'bcm' : '', vista: req.method === 'POST' ? b : null, ahora }));
     }
     if (req.method === 'GET' && ruta === '/oficiales') return new Response((await archivo(env, 'oficiales.json')).body, { headers: cabeceras });   // solo ids: vale también para quien importa los archivos a mano
     // Los de la Comunidad de Madrid ('bcm') se pagan aparte y tienen su demo. Al pedir un mazo, manda de quién es, no lo que diga la web.

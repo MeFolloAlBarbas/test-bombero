@@ -44,9 +44,7 @@ export async function generar(origen,destino,{indice=['indice','indice-bcm'].fil
     L.huella=createHash('sha256').update(JSON.stringify(L)).digest('hex').slice(0,16);
     pon(`${a.sourceKey}/lista.json`,L);// En el orden en que salen las nuevas (getNewQueues, en planner.js), sin las apartadas: el servidor las entrega así. p, o y nuevo (su sitio en las bases, cuántas salen y si es de los manuales de 2026): para abiertos.js.
     const orden=a.cards.filter(c=>!APARTADAS.has(c.sourceCardId)).sort((x,y)=>(x.sourceOrder??0)-(y.sourceOrder??0)||String(x.id).localeCompare(String(y.id)));
-    pon(`${a.sourceKey}/bloques.json`,donde);pon(`${a.sourceKey}/orden.json`,orden.map(c=>c.sourceCardId));
-    // La última vez que cambió cada una y en qué versión: para «Antes que nadie» (servidor/src/antes.js).
-    pon(`${a.sourceKey}/cambiadas.json`,Object.fromEntries((ficha.cambios?cambios(ficha.cambios):[]).flatMap(v=>[...v.añadidas||[],...v.modificadas||[],...v.importantes||[]].filter(id=>donde.hasOwnProperty(id)).map(id=>[id,[v.fecha,v.version]]))));bloques.forEach((b,i)=>pon(`${a.sourceKey}/b${i}.json`,b));
+    pon(`${a.sourceKey}/bloques.json`,donde);pon(`${a.sourceKey}/orden.json`,orden.map(c=>c.sourceCardId));bloques.forEach((b,i)=>pon(`${a.sourceKey}/b${i}.json`,b));
     return {sk:a.sourceKey,nombre,mazo:ficha.mazo,tipo:ficha.tipo,version:ficha.version,huella:L.huella,n:a.cards.length,p:ordenDeBases([ficha])['#'+ficha.id],o:orden.length,...(esNuevo(ficha.id)&&{nuevo:true}),...(ficha.opo&&{opo:ficha.opo})};}}
 if(process.argv[1]&&import.meta.url===new URL('file://'+path.resolve(process.argv[1])).href){const A=process.argv.slice(2),bcm=A[0]==='--bcm'&&!!A.shift(),[de,a='servidor/publico']=A;   // --bcm: solo los de la Comunidad, para comprobarlos
   for(const m of await generar(de,a,{demoBcm:lee('temario/mazos/demo-bcm.json'),...(bcm&&{indice:lee('temario/mazos/indice-bcm.json').mazos,demo:null})}))console.log(`${m.nombre} ${m.version}: ${m.n} tarjetas, huella ${m.huella}`);}
