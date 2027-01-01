@@ -882,7 +882,8 @@ async function estrenarMazos(){const puede=()=>root&&view==='library'&&!alumno()
   estrenando=preguntado=true;try{await preguntaEstreno();}finally{estrenando=false;}}   // una vez por visita: si se cierra sin contestar, no insiste
 async function preguntaEstreno(){const d=db;
   // Quien estrena Monkey, primero la explicación, que acaba con su plan ya hecho. Si la cierra, el plan se pone igual (Pedro, 30/12).
-  if(!cache.settings.schedulerChosen){if(await guia(true)==='cambiar')await abrirPlan();await new Promise(r=>setTimeout(r,250));}
+  // Por dónde empieza se escoge dentro; saltársela es quedarse con lo recomendado (Pedro, 1/1).
+  if(!cache.settings.schedulerChosen){const temas=deHoy.porElegir()?{}:null,r=await guia(true,temas);if(d!==db)return;if(temas){await coleccion.ajustar({temas});llenarReserva(false).catch(()=>{});}if(r==='cambiar')await abrirPlan();await new Promise(r=>setTimeout(r,250));}
   if(d!==db)return;await planInicial();if(!root||view!=='library')return;if(deHoy.porElegir())await eligeInicio();if(d!==db||!root||view!=='library')return;renderView();
   if(deHoy.descanso())return;const hoy=todayKey(),sig=shiftEffective(hoy,1,cache.settings.week),dia=diaDicho(sig);
   const r=await sheet({title:'¿Empiezas a estudiar hoy?',text:`Si prefieres empezar ${dia}, hoy no te saldrán tarjetas nuevas.`,options:[{label:'Sí, hoy',value:hoy,primary:true},{label:`No, ${dia}`,value:sig}]});
@@ -894,10 +895,10 @@ const topeNuevas=()=>cache.plataforma?.size&&!esDueno()?topeDia(todayKey()):Infi
 const techoInicial=()=>{const s=cache.settings;return s.techoDia==null&&!s.schedulerChosen&&topeNuevas()<Infinity?800:Number(s.techoDia)||0;};
 function planPropuesto(){const mazos=datosMazos(),ids=mazosDentro(mazos),week=semanaInicial();
   return {mazos,ids,week,n:Math.min(topeNuevas(),nuevasPara(cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c)).length,metaJulio(),week))};}
-async function guia(estreno=false){const a=deHoy.temasAbiertos(),ahora=a?.ahora.filter(d=>!d.extOf)||[],luego=a?.luego()||[],van=Math.max(1,7-ahora.length),T=L=>L.map(d=>({nombre:sinAlfa(d.name),bloque:nomBloques()[arbol.bloqueDe(d)]}));let plan=null;
+async function guia(estreno=false,temas=null){const a=deHoy.temasAbiertos(),ahora=a?.ahora.filter(d=>!d.extOf)||[],luego=a?.luego()||[],van=Math.max(1,7-ahora.length),T=L=>L.map(d=>({nombre:sinAlfa(d.name),bloque:nomBloques()[arbol.bloqueDe(d)]}));let plan=null;
   if(estreno){const {ids,week,n}=planPropuesto(),r=prepararPlan(ids,{week})(n,techoInicial()),L=[1,2,3,4,5,6,0].filter(d=>Number(week[d]??1)>0);
     plan={n,semana:r.semana,fin:r.fin&&fmtFin(r.fin),julio:!!r.fin&&r.fin<=metaJulio(),dias:L.length===7?'Todos':L.length===6&&!L.includes(0)?'De lunes a sábado':`${L.length} a la semana`};}
-  return abrirGuia(root,{config:cache.settings,max:maxGap(),plan,temas:a&&{ahora:T(ahora),luego:T(luego.slice(0,van)),quedan:Math.max(0,luego.length-van)},abre:sheetHistory,cierra:sheetHistoryDone});}
+  return abrirGuia(root,{config:cache.settings,max:maxGap(),plan,elige:temas&&(host=>ponTemas(host,temas)),temas:a&&{ahora:T(ahora),luego:T(luego.slice(0,van)),quedan:Math.max(0,luego.length-van)},abre:sheetHistory,cierra:sheetHistoryDone});}
 async function planInicial(){const s=cache.settings;if(deHoy.plan()||s.globalNewLimit!=null||cache.decks.some(d=>!d.deletedAt&&deHoy.limiteDeMazo(d)!=null))return;
   const {mazos,week,n}=planPropuesto();
   await guardarPlan({week,n,tope:maxGap(),techo:techoInicial(),modo:'vez',orden:mazos.map(m=>m.id),fuera:new Set()});

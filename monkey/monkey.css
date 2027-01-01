@@ -877,4 +877,4 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .mk-tm-de{margin:6px 0;font-weight:600}
 .monkey-app .mk-tm-e{display:block;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;text-align:left;text-transform:none;letter-spacing:0;color:var(--ink);font:400 16.5px var(--bt,Barlow,sans-serif)}
 .monkey-app .mk-tm-e.on{color:var(--nvac);font-weight:700}
-.mk-sheet:has(.mk-tm-de) .mk-sheet-options{display:none}
+.mk-sheet:has(.mk-tm-de) .mk-sheet-options,.mk-g-cuerpo:has(.mk-tm-de) .mk-g-pie{display:none}
