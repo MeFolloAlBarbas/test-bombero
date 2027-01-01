@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {answerCard,balanceWindow,weekday,instantForDayStart,localDayKey,estudioDay,effectiveFactor,diasDeEstudio,dayNumber,keyFromDayNumber,DAY_MS} from '../monkey/core.js';
-import {allocateDay,correrDias,rebalanceSchedule,safeAdvanceCandidates} from '../monkey/planner.js';
+import {allocateDay,atrasada,correrDias,rebalanceSchedule,safeAdvanceCandidates} from '../monkey/planner.js';
 const week={1:1,2:1,3:1,4:1,5:1,6:.5,0:0},tz='Europe/Madrid';
 const at=(day,h=18)=>instantForDayStart(day,tz)+h*3600e3;
 
@@ -83,3 +83,7 @@ test('«Hoy no estudio»: cada día toca lo que iba a tocar, los plazos no cambi
   assert.deepEqual(['2027-01-010','2027-01-020','2027-01-040'].map(id=>fut.find(c=>c.id===id).dueDay),['2027-01-01','2027-01-04','2027-01-05']);
   assert.deepEqual(aplica(fut,correrDias(fut,F,S,-1,o)).map(c=>c.dueDay),cards.map(c=>c.dueDay));
 });
+test('lo que tocaba en un día en pausa es lo de hoy, no atrasado',()=>{
+  const S={0:0,1:1,2:1,3:1,4:1,5:1,6:1},P={...S,dates:{'2026-12-31':-1}};
+  assert.equal(atrasada('2026-12-31','2027-01-01',P),false);assert.equal(atrasada('2026-12-31','2027-01-01',S),true);
+  assert.equal(atrasada('2026-12-30','2027-01-01',P),true);assert.equal(atrasada('2027-01-01','2027-01-01',P),false);assert.equal(atrasada('2027-01-03','2027-01-04',S),false,'domingo de descanso');});

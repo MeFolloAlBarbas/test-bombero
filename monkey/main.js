@@ -15,7 +15,7 @@ import {ficha,fichaCss,letraFicha,cargaLetra} from './ficha.js?v=1';
 import {datos as datosLarga,monta as montaLarga,tecla as teclaLarga,olvida as olvidaLarga,mitad} from './larga.js?v=1';
 import {crearEnlaces} from './enlaces.js?v=1';
 import {motor,estudioCss,EDITA_CSS} from './estudio.js?v=1';
-import {correrDias,countPending,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates} from './planner.js?v=1';
+import {atrasada,correrDias,countPending,estimateObservedCosts,rebalanceSchedule,safeAdvanceCandidates} from './planner.js?v=1';
 import {buildIndex as mnBuild,searchDigits as mnSearch,CODE_TABLE as MN_CODE} from './mnemo.js?v=1';
 import {prepararReparto,metaJulio,previsionCarga,fallosReales,visitas} from './reparto.js?v=1';
 import {ola,lector} from './ola.js?v=1';
@@ -94,7 +94,7 @@ async function loadCache(rapido=false){
   cache.reviews=mergeActiveRows(baseReviews,generatedReviews,{activeGens:gens,activeIds:ids,store:'reviews'});cache.historialCompleto=!rapido;cache.templates=mergeActiveRows(baseTemplates,generatedTemplates,{activeGens:gens,activeIds:ids,store:'templates'});cache.media=media.filter(x=>!ids.size||ids.has(x.collectionId)||x.collectionId==='manual'||x.collectionId===MIAS);cache.driveFiles=(await getOne(db,'settings','driveFiles'))?.value||{};cache.driveLocal=(await getOne(db,'settings','driveLocal'))?.value||{applied:{},out:{},rm:{}};cache.tombstones=tombstones.filter(x=>!x.undone).sort((a,b)=>b.deletedAt-a.deletedAt);const dailyMap=new Map();for(const x of gDaily)if(gens.has(x.generation)&&(!ids.size||ids.has(x.collectionId)))dailyMap.set(x.day,x);for(const x of daily)dailyMap.set(x.day,x);cache.daily=[...dailyMap.values()].sort((a,b)=>a.day.localeCompare(b.day));const genConfig=gs.find(x=>gens.has(x.generation)&&x.key==='config');cache.settings=migrateSettings({...DEFAULT_CONFIG,...(settings?.value||genConfig?.value||{}),week:{...DEFAULT_CONFIG.week,...(settings?.value?.week||genConfig?.value?.week||{})}});cache.settings.capacityTarget=Infinity;cache.settings.capacityAdaptive=Infinity;topeVerde();/* sin tope de repasos (2/12) */cache.observedCosts=estimateObservedCosts(cache.daily,{weekFactors:cache.settings.week});cache.activeCollections=[...ids];
   cache.enOrden=suyos&&!!(await getOne(db,'settings','acceso'))?.value?.enOrden;   // los temas, en el mismo orden para todos (abiertos.js)
   cache.plataforma=new Set(Object.keys(P));cache.demo=demo||null;
-  cache.remoteDaily=remoteDailySum((await getOne(db,'settings','syncDaily'))?.value);sync?.schedule();
+  cache.remoteDaily=remoteDailySum((await getOne(db,'settings','syncDaily'))?.value);cache.otros=(await getOne(db,'settings','syncHistorial'))?.value||{};sync?.schedule();
   rutasTarjetas();
   empaquetarLuego();
 }
@@ -619,7 +619,7 @@ function comoVasHTML(now){const desde=now-30*DAY_MS,mazoDe=new Map(),porId=new M
 function statisticsHTML(){
   const now=Date.now(),timezone=cache.settings.timezone||'Europe/Madrid',today=localDayKey(now,timezone),eligible=enEstudio().filter(c=>!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict),mil=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'});
   const empezadas=eligible.filter(c=>c.phase!=='new').length,verdes=eligible.filter(c=>classifyCard(c)==='review').length;
-  const overdue=eligible.filter(c=>c.phase!=='new'&&!deHoy.espera(c)&&(c.dueKind==='short'?(Number(c.dueAt)||Infinity)<=now:!!c.dueDay&&c.dueDay<today)).length;
+  const overdue=eligible.filter(c=>c.phase!=='new'&&!deHoy.espera(c)&&(c.dueKind==='short'?(Number(c.dueAt)||Infinity)<=now:atrasada(c.dueDay,today,cache.settings.week))).length;
   const dailyMap=new Map(cache.daily.map(d=>[d.day,d])),byDay=new Map();for(const r of cache.reviews){const key=localDayKey(Number(r.answeredAt)||0,timezone);const x=byDay.get(key)||{n:0,mal:0};x.n++;if(r.grade==='again')x.mal++;byDay.set(key,x);}
   const recent=[];const [yy,mm,dd]=today.split('-').map(Number);for(let n=0;n<14;n++){const day=new Date(Date.UTC(yy,mm-1,dd-n)).toISOString().slice(0,10),x=byDay.get(day)||{n:0,mal:0},d=dailyMap.get(day)||{};
     recent.push({day,total:Math.max(x.n,Number(d.responses)||0)+(cache.remoteDaily?.[day]||0),nuevas:Number(d.newIntroduced)||0,p:x.n?Math.round((x.n-x.mal)/x.n*100):null});}
@@ -1121,7 +1121,7 @@ async function openMnemo(){if(!root)return;$('.mk-sheet-wrap',root)?.remove();
 // guarda lo que no es un número: {fuera: mazos que no se estudian, modo: 'vez'|'seguido', orden}. La fecha final no se guarda: sale de
 // las nuevas, y si un día no se estudia, se retrasa (Pedro, 17/12). Los mazos que se importan después entran solos.
 // Fallos reales de los últimos 30 días (si hay bastantes respuestas); si no, valores típicos.
-const failRates=()=>fallosReales(cache.reviews,{desde:Date.now()-30*DAY_MS,timezone:cache.settings.timezone});
+const failRates=()=>fallosReales(Comprobar.todas(cache.reviews,cache.otros),{desde:Date.now()-30*DAY_MS,timezone:cache.settings.timezone});
 const ayer=()=>keyFromDayNumber(dayNumber(todayKey())-1);
 const esNueva=(c,t=todayKey())=>c.phase==='new'&&!c.conflict&&!!classifyCard(c,t);
 // Nuevas al día para tener «quedan» empezadas en esa fecha.

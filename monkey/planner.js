@@ -1,4 +1,4 @@
-import {DAY_MS,topeDe,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow,diasDeEstudio,shiftEffective} from './core.js?v=1';
+import {DAY_MS,topeDe,DEFAULT_CONFIG,localDayKey,dayNumber,keyFromDayNumber,effectiveFactor,classifyCard,clamp,instantForDayStart,masteryIndex,balanceWindow,diasDeEstudio,nextEffectiveDay,shiftEffective} from './core.js?v=1';
 import {tieneLarga,antesDeLarga} from './larga.js?v=1';
 import {turnos} from './rondas.js?v=1';
 
@@ -160,6 +160,8 @@ export function rebalanceSchedule(cards,today=localDayKey(),calendar=DEFAULT_CON
 export function correrDias(cards,dia,semana,paso,{today=localDayKey(),timezone=DEFAULT_CONFIG.timezone}={}){
   return cards.filter(c=>!c.deletedAt&&c.phase!=='new'&&c.dueKind==='calendar'&&c.dueDay>today&&(paso>0?c.dueDay>=dia:c.dueDay>dia)&&!(c.lastAnsweredAt&&localDayKey(c.lastAnsweredAt,timezone)>=dia))
     .map(c=>{const dueDay=shiftEffective(c.dueDay,paso,semana);return [c,{dueDay,dueAt:instantForDayStart(dueDay,timezone),...(c.catchUp>=c.dueDay&&{catchUp:dueDay})}];});}
+// Atrasada: ya se ha pasado un día de estudio en el que tocaba. Lo que tocaba en una pausa o un descanso es lo de hoy.
+export const atrasada=(dueDay,today,semana)=>!!dueDay&&dueDay<today&&nextEffectiveDay(dueDay,semana,true)<today;
 // Tarjetas que se pueden adelantar con seguridad a hoy (para «Ampliar jornada»): ya han pasado al menos el 85 % de los días
 // reales de su intervalo. Primero las más «maduras». Devuelve las tarjetas ordenadas.
 export function safeAdvanceCandidates(cards,today=localDayKey(),{timezone=DEFAULT_CONFIG.timezone,excludeIds=[],semana=null/* en el método Monkey, para contar días de estudio */}={}){
