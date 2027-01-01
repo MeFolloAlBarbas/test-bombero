@@ -9,7 +9,7 @@ const P=[
   ['No repites por repetir','Primero salen preguntas nuevas. Lo que fallas no se pierde.',filas([['Fallas una','Queda apuntado ese apartado del temario'],['En Hoy','Lo comparas con la buena y otro día te cae una parecida'],['La aciertas','Fallo cerrado']])],
 ];
 export function abrirGuia(){return new Promise(ok=>{
-  const d=document.createElement('dialog');d.className='tg';d.setAttribute('aria-label','Cómo funciona Test');let i=0;
+  const d=document.createElement('dialog');d.className='tg';d.dataset.noswipe='';d.setAttribute('aria-label','Cómo funciona Test');let i=0;
   const pinta=()=>{const [t,s,c]=P[i];d.innerHTML=`<header><button type="button" data-g="atras"${i?'':' hidden'}>Atrás</button><div aria-label="Paso ${i+1} de ${P.length}" role="img">${P.map((_,k)=>`<i${k<=i?' class="on"':''}></i>`).join('')}</div><button type="button" data-g="fin">Saltar</button></header><main><h3 tabindex="-1">${t}</h3><p>${s}</p>${c}</main><button type="button" class="tg-sig" data-g="${i<P.length-1?'sigue':'fin'}">${i<P.length-1?'Siguiente':'Empezar'}</button>`;d.querySelector('h3').focus()};
   d.addEventListener('click',e=>{const o=e.target.closest('[data-o]');
     if(o){const B=d.querySelectorAll('[data-o]');B.forEach((b,k)=>{b.disabled=true;if(k===1)b.className='ok';if(O[k][1])b.insertAdjacentHTML('beforeend',`<small>${O[k][1]}</small>`)});if(o.dataset.o!=='1')o.className='ko';d.querySelector('main>p').textContent='Ves la buena y por qué no valen las otras.';return}
