@@ -1,0 +1,64 @@
+// La mascota: un huevo que rompe el primer día, un animal al azar (no se elige) y crece con los días que entras.
+// Faltar no quita nada. De momento se guarda en el dispositivo.
+// Cada tira de img/mascota tiene 8 poses: 0 vigila, 1 acecha, 2 salta, 3 zarpazo, 4 ruge, 5 come, 6 amenaza, 7 duerme.
+export const ANIMALES={sable:['Dientes de sable',161,153],raptor:['Velocirraptor',182,169],ptero:['Pterodáctilo',180,164],cocodrilo:['Cocodrilo',163,139],cobra:['Cobra',159,152],bisonte:['Bisonte',152,153],lobo:['Lobo',160,152],oso:['Oso polar',159,147],mamut:['Mamut',158,147],tejon:['Tejón melero',159,153],rana:['Rana flecha',165,141],buho:['Búho real',186,155],gorila:['Gorila',156,163],murcielago:['Murciélago',216,165],dragon:['Dragón',172,150],fenix:['Fénix',176,177],hercules:['Escarabajo Hércules',146,140],golem:['Gólem',156,132]};
+export const etapa=d=>d>=60?2:d>=15?1:0;   // cachorro, joven (15 días), adulto (60)
+const ETAPAS=['cachorro','joven','adulto'],TAM=[1,1.15,1.3];   // sin dibujos de joven y adulto todavía: el mismo, más grande
+export function entra(m,hoy,azar=Math.random){
+  const k=Object.keys(ANIMALES);
+  if(!m||!ANIMALES[m.a])m={a:k[Math.floor(azar()*k.length)],d:0,u:''};
+  return m.u===hoy?{m,come:false}:{m:{...m,d:m.d+1,u:hoy},come:true};
+}
+const CSS=`.msc{position:absolute;left:0;bottom:0;border:0;pointer-events:auto;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform-origin:50% 100%;zoom:max(.65,var(--k,1))}
+.msc i{display:block;background-repeat:no-repeat;transform-origin:50% 100%}
+.msc svg{display:block;transform-origin:50% 100%}`;
+const HUEVO='<svg width="28" height="34" viewBox="0 0 14 17" shape-rendering="crispEdges" aria-hidden="true"><path fill="#eef3f1" d="M5 0h4v1h2v2h1v2h1v3h1v5h-1v2h-2v1H9v1H5v-1H3v-1H1v-2H0V8h1V5h1V3h1V1h2z"/><path fill="#b9ced2" d="M11 5h1v3h1v5h-1v2h-2v1H6v-1h3v-1h2z"/><path fill="#c2571c" d="M4 5h2v2H4zM8 9h3v2H8zM3 11h2v2H3z"/></svg>';
+export function mascota({m,come,img='img/mascota/',guarda}){
+  if(!document.getElementById('msc-css'))document.head.insertAdjacentHTML('beforeend',`<style id="msc-css">${CSS}</style>`);
+  const [nombre,w,h]=ANIMALES[m.a],e=etapa(m.d),k=TAM[e]/3,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const b=document.createElement('button');b.type='button';b.className='msc';
+  let s,x=0,dir=1,fin=0,ocupada=false,vivo=true,ultimo=Date.now(),T;
+  const pose=n=>{s.style.backgroundPosition=`${-n*w*k}px 0`};
+  const mira=()=>{b.style.transform=`translateX(${x}px)`;if(s)s.style.transform=dir<0?'scaleX(-1)':''};
+  const anim=(f,ms,o)=>quieto?Promise.resolve():s.animate(f,{duration:ms,...o}).finished.catch(()=>{});
+  const espera=ms=>new Promise(r=>setTimeout(r,ms));
+  function nace(){
+    b.innerHTML='';s=document.createElement('i');Object.assign(s.style,{width:w*k+'px',height:h*k+'px',backgroundImage:`url(${img}${m.a}.webp)`,backgroundSize:`${w*8*k}px ${h*k}px`});b.append(s);
+    b.setAttribute('aria-label',`${nombre}, ${ETAPAS[e]}, ${m.d} ${m.d===1?'día':'días'}`);b.title=nombre;pose(0);mira();
+  }
+  // si Hoy no cabe, se queda en la esquina, sin pasearse por encima de lo que hay
+  const justo=()=>document.documentElement.scrollHeight>innerHeight+1;
+  const sentado=()=>{pose(0);s.getAnimations().forEach(a=>a.cancel());const t=dir<0?'scaleX(-1) ':'';anim([{transform:t+'scaleY(1)'},{transform:t+'scaleY(1.025)'},{transform:t+'scaleY(1)'}],2600,{iterations:Infinity})};
+  async function hace(q){
+    if(ocupada||!vivo)return;ocupada=true;s.getAnimations().forEach(a=>a.cancel());mira();
+    const t=dir<0?'scaleX(-1) ':'',tiembla=()=>anim([0,-2,2,-2,2,0].map(v=>({transform:`translateX(${v}px) ${t}`})),600);
+    if(q==='come'){pose(5);await espera(2600)}
+    else if(q==='zarpazo'){pose(3);await espera(700)}
+    else if(q==='ruge'){pose(4);await tiembla();await espera(500)}
+    else if(q==='toca'){pose(2);await anim([{transform:t+'translateY(0)'},{transform:t+'translateY(-14px)'},{transform:t+'translateY(0)'}],420,{easing:'ease-out'});pose(4);await tiembla()}
+    else if(q==='anda'){   // avanza agazapado por encima de la barra, sin salirse
+      const tope=Math.max(0,(b.parentNode?.clientWidth||0)-w*k);if(x>=tope)dir=-1;else if(x<=0)dir=1;mira();pose(1);
+      const meta=Math.max(0,Math.min(tope,x+dir*(50+Math.random()*90))),de=x,ms=Math.abs(meta-de)*38;
+      if(!quieto)await b.animate([{transform:`translateX(${de}px)`},{transform:`translateX(${meta}px)`}],{duration:ms}).finished.catch(()=>{});x=meta;mira();
+    }
+    else if(q==='duerme'){pose(7);return void(ocupada=false)}
+    ocupada=false;sentado();
+  }
+  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada){if(justo()&&x){x=0;mira()}if(Date.now()-ultimo>6e4)hace('duerme');else{const r=Math.random();hace(r<.5&&!justo()?'anda':r<.75?'zarpazo':'ruge')}}ciclo()},7000+Math.random()*8000)}
+  let nacido=false;
+  const empieza=()=>{nacido=true;nace();if(come&&!guarda)hace('come');else sentado();if(!quieto)ciclo()};
+  const toca=()=>{ultimo=Date.now();if(s&&!ocupada)hace('toca')};b.onclick=toca;
+  // Mientras no lo abras, huevo: se mueve un poco de vez en cuando y se rompe al tocarlo.
+  function arranca(){
+    if(!guarda||m.abierto)return empieza();
+    b.innerHTML=HUEVO;b.setAttribute('aria-label','Un huevo: tócalo para abrirlo');const v=b.firstElementChild;
+    const gira=g=>g.map(n=>({transform:`rotate(${n}deg)`}));
+    if(!quieto)v.animate(gira([0,0,0,0,-7,7,-4,4,0]),{duration:2800,iterations:Infinity});
+    b.onclick=async()=>{b.onclick=null;v.getAnimations().forEach(a=>a.cancel());
+      if(!quieto)await v.animate(gira([0,-10,10,-14,14,-18,18,-14,14,0]),{duration:1100}).finished.catch(()=>{});
+      if(!vivo)return;m={...m,abierto:true};guarda(m);b.onclick=toca;come=true;empieza();hace('ruge')};
+  }
+  let puesta=false;
+  const pon=donde=>{donde.append(b);if(!puesta){puesta=true;arranca();requestAnimationFrame(()=>{x=justo()?0:Math.max(0,(b.parentNode.clientWidth-b.offsetWidth)/2);mira()})}else if(nacido&&!ocupada){mira();sentado()}};
+  return {pon,quita(){vivo=false;clearTimeout(T);b.remove()},hace};
+}
