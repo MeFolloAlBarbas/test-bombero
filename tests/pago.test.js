@@ -72,6 +72,10 @@ test('avisos de Stripe: dan, renuevan y quitan el acceso; los falsos no hacen na
   assert.equal(await aviso({ type: 'customer.subscription.created', data: { object: sub('active') } }), 200);
   assert.deepEqual((await pide(1, '')).licencias.map(l => l.producto).sort(), ['mazos', 'test'], '«las dos» abre las dos');
   assert.match((await pide(1, '/empezar', { producto: 'test', acepto: true })).error, /Ya tienes/);
+  assert.equal((await pide(1, '/suscriptores')).estado, 403, 'quién paga, solo el administrador');
+  FB['admins/u2'] = { pid: 'p2' };
+  assert.deepEqual((await pide(2, '/suscriptores')).lista.map(x => [x.pid, x.producto, x.impago]).sort(), [['p1', 'mazos', false], ['p1', 'test', false]]);
+  delete FB['admins/u2'];
   assert.equal((await pide(1, '/portal', {})).url, 'https://billing.stripe.com/y');
   await aviso({ type: 'customer.subscription.deleted', data: { object: sub('canceled') } });
   assert.deepEqual((await pide(1, '')).licencias, [], 'de baja: sin acceso');

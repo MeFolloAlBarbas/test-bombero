@@ -107,6 +107,11 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       const refs = debe ? (await db.prepare('SELECT ref FROM impagos WHERE pid = ?1').bind(y.pid).all()).results.map(x => x.ref) : [];
       return responder({ licencias: L.filter(l => l.hasta > ahora || refs.includes(l.ref)).map(({ producto, hasta }) => ({ producto, hasta: hasta - MARGEN })), cliente: !!await cliente(), impago: debe, reserva: (await db.prepare('SELECT producto FROM reservas WHERE pid = ?1').bind(y.pid).first())?.producto || null });   // con un cobro sin pagar, la suscripción sigue ahí aunque esté cortada
     }
+    if (ruta === '/suscriptores' && req.method === 'GET') {   // Panel: quién paga, qué y hasta cuándo (sin el margen). Con un cobro fallido sigue saliendo
+      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+      const { results } = await db.prepare('SELECT l.pid, l.producto, l.hasta, i.pid IS NOT NULL AS impago FROM licencias l LEFT JOIN impagos i ON i.pid = l.pid AND i.ref = l.ref WHERE l.hasta > ?1 OR i.pid IS NOT NULL').bind(ahora).all();
+      return responder({ lista: results.map(x => ({ pid: x.pid, producto: x.producto, hasta: x.hasta - MARGEN, impago: !!x.impago })) });
+    }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/reservar') {   // producto: null la quita
       if (b.producto === null) await db.prepare('DELETE FROM reservas WHERE pid = ?1').bind(y.pid).run();

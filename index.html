@@ -902,6 +902,10 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-rot{margin:18px 0 6px 4px;font:600 13px var(--bt);color:var(--mut)}   /* como «Avisos» (.pf-et) */
 /* Suscripción encima de la demo de Test o de Monkey (22/12): ventana centrada en el ordenador; en el móvil, hoja desde abajo */
 .vuelve{display:inline-flex;align-items:center;gap:2px;flex:none;min-width:44px;min-height:44px;margin-left:-12px;padding:0 8px 0 4px;color:var(--ink);font:600 16px var(--bt);text-decoration:none;touch-action:manipulation}.vuelve svg{flex:none;margin:0 5px}.pan-cab{display:flex;align-items:center}.pan-cab h2{margin:0!important}.pan-cab{margin-bottom:10px}@media(max-width:600px){.pan>.pf-tema{clear:right}.pan>.pf-tema button{flex:1 1 auto;padding:0 2px;font-size:14px}}
+.pan-cifras{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0}.pan-cifras p{margin:0;padding:0 4px;text-align:center;font:500 13px/1.3 var(--bt);color:var(--mut)}.pan-cifras p+p{border-left:1px solid var(--line)}.pan-cifras b{display:block;margin-bottom:6px;font:300 44px/1 var(--bt);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}.pan-cifras i{font-style:normal;font-size:.5em;color:var(--mut)}
+#panOjo:empty{display:none}#panOjo>*{cursor:pointer}.paga{display:block;margin-top:2px;font:600 13px var(--bt);color:var(--nvac)}.paga.mal{color:var(--kot)}
+.pan-busca{display:block;width:100%;box-sizing:border-box;margin:8px 0 10px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surf);color:var(--ink);font:16px/1.4 var(--bt);resize:vertical}.pan details[data-p][hidden]{display:none}
+.pan .pan-mas{margin:0;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none}.pan .pan-mas>summary{min-height:52px;display:flex;align-items:center;font:600 16px var(--bt);cursor:pointer}
 .pan .plis>details:not([open]){content-visibility:auto;contain-intrinsic-size:auto 60px}
 /* Panel → Hacienda (23/12): cada fila se abre y explica la casilla */
 .pan .hac[hidden]{display:none}.hac-n{margin:18px 0 4px;font:16px/1.5 var(--bt);text-wrap:pretty}.hac-n span{color:var(--mut)}.hac-n b{display:block;margin:6px 0 10px;font:300 52px/1 var(--bt);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
@@ -3011,7 +3015,7 @@ function adminTab(){if(location.hash==='#perfil'&&!document.getElementById('tabA
 (()=>{let n=0,t0=0;const m=document.querySelector('header .masc');if(!m)return;m.addEventListener('click',()=>{const now=Date.now();if(now-t0>2000)n=0;t0=now;if(++n>=5){n=0;location.hash='#admin'}})})();
 // La pantalla está en panel-pantalla.js. A quien ya puso el código en este dispositivo se le baja de fondo, para que salga al tocar.
 let PANP=null;
-const traePanel=unaVez(()=>import('./panel-pantalla.js?v='+APPV).then(m=>m.crear({app,esc,servidorApi,madrid,monday,weekDays,dow,hasDay,hrs,abre,byId,parse,keyOf,cara,qimg,OT,comApi,COM,traeResumen,rkRef,esAdmin,admTag,esq,lsSet,adminTab,aviso,rkFromAgg,RANKING,fsUseHTML,go,entra,elige,testApi,weeklyPopup,expulsar,readmitir,CUENTA,protObligado,get FS(){return FS},get PID(){return PID},get NAME(){return NAME}})));
+const traePanel=unaVez(()=>import('./panel-pantalla.js?v='+APPV).then(m=>m.crear({app,esc,servidorApi,madrid,monday,weekDays,dow,hasDay,hrs,abre,byId,parse,keyOf,cara,qimg,OT,comApi,COM,traeResumen,rkRef,esAdmin,admTag,esq,lsSet,adminTab,aviso,rkFromAgg,RANKING,fsUseHTML,go,entra,elige,testApi,weeklyPopup,expulsar,readmitir,CUENTA,protObligado,pagoApi,get FS(){return FS},get PID(){return PID},get NAME(){return NAME}})));
 addEventListener('load',()=>setTimeout(()=>{if(lsGet('adm-si'))traePanel().catch(()=>{})},1500));
 async function admin(){run=null;homeBtn.hidden=true;const aqui=()=>location.hash==='#admin';
   if(!PANP&&!(PANP=await abrePantalla(traePanel,aqui,'Cargando panel…','No se ha podido abrir el Panel.',admin)))return;
