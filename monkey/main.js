@@ -30,7 +30,9 @@ import {APARTADAS} from './apartadas.js?v=1';
 import {abrirGuia} from './guia.js?v=1';
 import {crearMazosAlDia} from './aldia.js?v=1';
 import {crearTablas} from './tablas.js?v=1';
-import {TOPE_NUEVAS,ponerMazo,faltaTexto,mazosPuestos,revisarAlAbrir,heredar,mudadas,cerrado} from './plataforma.js?v=1';
+import {topeDia} from './abiertos.js?v=1';
+import {pintaTemas} from './elige-tema.js?v=1';
+import {ponerMazo,faltaTexto,mazosPuestos,revisarAlAbrir,heredar,mudadas,cerrado} from './plataforma.js?v=1';
 
 // Si Monkey ya se ha cerrado (root = null), las búsquedas devuelven «nada» en vez de romper.
 const $=(s,r=document)=>r?r.querySelector(s):null,$$=(s,r=document)=>r?[...r.querySelectorAll(s)]:[];
@@ -429,7 +431,7 @@ function notasHTML(){const html=`${leechHTML(currentCard)}<div class="mk-ratings
 // Se ha entrado en un tema que aún no se ha abierto: se dice cuáles tocan ahora.
 function temaCerrado(){const a=deHoy.temasAbiertos(),D=a&&cache.decks.filter(d=>sesion.ambito.has(d.id)&&enPuerta(d));if(!D?.length||D.some(d=>a.ok.get(d.id)!==false))return '';
   const L=a.ahora.filter(d=>D.some(x=>arbol.bloqueDe(x)===arbol.bloqueDe(d))&&!d.extOf).slice(0,3).map(d=>sinAlfa(d.name));
-  return `<h3>Este tema aún no toca</h3><p>Los temas se abren poco a poco, en el mismo orden para todos.${L.length?` Ahora ${L.length===1?'toca':'tocan'} ${esc(new Intl.ListFormat('es').format(L))}.`:''}</p>`;}
+  return `<h3>Este tema aún no toca</h3><p>Los temas se abren poco a poco. En «Tu plan» puedes elegir cuál va después.${L.length?` Ahora ${L.length===1?'toca':'tocan'} ${esc(new Intl.ListFormat('es').format(L))}.`:''}</p>`;}
 function studyHTML(){
   if(!currentCard){if(!cartasDe(sesion.ambito).length)return `<div class="mk-study-top mk-est-cab">${studyBack()}<strong>${esc(sinAlfa(deckName))}</strong></div><div class="mk-empty"><h3>Este mazo está vacío</h3><button class="mk-primary" data-action="library">Volver a los mazos</button></div>`;
     if(sesion.tareas.length===0&&!sesion.proxima)return `<div class="mk-study-top mk-est-cab">${studyBack()}<strong>${esc(sinAlfa(deckName))}</strong>${fsButton()}</div>${finishBar()}<div class="mk-empty mk-fin">${deHoy.descanso()&&!(sesion.fila?.extended>0)?`<h3>Hoy es tu día de descanso</h3><p>${sesion.extras.length?'Tienes tarjetas sin terminar.':'No hay nada programado. Si te apetece estudiar, puedes adelantar repasos sin perjudicar el aprendizaje.'}</p>`:deHoy.empiezaEl()?`<h3>Las nuevas empiezan ${diaDicho(deHoy.empiezaEl())}</h3><div class="mk-extend"><button class="mk-secondary" data-action="empezar-ya">Empezar hoy</button></div>`:temaCerrado()||'<h3>Mazo completado</h3>'}${daySummaryHTML()}${extendHTML()}${extendRoom()>0?'':extrasHTML()/* con «Estudiar hoy», las pendientes van en ese botón */}<button class="mk-primary" data-action="library">Volver a los mazos</button></div>`;const sin=new Set(cache.cards.filter(faltaTexto).map(c=>c.id)),faltan=sesion.tareas.filter(t=>t.status==='pending'&&sin.has(t.cardId)).length;
@@ -853,7 +855,7 @@ function currentDeckCardsFor(id){const ids=new Set([id,...collectDesc(id)]);retu
 // La tarjeta que toca ahora. «nota»: la que se acaba de poner. Si ya has destapado la tarjeta adelantada, sigue destapada.
 async function nextTask(nota=null){currentCard=await sesion.siguiente(nota,adelanto);revealed=revealed&&!!currentCard&&currentCard.id===adelanto;}
 // Mazos del temario: cuándo se preguntan, el texto por tandas, la reserva y qué se hace si el servidor falla, en monkey/aldia.js (tests/aldia.test.js). Aquí, lo que se ve y lo que se guarda.
-const servidorMazos=()=>{const q=scopeAhora()==='bcm'?'?opo=bcm':'';return window.MonkeyMazos?{mazos:()=>window.MonkeyMazos(q),lista:sk=>window.MonkeyMazos('/lista?sk='+sk),tarjetas:(sk,ids)=>window.MonkeyMazos('/tarjetas',{sk,ids,v:2}),paquete:p=>window.MonkeyMazos.paquete(p)}:null;};
+const servidorMazos=()=>{const q=scopeAhora()==='bcm'?'?opo=bcm':'';return window.MonkeyMazos?{mazos:()=>window.MonkeyMazos(q),lista:sk=>window.MonkeyMazos('/lista?sk='+sk),tarjetas:(sk,ids)=>window.MonkeyMazos('/tarjetas',{sk,ids,v:2,temas:cache.settings.temas}),paquete:p=>window.MonkeyMazos.paquete(p)}:null;};
 const mazosAlDia=crearMazosAlDia({cache,deHoy,arbol,base:()=>db,servidor:servidorMazos,todas:todasLasCartas,
   persona:()=>{const c=window.MonkeyContext?.()||{};return {id:window.MonkeyContext?.()?.pid,puede:!!c.pid&&!!nubeDe(c)&&dbUser===scopedUser(c)&&!navigator.connection?.saveData,lista:!!c.fs};},
   fuera:()=>!!scopeAhora()&&scopeAhora()!=='bcm'||alumno(),
@@ -891,13 +893,13 @@ async function estrenarMazos(){const puede=()=>root&&view==='library'&&!alumno()
 async function preguntaEstreno(){const d=db;
   // Quien estrena Monkey, primero la explicación, que acaba con su plan ya hecho. Si la cierra, el plan se pone igual (Pedro, 30/12).
   if(!cache.settings.schedulerChosen){if(await guia(true)==='cambiar')await abrirPlan();await new Promise(r=>setTimeout(r,250));}
-  if(d!==db)return;await planInicial();if(!root||view!=='library')return;renderView();
+  if(d!==db)return;await planInicial();if(!root||view!=='library')return;if(deHoy.porElegir())await eligeInicio();if(d!==db||!root||view!=='library')return;renderView();
   if(deHoy.descanso())return;const hoy=todayKey(),sig=shiftEffective(hoy,1,cache.settings.week),dia=diaDicho(sig);
   const r=await sheet({title:'¿Empiezas a estudiar hoy?',text:`Si prefieres empezar ${dia}, hoy no te saldrán tarjetas nuevas.`,options:[{label:'Sí, hoy',value:hoy,primary:true},{label:`No, ${dia}`,value:sig}]});
   if(r){await coleccion.ajustar({empieza:r.value});if(root&&view==='library')renderView();}}
 // A quien se ha puesto sus propios límites no se le toca nada.
 // El servidor no da más nuevas del temario al día (servidor/src/mazos.js). El dueño no tiene tope.
-const topeNuevas=()=>cache.plataforma?.size&&!esDueno()?TOPE_NUEVAS:Infinity;
+const topeNuevas=()=>cache.plataforma?.size&&!esDueno()?topeDia(todayKey()):Infinity;
 // Quien estrena los mazos del temario empieza con techo: sin él, en la semana más cargada le saldrían unas 1.270 al día (Pedro, 31/12).
 const techoInicial=()=>{const s=cache.settings;return s.techoDia==null&&!s.schedulerChosen&&topeNuevas()<Infinity?800:Number(s.techoDia)||0;};
 function planPropuesto(){const mazos=datosMazos(),ids=mazosDentro(mazos),week=semanaInicial();
@@ -1176,15 +1178,24 @@ function mazosDentro(mazos,fuera=[]){const no=sinEnchufar(),ids=new Set(cache.de
 // Guarda el plan. Los mazos «Extensión de X» sueltos se unen al suyo, desenchufados: no se estudian hasta que se enchufan.
 async function guardarPlan(v){const s=cache.settings,antes=maxGap(),cambia=[1,2,3,4,5,6,0].some(k=>Number(v.week[k]??1)!==Number(s.week?.[k]??1));
   for(const m of datosMazos())if(m.ext&&cache.decks.find(d=>d.id===m.ext.id).extOf!==m.id)await unirExt(m.ext.id,m.id);
-  await coleccion.ajustar({week:v.week,globalNewLimit:v.n,[campoTope()]:v.tope,techoDia:v.techo,schedulerChosen:true,calendarConfigVersion:(s.calendarConfigVersion||1)+(cambia?1:0),loadPlan:{v:3,modo:v.modo,orden:v.orden,fuera:[...v.fuera],createdAt:Date.now()}});
+  await coleccion.ajustar({week:v.week,globalNewLimit:v.n,[campoTope()]:v.tope,techoDia:v.techo,...(v.temas&&{temas:v.temas}),schedulerChosen:true,calendarConfigVersion:(s.calendarConfigVersion||1)+(cambia?1:0),loadPlan:{v:3,modo:v.modo,orden:v.orden,fuera:[...v.fuera],createdAt:Date.now()}});
   if(cambia||maxGap()!==antes)await capStrict();if(cambia)await rebalanceAll();
   await loadCache();await sesion.completarNuevas(todayKey()).catch(()=>{});sync?.schedule?.();}
 // Pantalla «Tu plan»: nuevas al día y fecha final son el mismo mando visto de dos formas. El gráfico va por semanas y llega hasta que la
 // carga se estabiliza. Devuelve true si se guarda.
 // En «sitio», como página (sin velo ni Cancelar: Guardar se enciende al cambiar algo); sin él, como ventana, al importar por primera vez.
+// Temas (elige-tema.js): mismo dibujo en «Tu plan» y el primer día.
+const ponTemas=(host,temas,cambia)=>pintaTemas(host,{filas:t=>deHoy.filasTemas(t),temas,cambia,esc,nombre:m=>sinAlfa(m.nombre),titulo:k=>{const n=k.replace('bcm-','');return n==='nuevos'?`${nomBloques()[1]} · manuales de 2026`:nomBloques()[n];}});
+// Quien estrena: por dónde empieza, con lo recomendado ya puesto. Cerrar es quedarse con ello.
+function eligeInicio(){return new Promise(resolve=>{$('.mk-sheet-wrap',root)?.remove();const temas={},w=document.createElement('div');w.className='mk-sheet-wrap';
+  w.innerHTML='<div class="mk-sheet mk-rep" role="dialog" aria-modal="true" aria-label="¿Por dónde empiezas?" data-noswipe><h3>¿Por dónde empiezas?</h3><div></div><div class="mk-sheet-options"><button type="button" class="primary">Empezar</button></div></div>';
+  ponTemas($('.mk-sheet>div',w),temas);
+  const done=async()=>{document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);await coleccion.ajustar({temas});llenarReserva(false).catch(()=>{});resolve();};
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();done();}};
+  $('.mk-sheet-options button',w).onclick=done;w.addEventListener('click',e=>{if(e.target===w)done();});document.addEventListener('keydown',key,true);root.append(w);sheetHistory(w);requestAnimationFrame(()=>w.classList.add('in'));});}
 async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnected)return false;if(!root)return false;$('.mk-sheet-wrap',root)?.remove();const s=cache.settings,p=deHoy.plan(),today=todayKey(),fs=s.scheduler==='fsrs',temario=await temarioImportado();if(!root||sitio&&!sitio.isConnected)return false;let tocado=!sitio;
   const fmt=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'}),todos=datosMazos(),conExtension=m=>!!m.ext?.on,comun=cache.enOrden||esDueno()&&!alumno(),elige=comun?todos.filter(m=>!enPuerta(cache.decks.find(d=>d.id===m.id))):todos,mazos=todos;   // en orden, los del temario no se quitan ni se ordenan
-  const v={week:{...semanaInicial()},tope:maxGap(),techo:techoInicial(),modo:p?.modo||'vez',orden:p?.orden.length?p.orden:mazos.map(m=>m.id),fuera:new Set((p?.fuera||[]).filter(id=>!comun||elige.some(m=>m.id===id||m.ext?.id===id)))};
+  const v={temas:{...s.temas},week:{...semanaInicial()},tope:maxGap(),techo:techoInicial(),modo:p?.modo||'vez',orden:p?.orden.length?p.orden:mazos.map(m=>m.id),fuera:new Set((p?.fuera||[]).filter(id=>!comun||elige.some(m=>m.id===id||m.ext?.id===id)))};
   let ultimoTecho=v.techo||tarjetasDia()||800,plan=null,last=null,sem=[],cuadro=0,espera=0;
   const dentro=()=>mazosDentro(mazos,v.fuera);
   const cuantas=()=>{const ids=dentro();return cache.cards.filter(c=>ids.has(c.deckId)&&esNueva(c,today)).length;};
@@ -1202,11 +1213,12 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
       <div class="mk-mando"><b>Días de estudio</b><div class="mk-plan-sem">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wd="${d}">${'DLMXJVS'[d]}</button>`).join('')}</div></div>
       <div class="mk-mando"><b>Máximo sin repasar</b>${paso('tope','Días')}</div></div>
     ${elige.length>(comun?0:1)?`<details class="mk-plan-mazos"><summary class="mk-cfg-row"><b>Mazos</b><span data-v="mazos"></span></summary>
-      ${comun?'<p class="mk-muted">Los del temario se abren poco a poco, en el mismo orden para todos. Aquí eliges los tuyos.</p>':`<div class="mk-cfg-seg" role="group">${[['vez','Pocos a la vez'],['seguido','Uno detrás de otro']].map(([k,t])=>`<button type="button" data-modo="${k}">${t}</button>`).join('')}</div>`}
+      ${comun?'<p class="mk-muted">Los del temario se abren poco a poco. Aquí eliges los tuyos.</p>':`<div class="mk-cfg-seg" role="group">${[['vez','Pocos a la vez'],['seguido','Uno detrás de otro']].map(([k,t])=>`<button type="button" data-modo="${k}">${t}</button>`).join('')}</div>`}
       ${elige.map(m=>`<button type="button" class="mk-plan-mazo" role="switch" data-mazo="${esc(m.id)}"><span>${esc(sinAlfa(m.nombre))}</span><small>${fmt(m.nuevas+(conExtension(m)?m.ext.nuevas:0))}</small><i aria-hidden="true"></i></button>`).join('')}</details>`:''}
+    ${cache.enOrden?'<div class="mk-temas"></div>':''}
     <div class="mk-rep-actions">${sitio?'':'<button type="button" class="quiet" data-r="cancel">Cancelar</button>'}<button type="button" class="primary" data-r="apply" disabled>Guardar</button></div></div>`;
   const q=x=>w.querySelector(x),val=(k,t)=>{const o=q(`[data-v="${k}"]`);if(o)o.textContent=t;},barra=q('.mk-rep-barra'),barraT=q('[data-barra=techo]'),lleno=b=>b.style.setProperty('--p',(b.value-b.min)/(b.max-b.min||1)),cal=q('.mk-plan-fecha input'),err=q('.mk-rep-err'),apply=q('[data-r=apply]');
-  const mandos=()=>{v.n=Math.min(v.n,topeNuevas());barra.max=Math.max(Number(barra.max)||0,200,v.n);barra.value=v.n;lleno(barra);
+  const mandos=()=>{v.n=Math.min(v.n,topeNuevas());barra.max=Math.min(topeNuevas(),Math.max(Number(barra.max)||0,200,v.n));barra.value=v.n;lleno(barra);
     // En la barra del techo, el final es «Sin techo».
     barraT.min=Math.min(200,v.techo||200);barraT.max=Math.max(2000,v.techo)+50;barraT.value=v.techo||barraT.max;barraT.setAttribute('aria-valuetext',v.techo?fmt(v.techo):'Sin techo');lleno(barraT);val('n',fmt(v.n));val('tope',`${v.tope} días`);val('techo',v.techo?fmt(v.techo):'Sin techo');
     for(const b of w.querySelectorAll('[data-wd]')){const on=Number(v.week[b.dataset.wd]??1)>0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',`${WD_NAMES[b.dataset.wd]}: ${on?'estudio':'descanso'}`);}
@@ -1234,6 +1246,7 @@ async function abrirPlan(sitio=null){await historial;if(sitio&&!sitio.isConnecte
   const pinta=()=>{mandos();if(!cuadro)cuadro=requestAnimationFrame(()=>{cuadro=0;calcular();});};
   // Semana, máximo y mazos cambian los repasos futuros: se vuelve a preparar, esperando un momento por si se sigue tocando.
   const rehacer=(ms=250)=>{mandos();apply.disabled=true;clearTimeout(espera);espera=setTimeout(()=>{if(!w.isConnected)return;try{plan=prepararPlan(dentro(),{week:v.week,tope:v.tope});calcular();}catch(x){console.warn('[Monkey] plan',x);err.textContent='No se ha podido calcular el plan.';err.hidden=false;}},ms);};
+  if(cache.enOrden)ponTemas(q('.mk-temas'),v.temas,()=>{apply.disabled=false;});
   return new Promise(resolve=>{
     const done=ok=>{clearTimeout(espera);cancelAnimationFrame(cuadro);document.removeEventListener('keydown',key,true);sheetHistoryDone(w);w.classList.remove('in');setTimeout(()=>w.remove(),200);resolve(ok);};
     const key=x=>{if(x.key==='Escape'){x.preventDefault();done(false);}};

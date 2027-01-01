@@ -1,6 +1,6 @@
 // Mazos de la plataforma, de punta a punta: .apkg inventado → scripts/mazos-servidor.mjs → servidor (SQLite real, Firebase simulado) → Monkey.
 import {baseDatos,firma,jwk} from './servidor-prueba.js';
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import srv from '../servidor/src/index.js';import {generar} from '../scripts/mazos-servidor.mjs';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,expande,TOPE_NUEVAS} from '../monkey/plataforma.js';import {TOPE} from '../servidor/src/mazos.js';import {datos as datosLarga} from '../monkey/larga.js';
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import srv from '../servidor/src/index.js';import {generar} from '../scripts/mazos-servidor.mjs';import {exportApkg} from '../monkey/anki-export.js';import {huella,compacta,expande,} from '../monkey/plataforma.js';import {topeDia} from '../monkey/abiertos.js';import {datos as datosLarga} from '../monkey/larga.js';
 const LARGA='<!--larga {"p":"¿Está?","e":"Una [escena].","l":["Uno"],"f":[["a",1,""],["b",0,"No."]],"x":["¿Cuál?",["a","b","c"],0]}-->';
 let hay=true;try{await import('fake-indexeddb/auto');}catch{hay=false;}
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mazos-')),AHORA=Date.UTC(2026,11,16,11),DIA=864e5,N=130;
@@ -44,19 +44,19 @@ test('servidor: la lista no lleva texto, las tandas tienen tope y las imágenes 
   const p=r.paquetes[0],pe=(x,t=AHORA)=>srv.fetch(new Request('https://x/mazos/paquete',{method:'POST',body:JSON.stringify({...p,faltan:[0],...x})}),env,{},()=>t).then(async q=>{await q.arrayBuffer().catch(()=>{});return q.status;});
   assert.equal(await pe(),200);assert.equal(await pe({},AHORA+16*6e4),403);assert.equal(await pe({l:['0'.repeat(64)]}),403,'una lista cambiada no vale');for(const faltan of [[],[0,0],[9],['0']])assert.equal(await pe({faltan}),400);
 });
-test('servidor: 350 nuevas al día como mucho; volver a pedirlas no cuenta',async()=>{
-  sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2','2026-12-16','otro',JSON.stringify(Array.from({length:340},(_,i)=>i)));
+test('servidor: 100 nuevas al día en diciembre como mucho; volver a pedirlas no cuenta',async()=>{
+  sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2','2026-12-16','otro',JSON.stringify(Array.from({length:90},(_,i)=>i)));
   let r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,20)}));assert.equal(Object.keys(r.tarjetas).length,10);assert.equal(r.tope,'dia');
   r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,10)}));assert.equal(Object.keys(r.tarjetas).length,10);assert.equal(r.tope,false);
-  r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,20)},AHORA+DIA));assert.equal(Object.keys(r.tarjetas).length,20,'al día siguiente, sí');sq.exec("DELETE FROM maz_entregas");assert.equal(TOPE_NUEVAS,TOPE,'Monkey y el servidor, el mismo tope');
+  r=await ok(await pide(2,'/tarjetas',{sk:info.sk,ids:ids(1,20)},AHORA+DIA));assert.equal(Object.keys(r.tarjetas).length,20,'al día siguiente, sí');sq.exec("DELETE FROM maz_entregas");assert.deepEqual(['2027-01-01','2027-02-01','2027-03-31','2027-04-01','2027-06-30','2027-07-01','2026-12-31'].map(topeDia),[100,115,135,180,180,100,100],'sube al acercarse julio');
 });
 test('servidor: muchas peticiones a la vez no se saltan el tope',async()=>{
-  sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2','2026-12-16','otro',JSON.stringify(Array.from({length:300},(_,i)=>i)));
+  sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2','2026-12-16','otro',JSON.stringify(Array.from({length:50},(_,i)=>i)));
   // Las cinco leen lo entregado antes de que ninguna escriba.
   let leen=0,sigue;const todas=new Promise(si=>{sigue=si;}),antes=env.DB.prepare;env.DB.prepare=q=>{const x=antes(q);return /^SELECT mazo, dia, ids/.test(q)?{bind:(...a)=>({all:async()=>{const r=await x.bind(...a).all();if(++leen===5)sigue();await todas;return r;}})}:x;};
   const R=await Promise.all([1,21,41,61,81].map(a=>pide(2,'/tarjetas',{sk:info.sk,ids:ids(a,a+19)}))).finally(()=>{env.DB.prepare=antes;});assert.ok(R.some(r=>r.status===429));
   const n=(await Promise.all(R.filter(r=>r.ok).map(r=>r.json()))).reduce((x,r)=>x+Object.keys(r.tarjetas).length,0);assert.ok(n<=50,'han salido '+n);
-  assert.ok(sq.prepare("SELECT SUM(json_array_length(ids)) n FROM maz_entregas WHERE pid='p2'").get().n<=350);sq.exec('DELETE FROM maz_entregas');
+  assert.ok(sq.prepare("SELECT SUM(json_array_length(ids)) n FROM maz_entregas WHERE pid='p2'").get().n<=100);sq.exec('DELETE FROM maz_entregas');
 });
 test('servidor: con 400 nuevas sin estudiar no llegan más; al estudiarlas o a la semana, sí',async()=>{
   const D='2026-12-1',mete=(dia,a,n,mazo='otro')=>sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run('p2',D+dia,mazo,JSON.stringify(Array.from({length:n},(_,i)=>String(a+i)))),
@@ -85,6 +85,7 @@ test('Monkey: el mazo aparece, se rellena, se corrige y se retira sin perder pro
   r=await ponerseAlDia(db,A,v);assert.deepEqual([r.hechos[0].cambiadas,r.hechos[0].retiradas,r.hechos[0].nuevas],[1,1,0]);
   v=await ver(db);assert.match(v[0].backHtml,/CORREGIDA 1$/);assert.deepEqual([v[0].phase,v[0].dueDay,v[0].nominalInterval,v[0].monkeyReviewCount],['review','2026-12-20',6,4]);
   const dos=v.find(c=>c.sourceCardId==='9002');assert.ok(dos.deletedAt,'la retirada va a la papelera');assert.equal(dos.monkeyReviewCount,4,'con su historial');assert.equal((await getAll(db,'media')).length,5);
+  sq.exec('DELETE FROM maz_entregas');   // otro día: el tope del día ya se había gastado
   await rellenar(db,A,v);v=await ver(db);assert.ok(!v.some(faltaTexto));assert.match(v.find(c=>c.sourceCardId==='9100').backHtml,/CORREGIDA 100/);assert.equal((await mazosPuestos(db))[info.sk].version,'1.1');
   // La copia de seguridad lleva el progreso, nunca el contenido.
   const {exportMonkeyBackup}=await import('../monkey/backup.js'),copia=Buffer.from(await (await exportMonkeyBackup(db)).arrayBuffer()).toString('latin1');assert.ok(!/Pregunta \d|Respuesta \d|CORREGIDA|imagen m/.test(copia));assert.ok(copia.includes('"monkeyReviewCount":4'));
@@ -99,13 +100,13 @@ test('servidor: «Antes que nadie», lo que le puede salir mañana al más adela
   assert.equal((await antes(3)).status,403,'solo el dueño');assert.equal((await antes(3,{sk:sks[0],id:'1',v:''})).status,403);
   const pon=(sk,n,cambios={})=>{fs.mkdirSync(path.join(pub,sk),{recursive:true});fs.writeFileSync(path.join(pub,sk,'orden.json'),JSON.stringify(Array.from({length:n},(_,i)=>String(i+1))));fs.writeFileSync(path.join(pub,sk,'cambiadas.json'),JSON.stringify(cambios));};
   pon(sks[0],900,{2:['2026-12-15','1.3']});pon(sks[1],300);pon(sks[2],50);fs.writeFileSync(path.join(pub,'mazos.json'),JSON.stringify([{sk:sks[0],mazo:'A',p:1002,o:900,n:900},{sk:sks[1],mazo:'L',p:2002,o:300,n:300},{sk:sks[2],mazo:'Extensión de A',p:1003,o:50,n:50},{sk:'f'.repeat(20),mazo:'C',p:1002,o:9,n:9,opo:'bcm'}]));
-  try{let L=await lista();assert.equal(L.length,TOPE,'sin compradores, lo del primer día');assert.ok(!L.some(x=>x[0]===sks[2]),'sin extensiones');assert.deepEqual(L.find(x=>x[0]===sks[0]&&x[1]==='2'),[sks[0],'2','2026-12-15','1.3']);
-    const n=(L,sk)=>L.filter(x=>x[0]===sk).length;assert.ok(n(L,sks[0])>n(L,sks[1])&&n(L,sks[1])>50);
-    await ok(await antes(9,{sk:sks[0],id:'2',v:'1.3'}));await ok(await antes(9,{sk:sks[0],id:'1',v:''}));assert.equal((await lista()).length,TOPE-2);
-    pon(sks[0],900,{2:['2026-12-16','1.4']});assert.equal((await lista()).length,TOPE-1,'si vuelve a cambiar, vuelve a salir');assert.equal((await antes(9,{sk:'../x',id:'1',v:''})).status,400);
+  try{let L=await lista();assert.equal(L.length,100,'sin compradores, lo del primer día');assert.ok(!L.some(x=>x[0]===sks[2]),'sin extensiones');assert.deepEqual(L.find(x=>x[0]===sks[0]&&x[1]==='2'),[sks[0],'2','2026-12-15','1.3']);
+    const n=(L,sk)=>L.filter(x=>x[0]===sk).length;assert.ok(n(L,sks[0])>n(L,sks[1])&&n(L,sks[1])>20);
+    await ok(await antes(9,{sk:sks[0],id:'2',v:'1.3'}));await ok(await antes(9,{sk:sks[0],id:'1',v:''}));assert.equal((await lista()).length,98);
+    pon(sks[0],900,{2:['2026-12-16','1.4']});assert.equal((await lista()).length,99,'si vuelve a cambiar, vuelve a salir');assert.equal((await antes(9,{sk:'../x',id:'1',v:''})).status,400);
     const da=(pid,dia,sk,n)=>sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)').run(pid,dia,sk,JSON.stringify(Array.from({length:n},(_,i)=>String(i+1))));
     for(const p of ['v1','v2','v3','p9'])sq.prepare("INSERT INTO licencias (pid,producto,hasta) VALUES (?,'mazos',9e15)").run(p);da('gratis','2026-12-16',sks[1],280);da('v1','2026-12-15',sks[0],60);da('v1','2026-12-16',sks[1],40);da('v2','2026-12-16',sks[0],30);da('p9','2026-12-16',sks[0],800);sq.exec("INSERT OR IGNORE INTO maz_duenos VALUES ('p9')");
-    assert.equal((await lista()).length,TOPE+100-1,'desde el que más lleva, sin contar a Pedro');
+    assert.equal((await lista()).length,199,'desde el que más lleva, sin contar a Pedro');
     da('v3','2026-12-16',sks[1],290);L=await lista();assert.equal(n(L,sks[1]),290,'uno que se ha centrado en un mazo');
   }finally{fs.writeFileSync(path.join(pub,'mazos.json'),guarda);sq.exec('DELETE FROM maz_entregas;DELETE FROM maz_vistas;DELETE FROM licencias');}
 });
@@ -119,7 +120,7 @@ test('servidor: a quien paga, las nuevas en el orden del mazo; saltarse las de a
   r=await da(O.slice(0,5));assert.equal(Object.keys(r.tarjetas).length,5,'las ya entregadas, siempre');
   await ok(await pide(9,'/acceso',{pid:'p2',dar:true}));assert.equal((await da(O.slice(300,310),2)).tope,false,'dado a mano: sin orden');
   // Monkey con una tarjeta de más adelante: se pide lo de antes y al final llega.
-  sq.exec('DELETE FROM maz_entregas');const {openMonkeyDB}=await import('../monkey/storage.js'),db=await openMonkeyDB('orden'),c={id:'x',sourceCardId:O[250],collectionId:sk,sinTexto:true};
+  sq.exec('DELETE FROM maz_entregas');const {openMonkeyDB}=await import('../monkey/storage.js'),db=await openMonkeyDB('orden'),c={id:'x',sourceCardId:O[180],collectionId:sk,sinTexto:true};
   r=await rellenar(db,{...api(3),async tarjetas(sk,ids){return ok(await pide(3,'/tarjetas',{sk,ids,v:2}))}},[c]);assert.equal(r.hechas,1);assert.match(c.frontHtml,/Pregunta de prueba/);
   sq.exec("INSERT INTO maz_entregas VALUES ('p3','2026-01-01','otro','[\""+O[399]+"\"]')");assert.equal((await da([O[399]])).tope,false,'la que ha cambiado de mazo consta en el otro');
   sq.exec('DELETE FROM maz_entregas;DELETE FROM licencias');
@@ -134,6 +135,10 @@ test('servidor: un tema no se empieza hasta que quedan pocas del anterior; lo ya
     tiene(0,139);assert.deepEqual(await da(2),[0,'tema']);sq.exec('DELETE FROM maz_entregas');tiene(0,140);assert.deepEqual(await da(2),[5,false]);
     sq.exec("DELETE FROM maz_entregas");tiene(2,3);assert.deepEqual(await da(2),[5,false],'ya empezado');assert.deepEqual(await da(2,2),[5,false],'dado a mano');
     sq.exec("DELETE FROM maz_entregas");sq.exec(`INSERT INTO maz_entregas VALUES ('p3','2026-01-01','otro','${JSON.stringify(ids[2].slice(0,5))}')`);assert.deepEqual(await da(2),[5,false],'las que ya tenía en otro mazo');
+    // Elegir tema: va delante de los que no se han empezado, pero no cierra los empezados ni se adelanta a ellos.
+    const elige=async k=>(await ok(await pide(3,'/tarjetas',{sk:S[k],ids:ids[k].slice(0,5),temas:{1:1006}}))).tope;
+    sq.exec("DELETE FROM maz_entregas");assert.equal(await elige(2),false,'el elegido, desde el primer día');assert.equal(await elige(1),'tema','y el que deja su sitio, espera');
+    sq.exec("DELETE FROM maz_entregas");tiene(0,5);tiene(1,5);assert.equal(await elige(2),'tema','con dos a medias, aún no');
     const g=n=>pide(n,'').then(ok);assert.equal((await g(3)).enOrden,true);for(const n of [2,9])assert.equal((await g(n)).enOrden,undefined);
   }finally{fs.writeFileSync(f,antes);sq.exec('DELETE FROM maz_entregas;DELETE FROM licencias');}
 });
@@ -214,7 +219,7 @@ test('mazos solos: una edición propia se respeta; cuando se publica igual, la t
 test('las imágenes llegan en paquetes: pocas peticiones, solo las que faltan, y una rota no se guarda',{skip:!hay&&'falta fake-indexeddb'},async()=>{
   const {openMonkeyDB,getAll,getOne}=await import('../monkey/storage.js'),{mergeActiveRows}=await import('../monkey/backup.js'),{ponerseAlDia,rellenar,faltaTexto}=await import('../monkey/plataforma.js');await ok(await pide(9,'/acceso',{pid:'p2',dar:true}));sq.exec('DELETE FROM maz_entregas');
   const db=await openMonkeyDB('paq'),ver=async()=>mergeActiveRows(await getAll(db,'cards'),await getAll(db,'generationCards'),{activeGens:new Set((await getOne(db,'meta','activeGenerationIds')).value),store:'cards'});
-  const A=api(2);await ponerseAlDia(db,A,[]);const mala=api(2,{async paquete(p){const b=await A.paquete(p);b[b.length-1]^=1;return b}});await assert.rejects(rellenar(db,mala,(await ver()).slice(0,20)),/incompleta/);assert.ok((await ver()).every(faltaTexto),'sin todas sus imágenes no hay texto');
+  sq.exec("INSERT OR IGNORE INTO maz_duenos VALUES ('p9')");const A=api(9);await ponerseAlDia(db,A,[]);const mala=api(9,{async paquete(p){const b=await A.paquete(p);b[b.length-1]^=1;return b}});await assert.rejects(rellenar(db,mala,(await ver()).slice(0,20)),/incompleta/);assert.ok((await ver()).every(faltaTexto),'sin todas sus imágenes no hay texto');
   const vistas=new Set();A.paquetes=0;await rellenar(db,A,await ver(),null,L=>L.forEach(m=>vistas.add(m.id)));assert.equal(vistas.size,5,'también las que dejó guardadas el intento cortado: si no, la tarjeta sale sin imagen hasta recargar');assert.equal(A.paquetes,1);assert.equal((await getAll(db,'media')).length,5);assert.ok(!(await ver()).some(faltaTexto));
   // Pedro, 29/12: una tarjeta salía en negro un momento y sin su imagen. Las imágenes se avisan antes de que la tarjeta tenga texto, aunque ya estuvieran guardadas o falle el mazo siguiente.
   const con=(await ver()).filter(c=>/monkey-media:/.test(c.frontHtml+c.backHtml)).slice(0,2).map(c=>({...c,sinTexto:true})),otro={...con[0],id:'otro',collectionId:'f'.repeat(20)};let avisos=0;
@@ -247,7 +252,7 @@ test('demo: sale de los mazos publicados, la prueba cualquiera con perfil y, al 
   for(let i=0;i<2;i++)sq.exec(fs.readFileSync(new URL('../servidor/schema.sql',import.meta.url),'utf8'));assert.deepEqual((await cuantas()).monkey,{n:2,hoy:1});sq.exec("DELETE FROM maz_entregas WHERE pid<>'p3'; DELETE FROM demos");
   // Panel: quién llega cerca del tope diario. v4, dos días de tarjetas (uno, sumando dos mazos) y uno de Test; v5 se queda corto; lo de hace un mes y lo del dueño, fuera.
   {const L=n=>JSON.stringify(Array.from({length:n},(_,i)=>String(i))),e=sq.prepare('INSERT INTO maz_entregas VALUES (?,?,?,?)'),hoy=new Date(AHORA+36e5).toISOString().slice(0,10),ayer=new Date(AHORA+36e5-DIA).toISOString().slice(0,10),da=sq.prepare('INSERT OR IGNORE INTO maz_acceso VALUES (?,1)');for(const p of ['v4','v5','p9'])da.run(p);
-    e.run('v4',hoy,'a',L(200));e.run('v4',hoy,'b',L(100));e.run('v4',ayer,'a',L(300));e.run('v4','2026-11-01','a',L(350));e.run('v5',hoy,'a',L(100));e.run('p9',hoy,'a',L(350));const q=sq.prepare("INSERT INTO test_tandas (pid,dia,tipo,n,ids) VALUES (?,?,'temas',?,'[]')");q.run('v4',hoy,150);q.run('v4',hoy,100);
+    e.run('v4',hoy,'a',L(200));e.run('v4',hoy,'b',L(100));e.run('v4',ayer,'a',L(300));e.run('v4','2026-11-01','a',L(350));e.run('v5',hoy,'a',L(50));e.run('p9',hoy,'a',L(350));const q=sq.prepare("INSERT INTO test_tandas (pid,dia,tipo,n,ids) VALUES (?,?,'temas',?,'[]')");q.run('v4',hoy,150);q.run('v4',hoy,100);
     assert.deepEqual(await ok(await pide(9,'/descargas')),{lista:[{pid:'v4',mazos:2,test:1}]});assert.equal((await pide(3,'/descargas')).status,403,'solo el administrador');sq.exec("DELETE FROM maz_entregas WHERE pid<>'p3'; DELETE FROM test_tandas; DELETE FROM maz_acceso");}
   const db=await openMonkeyDB('demo'),ver=async()=>mergeActiveRows(await getAll(db,'cards'),await getAll(db,'generationCards'),{activeGens:new Set((await getOne(db,'meta','activeGenerationIds'))?.value||[]),store:'cards'}).sort((a,b)=>a.sourceOrder-b.sourceOrder);
   const A=api(3);await ponerMazo(db,A,r.demo,[]);assert.equal((await mazosPuestos(db))[demo.sk].demo,true);await rellenar(db,A,await ver());

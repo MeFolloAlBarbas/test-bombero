@@ -12,7 +12,7 @@ async function monta(t, { cards = [], decks = [], mazos = async () => ({ acceso:
   const db = await st.openMonkeyDB('aldia'), x = { veces: 0, estados: [], hecho: [], dichos: [], libre: true, abierta: {}, no: null, fuera: false, dueno: { id: 'p1', puede: true, lista: true } };
   x.cache = { cards, decks, notes: [], settings: { timezone: 'Europe/Madrid' }, plataforma: new Set(['m']) };
   x.m = crearMazosAlDia({ cache: x.cache, base: () => db, todas: () => x.cache.cards, persona: () => x.dueno, fuera: () => x.fuera, turno: (d, f) => f(),
-    deHoy: { hoy: () => HOY, mazosDelPlan: () => null, permite: () => () => true, cupo: () => null, ...hoy }, arbol: { sinEnchufar: () => new Set(sueltas) },
+    deHoy: { hoy: () => HOY, mazosDelPlan: () => null, permite: () => () => true, cupo: () => null, porElegir: () => false, ...hoy }, arbol: { sinEnchufar: () => new Set(sueltas) },
     servidor: () => ({ mazos: () => { x.veces++; return mazos(x); }, lista: async () => { throw new Error('sin red'); }, tarjetas }), marca: () => ({ leer: () => x.no, poner: v => { x.no = v; } }),
     pantalla: { abierta: () => x.abierta, libre: () => x.libre, estado: s => x.estados.push(s), paso() {}, acaba: () => x.hecho.push('acaba'), dice: s => x.dichos.push(s), tope() {}, fotos() {}, textos() {} },
     antes: async () => { x.hecho.push('antes'); }, asienta: { acceso: async () => { x.hecho.push('acceso'); }, mazos: async () => { x.hecho.push('mazos'); } }, enteros: si => x.hecho.push(si) });
@@ -57,11 +57,11 @@ test('sin Monkey abierto, antes de cambiar un mazo se trae lo estudiado en otros
   await x.m.alDia(); assert.equal(x.hecho[0], 'antes'); assert.equal(x.veces, 1, 'la lista se pide una vez');
   x.dueno.puede = false; x.m.sinPausa(); await x.m.alDia(); assert.equal(x.veces, 1, 'con ahorro de datos o sin cuenta, no');
 });
-test('la reserva: repasos de la semana y unas 100 nuevas repartidas, sin las extensiones desenchufadas; el dueño, todo', async t => {
+test('la reserva: repasos de la semana y unas 30 nuevas repartidas, sin las extensiones desenchufadas; el dueño, todo', async t => {
   const c = (id, deckId, x = {}) => ({ id, deckId, collectionId: 'm', phase: 'new', sinTexto: true, sourceOrder: +id.slice(1), ...x }), muchas = d => Array.from({ length: 80 }, (_, i) => c(d + i, d));
   const cards = [...muchas('a'), ...muchas('b'), ...muchas('e'), c('r1', 'a', { phase: 'review', dueDay: '2026-12-20' }), c('r2', 'a', { phase: 'review', dueDay: '2026-12-17' }), c('r3', 'a', { phase: 'review', dueDay: '2027-02-01' }), c('s1', 'a', { suspended: true }), c('x1', 'a', { collectionId: 'mio' })];
   const L = (await monta(t, { cards, sueltas: ['e'] })).m.porBajar(false), n = d => L.filter(x => x.deckId === d && x.phase === 'new').length;
-  assert.deepEqual(L.slice(0, 2).map(x => x.id), ['r2', 'r1']); assert.deepEqual([n('a'), n('b'), n('e'), L.length], [50, 50, 0, 102]);
+  assert.deepEqual(L.slice(0, 2).map(x => x.id), ['r2', 'r1']); assert.deepEqual([n('a'), n('b'), n('e'), L.length], [15, 15, 0, 32]);
   t.mock.timers.reset(); assert.equal((await monta(t, { cards })).m.porBajar(true).length, 244);
 });
 test('al estudiar se espera solo si falta el texto de la que toca', async t => {

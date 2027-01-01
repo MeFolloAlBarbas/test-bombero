@@ -73,10 +73,10 @@ export function turnos({ hay, cuantas, orden, puerta, visto = new Map(), hechas 
 /** En qué orden le van a llegar las tarjetas a quien compra los mazos y empieza de cero: un mazo por tarjeta (la tercera vez que sale «a», la tercera tarjeta de «a»).
  *  Los días son de 100 nuevas; con otro número cambia algo el reparto entre puertas, no el orden dentro de cada tema.
  *  mazos: los de abiertos.js, con «quedan» = todas las suyas. Lo usan Monkey (hoy.js) y el servidor (servidor/src/antes.js). */
-export function ordenComun(mazos, cuantas = Infinity, bcm = false) {
-  const L = mazos.map(m => ({ ...m })).sort((a, b) => sitioDe(a.p, bcm) - sitioDe(b.p, bcm)), de = new Map(L.map(m => [m.id, m])), out = [];
+export function ordenComun(mazos, cuantas = Infinity, bcm = false, temas) {
+  const L = mazos.map(m => ({ total: m.quedan, ...m })).sort((a, b) => sitioDe(a.p, bcm) - sitioDe(b.p, bcm)), de = new Map(L.map(m => [m.id, m])), out = [];
   while (out.length < cuantas) {
-    const si = seAbren(L, bcm), hay = new Map(L.filter(m => si.has(m.id) && m.quedan).map(m => [m.id, m.quedan]));
+    const si = seAbren(L, bcm, temas), hay = new Map(L.filter(m => si.has(m.id) && m.quedan).map(m => [m.id, m.quedan]));
     const { mazos: dia } = turnos({ hay, cuantas: 100, orden: L.map(m => m.id), puerta: id => filaDe(de.get(id).p, de.get(id).nuevo) });
     if (!dia.length) break;
     for (const id of dia) { de.get(id).quedan--; out.push(id); }

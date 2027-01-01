@@ -20,9 +20,19 @@ export function sitio(p, bcm) {
   return puerta * 1000 + (i < 0 ? L.length : i) * 2 + Math.floor(p) % 2;
 }
 
-/** mazos: [{id, nombre, p (ordenDeBases), nuevo, quedan}]. Devuelve los id de los que se pueden empezar. Una extensión se abre con su mazo y no cierra el paso. */
-export function abiertos(mazos, bcm) {
+/** La clave con la que se guarda el tema elegido de una fila (ajustes.temas = {clave: p del tema}). */
+export const claveFila = (p, nuevo, bcm) => (bcm ? 'bcm-' : '') + filaDe(p, nuevo);
+
+/** Nuevas al día que entrega el servidor a cada cuenta, según lo cerca que esté julio (Pedro, 1/1/2027: para que un grupo tarde en juntarlo todo). */
+export const topeDia = fecha => ({ '02': 115, '03': 135, '04': 180, '05': 180, '06': 180 })[String(fecha).slice(5, 7)] || 100;
+
+/** mazos: [{id, nombre, p (ordenDeBases), nuevo, quedan, total}]. elegidos: el que cada persona quiere en cada fila (Pedro, 1/1/2027): va detrás de
+ *  los ya empezados y delante de los demás, así que nunca cierra uno a medias ni abre otro antes de tiempo. Devuelve los id de los que se pueden empezar. Una extensión se abre con su mazo y no cierra el paso. */
+export function abiertos(mazos, bcm, elegidos) {
   const L = mazos.map(m => ({ ...m, fila: filaDe(m.p, m.nuevo), ext: Math.floor(m.p) % 2, n: String(m.nombre).split('::').pop() })).sort((a, b) => sitio(a.p, bcm) - sitio(b.p, bcm) || a.p - b.p || (a.n < b.n ? -1 : 1));
+  const empezados = new Set(L.filter(m => !m.ext && m.quedan < m.total).map(m => m.p));
+  const turno = m => { const p = m.p - m.ext, e = elegidos?.[claveFila(p, m.nuevo, bcm)]; return e == null || empezados.has(p) ? 0 : p === e ? 1 : 2; };
+  L.sort((a, b) => turno(a) - turno(b));   // estable: entre iguales, el orden de siempre
   const llena = m => !m.ext && m.quedan > CASI, filas = new Set(L.filter(llena).map(m => m.fila)), van = new Map(), temas = new Set(), si = new Set();
   for (const m of L) {
     if (m.ext) { if (temas.has(`${m.fila}|${m.p - 1}`)) si.add(m.id); continue; }

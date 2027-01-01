@@ -861,3 +861,20 @@ main:has(.mk-busca.dos){max-width:1180px}.monkey-app:has(.mk-busca.dos){max-widt
 .mk-tb tbody tr{cursor:pointer}.mk-tb tr.on>*{background:var(--nvacb)}.mk-tb tr.on>:first-child{border-radius:8px 0 0 8px;box-shadow:-8px 0 var(--nvacb)}.mk-tb tr.on>:last-child{border-radius:0 8px 8px 0;box-shadow:8px 0 var(--nvacb)}
 .mk-tb.baja thead>tr>*{background:var(--bg)}   /* solo al bajar: sobre la brasa de arriba se vería la banda */
 @media(min-width:640px){.monkey-app .mk-tb-t{flex-wrap:wrap;gap:0 20px}}
+
+/* Temas (elige-tema.js): el de ahora y, unido por una línea, el que viene. */
+.mk-tm{border-top:1px solid color-mix(in srgb,var(--line,#ddd) 70%,transparent);padding:14px 0 8px}
+.mk-tm h4{margin:0 0 4px;font:500 14px var(--bt,Barlow,sans-serif);color:var(--mut)}
+.mk-tm-ru{position:relative}
+.mk-tm-ru.dos::before{content:"";position:absolute;left:5px;top:24px;bottom:22px;width:2px;background:linear-gradient(var(--nvac),color-mix(in srgb,var(--ink) 18%,transparent))}
+.monkey-app .mk-tm-p{display:grid;grid-template-columns:12px 1fr auto;column-gap:14px;align-items:center;width:100%;min-height:44px;padding:0;margin:0;border:0;border-radius:0;box-shadow:none;background:none;text-align:left;text-transform:none;letter-spacing:0;color:var(--ink);font:600 17px/1.25 var(--bt,Barlow,sans-serif)}
+.mk-tm-p i{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;background:var(--nvac)}
+.mk-tm-p small{display:block;font-weight:400;font-size:13.5px;color:var(--mut)}
+.mk-tm-p b{color:var(--nvac);font:500 24px var(--bt,Barlow,sans-serif)}
+.mk-tm-p em{grid-column:2/-1;height:3px;margin:2px 0 4px;border-radius:2px;background:linear-gradient(90deg,var(--nvac) var(--p),color-mix(in srgb,var(--ink) 16%,transparent) 0)}
+.monkey-app .mk-tm-ru.dos .sig{font-weight:400}
+.mk-tm-ru.dos .sig i{background:var(--bg);border:2px solid color-mix(in srgb,var(--ink) 40%,transparent)}
+.mk-tm-de{margin:6px 0;font-weight:600}
+.monkey-app .mk-tm-e{display:block;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;text-align:left;text-transform:none;letter-spacing:0;color:var(--ink);font:400 16.5px var(--bt,Barlow,sans-serif)}
+.monkey-app .mk-tm-e.on{color:var(--nvac);font-weight:700}
+.mk-sheet:has(.mk-tm-de) .mk-sheet-options{display:none}

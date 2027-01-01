@@ -4,7 +4,7 @@ import {getAll,getOne,putOne,putMedia,softDeleteMany,undoDeleteMany} from './sto
 import {stageAndActivateImport,buildDeckMergePlan} from './anki-import.js?v=1';
 import {sinMarca} from './search.js?v=1';
 import {CARD_PROGRESS_FIELDS,CARD_CONTENT_FIELDS} from './backup.js?v=1';
-export const TANDA=60,TOPE_NUEVAS=350,CONTENIDO=['frontHtml','backHtml','fields'];
+export const TANDA=60,CONTENIDO=['frontHtml','backHtml','fields'];
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 // Huella del contenido: la publica el servidor y la vuelve a calcular cada dispositivo; si no coinciden, la tarjeta no es la oficial.
 export async function huella(c){return hex(await crypto.subtle.digest('SHA-256',enc.encode(sinMarca(JSON.stringify([c.frontHtml||'',c.backHtml||'',Object.entries(c.fields||{})]))))).slice(0,16);}

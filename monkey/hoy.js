@@ -7,7 +7,7 @@
 import { classifyCard, dayNumber, effectiveFactor, instantForDayStart, keyFromDayNumber, localDayKey } from './core.js?v=1';
 import { allocateDay, nuevasDesdeLarga, partesNuevas, repartirTecho } from './planner.js?v=1';
 import { ordenComun, turnos } from './rondas.js?v=1';
-import { abiertos, esNuevo, filaDe, sitio } from './abiertos.js?v=1';
+import { abiertos, claveFila, esNuevo, filaDe, sitio } from './abiertos.js?v=1';
 import { idMazo } from './arbol.js?v=1';
 import { ajustesDelDia, cupo as cupoDelPlan, planFijo } from './plan.js?v=1';
 
@@ -37,16 +37,34 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false, primero = 
   // Los temas del temario se abren para todos en el mismo orden (abiertos.js); los repasos salen siempre, y los mazos propios van aparte. cache.enOrden: lo dice el
   // servidor, que tampoco entrega un tema cerrado. Una suspendida sin descargar cuenta: el servidor no la ha entregado.
   const sitioDe = d => sitio(arbol.posTema(d), bcm());
-  const comoMazo = (d, quedan) => ({ id: d.id, nombre: d.name, p: arbol.posTema(d), nuevo: esNuevo(idMazo(d)), quedan });
+  const comoMazo = (d, quedan, total) => ({ id: d.id, nombre: d.name, p: arbol.posTema(d), nuevo: esNuevo(idMazo(d)), quedan, total });
+  // Empezado, como lo cuenta el servidor: alguna tarjeta suya ya ha llegado o se ha estudiado.
+  const empezados = () => new Set(cache.cards.filter(c => !c.deletedAt && (c.phase !== 'new' || !c.sinTexto)).map(c => c.deckId));
   function temasAbiertos() {
     if (!cache.enOrden) return null;
     const hay = new Map(), L = cache.decks.filter(d => !d.deletedAt && arbol.enPuerta(d));
     for (const c of cache.cards) if (c.phase === 'new' && !c.deletedAt && (!c.suspended || c.sinTexto)) hay.set(c.deckId, (hay.get(c.deckId) || 0) + 1);
-    const si = abiertos(L.map(d => comoMazo(d, hay.get(d.id) || 0)), bcm());
+    const ya = empezados(), si = abiertos(L.map(d => { const q = hay.get(d.id) || 0; return comoMazo(d, q, q + (ya.has(d.id) ? 1 : 0)); }), bcm(), cache.settings.temas);
     return { ok: new Map(L.map(d => [d.id, si.has(d.id)])), ahora: L.filter(d => si.has(d.id) && hay.get(d.id)).sort((a, b) => sitioDe(a) - sitioDe(b)),
       /** Los que se abrirán después, en el orden en que tocarán. */
-      luego: () => { const P = L.filter(d => Math.floor(arbol.posTema(d)) % 2 === 0); return [...new Set(ordenComun(P.map(d => comoMazo(d, hay.get(d.id) || 0)), Infinity, bcm()))].filter(id => !si.has(id)).map(id => P.find(d => d.id === id)); } };
+      luego: () => { const P = L.filter(d => Math.floor(arbol.posTema(d)) % 2 === 0); return [...new Set(ordenComun(P.map(d => comoMazo(d, hay.get(d.id) || 0)), Infinity, bcm(), cache.settings.temas))].filter(id => !si.has(id)).map(id => P.find(d => d.id === id)); } };
   }
+  /** Para «Temas» (temas.js): en cada fila, el que se está haciendo (null: ninguno empezado), el que viene y los que se pueden elegir. */
+  function filasTemas(temas = cache.settings.temas || {}) {
+    if (!cache.enOrden) return [];
+    const ya = empezados(), n = new Map(), F = new Map();
+    for (const c of cache.cards) if (!c.deletedAt) { const x = n.get(c.deckId) || [0, 0]; x[0]++; if (c.phase !== 'new') x[1]++; n.set(c.deckId, x); }
+    for (const d of cache.decks.filter(d => !d.deletedAt && arbol.enPuerta(d) && arbol.posTema(d) % 2 === 0).sort((a, b) => sitioDe(a) - sitioDe(b))) {
+      const k = claveFila(arbol.posTema(d), esNuevo(idMazo(d)), bcm()), [total, vistas] = n.get(d.id) || [0, 0]; if (!total) continue;
+      if (!F.has(k)) F.set(k, []); F.get(k).push({ id: d.id, p: arbol.posTema(d), nombre: d.name, empezado: ya.has(d.id), parte: vistas / total, queda: total - vistas });
+    }
+    return [...F].map(([clave, L]) => {
+      const ahora = L.find(m => m.empezado && m.queda) || null, opciones = L.filter(m => !m.empezado && m.queda);
+      return { clave, ahora, opciones, despues: opciones.find(m => m.p === temas[clave]) || opciones[0] || null };
+    });
+  }
+  /** Quien estrena y aún no ha pasado por «¿Por dónde empiezas?». */
+  const porElegir = () => !!cache.enOrden && !cache.settings.temas && !cache.settings.empieza && !cache.cards.some(c => c.lastAnsweredAt);
   const permite = () => { const a = temasAbiertos(); return c => a?.ok.get(c.deckId) !== false; };
   const mazos = (dia = hoy()) => cupo(dia) != null ? mazosDelPlan() : null;
 
@@ -199,5 +217,5 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false, primero = 
     return (ids, quedan) => { let n = 0; for (const id of ids) n += Math.max(0, (partes.get(id) || 0) - (hechas.get(id) || 0)); return Math.min(quedan, n); };
   }
 
-  return { hoy, plan, descanso, pausa, empezada, empezadasHoy, cupo, empiezaEl, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, temasAbiertos, permite, hermanas: () => hermanasQueEsperan(hoy()), planDeHoy, repartirNuevas, nuevasAlAmpliar, recuento, cuentas, azules: ids => cuentas(ids, null, null, true).new };
+  return { filasTemas, porElegir, hoy, plan, descanso, pausa, empezada, empezadasHoy, cupo, empiezaEl, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, temasAbiertos, permite, hermanas: () => hermanasQueEsperan(hoy()), planDeHoy, repartirNuevas, nuevasAlAmpliar, recuento, cuentas, azules: ids => cuentas(ids, null, null, true).new };
 }
