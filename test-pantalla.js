@@ -147,7 +147,7 @@ export function crear(h){
   function otra(){if(!RP.cola.length)return finRap();RP.ya=null;RP.ord=baraja();pintaRap();scrollTo(0,0)}
   // Se puede ir atrás (solo para mirar), y adelante sin contestar deja la pregunta en blanco: no se apunta como vista (Pedro, 1/1/2027).
   const porque=q=>{if(!q.porque&&!q.rec)return '';return `<details class="tt-pq"><summary>Ver por qué</summary>${q.rec?`<p class="rec">${q.rec}</p>`:''}${q.porque?`<p>${q.porque}</p>`:''}</details>`};
-  const avisa=q=>RP.demo?'':`<button type="button" class="tt-av" data-av="${q.id}">Avisar de un error</button>`;
+  const avisa=q=>RP.demo?'':`<button type="button" class="tt-avi" data-av="${q.id}">Avisar de un error</button>`;
   const ataAvisos=()=>$$('[data-av]').forEach(b=>b.onclick=e=>{e.stopPropagation();h.avisar(RP.qs.find(q=>q.id===+b.dataset.av))});
   function pintaRap(){const w=RP.atras?RP.hist[RP.hist.length-RP.atras]:null,q=w?w.q:RAP(),n=RP.qs.length,hechas=w?RP.hist.length-RP.atras+1:RP.hist.length,ya=!!w||RP.ya!==null,marca=w?w.o:RP.ya,ord=w?w.ord:RP.ord;
     raiz(`<div class="tt-q"><div class="tt-rt"><span class="tt-ri"><button type="button" id="ttX" aria-label="Salir">${X}</button>${RP.hist.length>RP.atras?`<button type="button" id="ttAn" aria-label="Pregunta anterior">${IZ}</button>`:''}</span><b aria-label="${hechas} de ${n}">${hechas} <span>/ ${n}</span></b><span class="tt-ri d"><button type="button" id="ttSg" aria-label="${ya?'Siguiente':'Dejar en blanco'}">${DE}</button></span></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
@@ -185,10 +185,12 @@ export function crear(h){
     <details class="ps-x ps-t" open><summary>Truco para ir más rápido</summary><ol>${TRUCO[q.psi].map((t,i)=>`<li>${t}${q.ej[i]?` <b>(${esc(q.ej[i])})</b>`:''}${t.endsWith('?')&&!q.ej[i]?'':'.'}</li>`).join('')}</ol></details>`;
   // La solución, en movimiento. Si no llega o no se entiende el dibujo, se queda el plano.
   const mueve=q=>{const c=q&&$(`[data-mueve="${q.id}"]`);if(c)(q.t==='Cubos'?import('./cubo3d.js?v=1'):import('./psico-mueve.js?v=1')).then(m=>{if(c.isConnected)m.monta(c,q)}).catch(()=>{})};
-  // Lo importante (Pedro, 25/12): las claves acertadas del tema de la pregunta o, sin tema, de toda la tanda. antes: lo que había sin la que se acaba de acertar.
+  // Lo importante (Pedro, 25/12): claves acertadas. Al responder, la barra del tema; antes: lo que había sin la que se acaba de acertar. En el resultado, una línea con lo sumado (1/1/2027).
   const gana=t=>R.qs.filter((q,i)=>q.cl&&R.a[i]===q.c&&(!t||q.t===t)).length;
-  function avance(t,antes){const L=R.av?Object.entries(R.av).filter(([k])=>!t||k===t):[],n=L.reduce((s,x)=>s+x[1][1],0),v=L.reduce((s,x)=>s+x[1][0],0)+gana(t);
-    return n?`<div class="tt-av"><p><span>Lo importante de ${t||L.length===1?esc(L[0][0]):R.tipo==='sim'?'todo el temario':'estos temas'}</span><b>${v} de ${n}</b></p><i style="--v:${v/n};--w:${(antes??v)/n}"></i></div>`:''}
+  function avance(t,antes){const[a,n]=R.av?.[t]||[],v=a+gana(t);
+    return n?`<div class="tt-av"><p><span>Lo importante de ${esc(t)}</span><b>${v} de ${n}</b></p><i style="--v:${v/n};--w:${(antes??v)/n}"></i></div>`:''}
+  function sumado(){const L=Object.values(R.av||{}),n=L.reduce((s,x)=>s+x[1],0),g=gana(),v=L.reduce((s,x)=>s+x[0],g);
+    return n?`<p class="tt-sum"><span>${g?`<b>+${g}</b> de lo importante`:'Lo importante'}</span><span>${v} de ${n}</span></p>`:''}
   // Cuántos fallan esta pregunta, contando la respuesta propia. Solo se dice si falla la mitad o más.
   const conMia=(q,a)=>q.votos&&a!=null?q.votos.map((n,o)=>n+(o===a?1:0)):q.votos;
   function dificil(q,a){const V=conMia(q,a);if(!V)return '';const p=100-Math.round(V[q.c]*100/V.reduce((s,n)=>s+n,0));return p<50?'':`<p class="tt-df">${a===q.c?`La has acertado y falla el ${p} %`:`Es de las que más se fallan: ${p} %`}</p>`}
@@ -221,7 +223,7 @@ export function crear(h){
   function entrega(){const r=R;document.querySelectorAll('dialog.tt-d,dialog.tg').forEach(d=>d.close());crono.para();delete M[r.tipo];if(!r.demo)h.respondidas?.(r.qs.filter((q,i)=>r.a[i]!=null).map(q=>q.t));r.demo?guarda():envia({id:r.id,a:r.a});vista='fin';r.i=Tanda.repaso(r)[0];if(r.demo)h.probada?.(r.qs.some((q,i)=>r.a[i]!=null&&r.a[i]!==q.c));resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
   // Los puntos llegan cuando el servidor ha corregido la tanda. Lo que no llega espera en la cola (cola.js).
   const cola=crearCola({ver:()=>M.envios,guarda,envia:x=>x.v?h.api('/rapidas/vistas',x):h.api('/acabar',x),hecho(x,p){if(x.v)return;const mia=R?.id===x.id&&vista==='fin'&&aqui();
-    if(mia&&p.cerrados?.length){R.cerrados=p.cerrados;$('.tt-tri').insertAdjacentHTML('afterend',duCerrados(R))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null,p)}});
+    if(mia&&p.cerrados?.length){R.cerrados=p.cerrados;($('.tt-sum')||$('.tt-tri')).insertAdjacentHTML('afterend',duCerrados(R))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null,p)}});
   if(M.vr){M.envios.push({v:M.vr});delete M.vr}   // Rápidas sin enviar guardadas por una versión anterior al 24/12
   async function envia(x){await cola.mete(x);if(x.a&&M.envios.includes(x))h.aviso('Sin conexión: tus puntos se sumarán cuando vuelva.');refresca()}
   // Arriba, la nota en una franja. Debajo se repasan de una en una las falladas y en blanco (o todas, si no hay ninguna); la hoja abre cualquiera.
@@ -232,7 +234,7 @@ export function crear(h){
     r.qs.forEach((q,i)=>{const t=T[q.t]||=[0,0];t[1]++;if(r.a[i]===q.c)t[0]++});
     const B=Object.entries(BLOQUES).map(([g,l])=>{const t=Object.keys(l).filter(k=>T[k]).map(k=>[k,...T[k]]).sort((p,q)=>p[1]/p[2]-q[1]/q[2]);return [g,t.reduce((s,y)=>s+y[1],0),t.reduce((s,y)=>s+y[2],0),t]}).filter(b=>b[2]).sort((p,q)=>p[1]/p[2]-q[1]/q[2]);
     const fila=(t,a,b)=>`<span>${t}</span><i style="--v:${a*100/b}%"></i><b>${a}/${b}</b>`,abiertos=$$('.tt-rg[open]').map(d=>d.dataset.g);
-    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-nt"><b aria-label="Nota: ${nota(x)} sobre 10">${nota(x)}</b><h2>${esc(nombre(r))}</h2><dl>${[[ok,'Aciertos','ok'],[ko,'Fallos','ko'],[bl,'En blanco','']].map(([v,t,c])=>`<div><dt><i class="${c}"></i>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></section>${tri(ok,ko,bl)}${avance('',R.av?Object.values(R.av).reduce((s,x)=>s+x[0],0):undefined)}${duCerrados(r)}${r.demo?(h.duelo?.()?.tarjeta()||'')+pago(true):''}
+    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-nt"><b aria-label="Nota: ${nota(x)} sobre 10">${nota(x)}</b><h2>${esc(nombre(r))}</h2><dl>${[[ok,'Aciertos','ok'],[ko,'Fallos','ko'],[bl,'En blanco','']].map(([v,t,c])=>`<div><dt><i class="${c}"></i>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></section>${tri(ok,ko,bl)}${sumado()}${duCerrados(r)}${r.demo?(h.duelo?.()?.tarjeta()||'')+pago(true):''}
     <div class="tt-fi"><div class="tt-q" data-noswipe><p class="tt-cu" role="status"><b>Pregunta ${i+1}</b>${mal&&pos>=0?`<span>${pos+1} de ${l.length} ${ko&&bl?'por repasar':ko?(l.length===1?'fallo':'fallos'):'en blanco'}</span>`:''}</p>
       <p class="enun">${esc(q.q)}${h.nota(q)}</p>${PS?psiDib(q):h.img(q)}<div class="tt-op${psiFila(q)}">${r.ord[i].map((o,k)=>`<div class="op rv${o===q.c?' okc':o===a?' koc':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${o===a&&!PS?h.tuError(q,o):''}</span>${o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div>${dificil(q,a)}<div id="ttEx">${PS?psiExp(q,a):h.expl(q)}</div>
       <div class="tt-rn"><button type="button" id="ttAn" aria-label="${mal?'Fallo anterior':'Anterior'}" ${vecina(-1)===undefined?'disabled':''}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}Preguntas</button><button type="button" class="sg si" id="ttSi" aria-label="${mal?'Fallo siguiente':'Siguiente'}" ${vecina(1)===undefined?'disabled':''}><span>Siguiente</span>${DE}</button></div></div>
