@@ -189,3 +189,10 @@ test('no se puede pagar dos veces: al empezar otra compra se cierra la página a
     assert.ok((await compra('test')).url, 'tras darse de baja puede volver el mismo día');
   } finally { globalThis.fetch = antes; }
 });
+
+test('pasar de Test a Las dos a mano: al cambiar en Stripe el «producto» de la misma suscripción se abren también las tarjetas, y la baja corta todo', async () => {
+  const suya = (producto, status = 'active') => sub(status, { id: 'sub_mas', metadata: { pid: 'p77', producto } }), L = () => sq.prepare("SELECT producto, hasta FROM licencias WHERE pid = 'p77' AND hasta > ? ORDER BY producto").all(AHORA).map(x => x.producto);
+  await aviso({ type: 'customer.subscription.created', created: 1, data: { object: suya('test') } }); assert.deepEqual(L(), ['test']);
+  await aviso({ type: 'customer.subscription.updated', created: 2, data: { object: suya('ambos') } }); assert.deepEqual(L(), ['mazos', 'test']);
+  await aviso({ type: 'customer.subscription.deleted', created: 3, data: { object: suya('ambos', 'canceled') } }); assert.deepEqual(L(), []);
+});

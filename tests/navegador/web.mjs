@@ -1256,6 +1256,10 @@ await paso('pagar el mismo día abre Test y los mazos; si falla el cobro se avis
   // No se puede cobrar la renovación: sigue dentro, con aviso en Hoy y en la suscripción.
   PG.impago=Date.now()+10*864e5;await manana();await d.ve('#inicio');await d.limpia();assert.match(await d.texto('#app'),/No hemos podido cobrar tu suscripción Cambia la tarjeta antes del/);await foto('cobro-hoy');
   await g.click('#bDebe');await g.waitForSelector('.sus-pill.debe');assert.equal(await d.texto('#susPortal'),'Cambiar la tarjeta ›');assert.equal(await g.locator('.sus-nota a[href^="mailto:hola@"]').count(),1,'quien ha pagado ve a quién escribir');await foto('cobro-suscripcion');await g.click('.sus-x');
+  // Con solo una de las dos, a quién escribir para tener la otra (Pedro, 1/1/2027); con las dos o con un cobro pendiente, no.
+  {const dos=PG.licencias,mira=async n=>{await d.ve('#perfil');await d.limpia();await g.click('#pfSusF');await g.waitForSelector('dialog[open] #susPortal');const t=await d.texto('dialog[open]');if(n)await foto(n);await g.click('.sus-x');await g.waitForSelector('dialog',{state:'detached'});return t;};
+  assert.doesNotMatch(await mira(),/Quieres también/);PG.impago=undefined;assert.doesNotMatch(await mira(),/Quieres también/);
+  PG.licencias=dos.filter(l=>l.producto==='test');assert.match(await mira('solo-test'),/Quieres también Tarjetas\? Con Las dos pagas 14,90.€ al mes/);PG.licencias=dos.filter(l=>l.producto==='mazos');assert.match(await mira('solo-tarjetas'),/Quieres también Test\?/);}
   // Se acaba el acceso.
   PG.impago=undefined;PG.licencias=[];TST.acceso=MZ.acceso=false;await manana();await d.monkey();await g.waitForFunction(()=>/Tus mazos están guardados/.test(document.querySelector('.mk-pg')?.textContent||''));
   assert.equal(await filas(),0,'no se ven');assert.deepEqual((await d.datos()).estudiadas,antes,'el progreso sigue');await foto('mazos-guardados');
