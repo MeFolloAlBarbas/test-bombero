@@ -75,7 +75,7 @@ class Dispositivo{
     g.setDefaultTimeout(20000);if(!hora)await g.addInitScript(RELOJ);await g.exposeFunction('__op',async j=>{const a=JSON.parse(j);return JSON.stringify(nube.op(a.uid,a));});
     g.on('pageerror',e=>/sandboxed/.test(e.message)||errores.push(`${nombre}: ${e.message}`));g.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|sandboxed|monkey-media:/.test(m.text()))errores.push(`${nombre}: ${m.text().slice(0,300)}`);});
     await g.addInitScript(()=>addEventListener('securitypolicyviolation',e=>{if(e.originalPolicy.includes('wasm-unsafe-eval')&&e.blockedURI!=='monkey-media')console.error('CSP: '+e.effectiveDirective+' no deja '+(e.blockedURI||e.sourceFile))}));
-    if(!guia)await g.addInitScript(()=>{try{localStorage.setItem('tt-guia','1')}catch(e){}});   // la guía de Test, ya vista
+    if(!guia)await g.addInitScript(()=>{try{localStorage.setItem('tt-guia','1');localStorage.setItem('tt-guia-bcm','1')}catch(e){}});   // la guía de Test, ya vista
     await g.addInitScript(v=>{window.__PROT_HASTA=v},protHasta);if(!protege)await g.addInitScript(()=>{try{localStorage.setItem('bm-test-v1-prot-luego','9e15')}catch(e){}});   // fecha desde la que hay que proteger el perfil con Google (index.html)
     if(!nuevo)await g.addInitScript(()=>{try{localStorage.setItem('bm-test-v1-ya','1')}catch(e){}});   // como quien ya tuvo cuenta aquí: ve «Entrar». nuevo: quien no ha entrado nunca
     d.red=true;if(hora)await g.clock.setFixedTime(new Date(hora));

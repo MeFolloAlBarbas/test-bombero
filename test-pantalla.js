@@ -150,9 +150,9 @@ export function crear(h){
     conPago();dejaAlu();if(M.d)gira=false;$$('[data-ap]').forEach(b=>b.onclick=()=>cambia(b.dataset.ap));const al=$('#ttAl');if(al)al.onclick=()=>{M.que=!M.que;guarda();gira=false;const y=scrollY;portadaPsi();scrollTo(0,y);$('#ttAl').focus({preventScroll:true})};
     const e=$('#ttEm'),pr=$('#ttPrueba');if(e)e.onclick=()=>empieza(e,true);if(pr)pr.onclick=()=>empieza(pr,false,TEMAS);$$('[data-ti]').forEach(b=>b.onclick=()=>empieza(b,false,[b.dataset.ti]));if(r)conMedias(r)}
   function conMedias(r){$('#ttSigue').onclick=()=>abre(r);const d=$('#ttTira');d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='¿Descartar?';return}delete M[ap];guarda();portada()}}
-  // La guía de Test (1/1/2027): sola la primera vez a quien tiene acceso, y siempre en el enlace de la portada. Solo en la oposición del Ayuntamiento.
-  const guia=()=>import('./test-guia.js?v=1').then(m=>{if(aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')){try{localStorage.setItem('tt-guia','1')}catch(e){}m.abrirGuia()}}).catch(()=>{});
-  const sinVer=()=>{try{return !localStorage.getItem('tt-guia')}catch(e){return false}};
+  // La guía de Test (1/1/2027): sola la primera vez a quien tiene acceso, en cada oposición la suya.
+  const G='tt-guia'+(h.opo?'-bcm':''),guia=()=>import('./test-guia.js?v=1').then(m=>{if(aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')){try{localStorage.setItem(G,'1')}catch(e){}m.abrirGuia(!!h.opo)}}).catch(()=>{});
+  const sinVer=()=>{try{return !localStorage.getItem(G)}catch(e){return false}};
   function portada(){if(PS)return portadaPsi();const demo=!h.acceso();vista='portada';h.lateral(ap);delete M.demo;const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos(),BLOQUES))MO=0;
     raiz(`<h2 class="sr">Test</h2>${alumno()}${seg(ap)}${demo?'':`<a class="tt-fa" id="ttFa" href="${h.opo?'#bcm/duelo':'#duelo'}" hidden></a>`}`+
     (sim?(demo?`<section class="tt-hr"><div>${ultima([])}</div><div class="tt-co"><button type="button" class="btn tt-ce1" data-paga>${CA}Empezar</button></div></section>${pago(false)}${examen()}`:r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button>${repasa(antes)}</div></section>${antes.length>1?linea(antes):''}${examen()}`)
@@ -160,7 +160,7 @@ export function crear(h){
         <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tb"><span class="sr" role="status"></span><button type="button" class="btn" id="ttEm">${demo?'Probar demo':'Empezar'}</button></div><div class="tt-tm" role="group"></div>${demo?pago(false):''}</section>`));
     porTema();
     ponFallos();const rp=$('#ttRep');if(rp)rp.onclick=()=>{R=M.ult;vista='fin';R.i=Tanda.repaso(R)[0];resultado();scrollTo(0,0)};
-    if(!demo&&RUTA==='#test'&&sinVer())guia();
+    if(!demo&&sinVer())guia();
     conPago();dejaAlu();if(M.d||demo)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
     const al=$('#ttAl');if(al)al.onclick=()=>{M.que=!M.que;guarda();gira=false;re('#ttAl')};con('data-ap',k=>{if(k==='psi')return h.otra(k);const de=ap;ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0);pasaAp(de)});
     if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));queEs();ponTemas()}
