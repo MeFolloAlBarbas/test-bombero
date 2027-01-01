@@ -124,7 +124,7 @@ const dichoNo=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]');}catch{re
 // Cambios de la biblioteca: memoria → pintar → guardar → sincronizar, en monkey/coleccion.js (tests/coleccion.test.js).
 const coleccion=crearColeccion({cache,almacen:{guardar:(t,f)=>putOne(db,t,f),cambiar:(t,L)=>cambiarFilas(db,t,L),editar:e=>guardarEdicion(db,e),borrar:L=>softDeleteMany(db,L),recuperar:L=>undoDeleteMany(db,L)},derivar:t=>{if(t==='settings')return topeVerde();cache.cards=[...cache.cards];/* lista nueva: lo calculado con la anterior (el techo) ya no vale */if(t==='papelera')arbol.rehacer();else rutasTarjetas();},pintar:()=>renderView(),sincronizar:()=>sync?.schedule()});
 // Lo que toca hoy: los límites del día y los números azul, rojo y verde, en monkey/hoy.js (tests/hoy.test.js). La lista de hoy la lleva monkey/sesion.js (tests/sesion.test.js) con esos mismos límites.
-const deHoy=crearHoy({cache,arbol,hoy:()=>todayKey(),ampliada:()=>sesion.fila?.day===todayKey()&&sesion.fila?.extended>0,bcm:()=>scopeAhora()==='bcm'});
+const deHoy=crearHoy({cache,arbol,hoy:()=>todayKey(),ampliada:()=>sesion.fila?.day===todayKey()&&sesion.fila?.extended>0,bcm:()=>scopeAhora()==='bcm',provisional:()=>nuevasSinPlan()});
 const sesionDeVerdad=crearSesion({cache,base:()=>db,reglas:{...deHoy,vigente:f=>vigente(f),traer:(tareas,porId)=>traerTexto(tareas,porId)}});
 // La demo se estudia con una sesión que no guarda nada (Pedro, 24/12: «es solo una demo de demostración, un teatrillo»). «sesion» es la que esté abierta.
 const teatro=crearTeatro({cartas:ids=>cache.cards.filter(c=>ids.has(c.deckId)&&!c.deletedAt&&!c.conflict).sort((a,b)=>(a.sourceOrder??0)-(b.sourceOrder??0)),hoy:()=>todayKey(),traer:(tareas,porId)=>traerTexto(tareas,porId)});
@@ -899,7 +899,12 @@ async function guia(estreno=false,temas=null){const a=deHoy.temasAbiertos(),ahor
   if(estreno){const {ids,week,n}=planPropuesto(),r=prepararPlan(ids,{week})(n,techoInicial()),L=[1,2,3,4,5,6,0].filter(d=>Number(week[d]??1)>0);
     plan={n,semana:r.semana,fin:r.fin&&fmtFin(r.fin),julio:!!r.fin&&r.fin<=metaJulio(),dias:L.length===7?'Todos':L.length===6&&!L.includes(0)?'De lunes a sábado':`${L.length} a la semana`};}
   return abrirGuia(root,{config:cache.settings,max:maxGap(),plan,elige:temas&&(host=>ponTemas(host,temas)),temas:a&&{ahora:T(ahora),luego:T(luego.slice(0,van)),quedan:Math.max(0,luego.length-van)},abre:sheetHistory,cierra:sheetHistoryDone});}
-async function planInicial(){const s=cache.settings;if(deHoy.plan()||s.globalNewLimit!=null||cache.decks.some(d=>!d.deletedAt&&deHoy.limiteDeMazo(d)!=null))return;
+const tienePlan=()=>!!deHoy.plan()||cache.settings.globalNewLimit!=null||cache.decks.some(d=>!d.deletedAt&&deHoy.limiteDeMazo(d)!=null);
+// Con el temario y aún sin plan (falta un mazo, no se ha sincronizado o no ha vuelto a la portada): las nuevas al día que le propondría, con lo que ya ha llegado.
+let sinPlan={};
+function nuevasSinPlan(){if(alumno()||![...cache.plataforma||[]].some(k=>k!==cache.demo)||tienePlan())return null;const k=todayKey();
+  if(sinPlan.k!==k||sinPlan.de!==cache.cards||sinPlan.n!==cache.cards.length)sinPlan={k,de:cache.cards,n:cache.cards.length,nuevas:planPropuesto().n};return sinPlan.nuevas;}
+async function planInicial(){if(tienePlan())return;
   const {mazos,week,n}=planPropuesto();
   await guardarPlan({week,n,tope:maxGap(),techo:techoInicial(),modo:'vez',orden:mazos.map(m=>m.id),fuera:new Set()});
   if(root&&view==='library')renderView();toast(`${n===1?'1 tarjeta nueva':`${n.toLocaleString('es-ES')} tarjetas nuevas`} al día. Puedes cambiarlo en «Tu plan»`);}

@@ -48,6 +48,12 @@ test('con el cupo del plan gastado en otros mazos, no se anuncia una azul que ho
   const {contar}=cargar({cards,decks,settings:{...ajustes,globalNewLimit:100,loadPlan:{v:3,modo:'vez',orden:[],fuera:[]}}});
   const empieza=n=>{for(let i=0;i<n;i++)cards[i]={...cards[i],phase:'review',dueDay:'2027-01-01',introducedDay:HOY};};
   empieza(99);assert.equal(contar(['b']).new,1);empieza(100);assert.equal(contar(['b']).new,0);});
+test('con el temario y aún sin plan, hoy tocan las que le propondría, no todas las que han llegado',()=>{
+  const decks=[{id:'a'},{id:'b'}],caso=(provisional,extra={})=>cargar({decks,cards:nuevas(['a',300],['b',200]),settings:{...ajustes,globalNewLimit:null,...extra}},{provisional}),n=h=>[h.contar(['a','b']).new,h.planDeHoy(HOY).pending.new];
+  assert.deepEqual(n(caso(()=>null)),[500,500],'mazos propios sin límite, como siempre');
+  const h=caso(()=>78);assert.deepEqual(n(h),[78,78]);assert.equal(h.cupo(),78);assert.equal(h.todasLasNuevas(),false);assert.equal(h.plan(),null,'no cuenta como plan puesto: aún hay que ponérselo');
+  assert.deepEqual(n(caso(()=>78,{techoDia:50})),[78,78].map(()=>n(caso(()=>null,{techoDia:50,globalNewLimit:78,loadPlan:plan}))[0]),'con techo, igual que con el plan');
+  assert.deepEqual(n(caso(()=>78,{empieza:MANANA})),[0,0]);});
 test('el color que se señala al estudiar es el mismo con el que se cuenta',()=>{
   const c={id:'k',deckId:'d',phase:'learning',nominalInterval:12,dueKind:'calendar',dueDay:HOY},{contar}=cargar({cards:[c],decks:[{id:'d'}],settings:{...ajustes,globalNewLimit:null}}),grupo=()=>classifyCard(c,HOY);
   assert.equal(grupo(),'review');assert.equal(contar()[grupo()],1);});

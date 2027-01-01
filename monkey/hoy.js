@@ -10,8 +10,11 @@ import { abiertos, claveFila, esNuevo, filaDe, sitio } from './abiertos.js?v=1';
 import { idMazo } from './arbol.js?v=1';
 import { ajustesDelDia, cupo as cupoDelPlan, planFijo } from './plan.js?v=1';
 
-export function crearHoy({ cache, arbol, hoy, ampliada = () => false, bcm = () => false }) {
-  const plan = () => planFijo(cache?.settings), jornada = dia => effectiveFactor(dia, cache.settings.week);
+export function crearHoy({ cache, arbol, hoy, ampliada = () => false, bcm = () => false, provisional = () => null }) {
+  // provisional(): las nuevas al día de quien tiene el temario y aún no tiene plan (null: no hace falta). Cuentan como si ya lo tuviera: hasta que se le
+  // ponía, le tocaban hoy todas las que hubieran llegado (un comprador, 500; 1/1/2027).
+  const conPlan = () => { const n = cache?.settings && provisional(); return n == null ? cache?.settings : { ...cache.settings, globalNewLimit: n, loadPlan: { v: 3, modo: 'vez', orden: [], fuera: [] } }; };
+  const plan = () => planFijo(conPlan()), jornada = dia => effectiveFactor(dia, cache.settings.week);
 
   // ----- Límites del día -----
   const descanso = () => jornada(hoy()) <= 0;
@@ -21,7 +24,7 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false, bcm = () =
   const empezada = (c, dia) => c.introducedDay === dia && c.phase !== 'new';
   const empezadasHoy = () => { const dia = hoy(); return cache.cards.filter(c => empezada(c, dia)).length; };
   /** Nuevas que tocan ese día según el plan (null: sin plan o día de descanso). */
-  const cupo = (dia = hoy()) => cupoDelPlan(cache.settings, dia);
+  const cupo = (dia = hoy()) => cupoDelPlan(conPlan(), dia);
   /** El día elegido para empezar, si aún no ha llegado (null: ya ha empezado). */
   const empiezaEl = () => cache.settings.empieza > hoy() ? cache.settings.empieza : null;
   const cupoLleno = () => { const q = cupo(); return q != null && empezadasHoy() >= q; };
@@ -70,7 +73,7 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false, bcm = () =
   // Techo de tarjetas al día (16/12): las que hoy esperan y las nuevas que caben. Se guarda mientras no cambien las tarjetas ni los ajustes: es caro.
   let techoHoy = null; const extras = new Set();
   function conTecho() {
-    const s = cache.settings;
+    const s = conPlan();
     if (!(Number(s.techoDia) > 0) || descanso()) return null;
     const day = hoy(), q = cupo(day), f = jornada(day), k = [day, s.techoDia, q, s.globalNewLimit, s.maxInterval, s.fsrsMaxInterval, s.scheduler, f].join('|');
     if (techoHoy?.k !== k || techoHoy.cards !== cache.cards) {
@@ -116,7 +119,7 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false, bcm = () =
   }
 
   /** Los ajustes con los que se reparten las nuevas de ese día. */
-  const ajustes = (dia = hoy()) => ajustesDelDia(cache.settings, dia, { esHoy: dia === hoy(), techo: conTecho, hechas: empezadasHoy });
+  const ajustes = (dia = hoy()) => ajustesDelDia(conPlan(), dia, { esHoy: dia === hoy(), techo: conTecho, hechas: empezadasHoy });
   const limiteFijo = (dia = hoy()) => cupo(dia) != null ? null : cache.settings.globalNewLimit ?? null;
   const todasLasNuevas = (dia = hoy()) => ajustes(dia).globalNewLimit == null;
 
@@ -202,5 +205,5 @@ export function crearHoy({ cache, arbol, hoy, ampliada = () => false, bcm = () =
     return (ids, quedan) => { let n = 0; for (const id of ids) n += Math.max(0, (partes.get(id) || 0) - (hechas.get(id) || 0)); return Math.min(quedan, n); };
   }
 
-  return { filasTemas, porElegir, hoy, plan, descanso, pausa, empezada, empezadasHoy, cupo, empiezaEl, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, temasAbiertos, permite, hermanas: () => hermanasQueEsperan(hoy()), planDeHoy, repartirNuevas, nuevasAlAmpliar, recuento, cuentas, azules: ids => cuentas(ids, null, null, true).new };
+  return { filasTemas, porElegir, hoy, plan: () => planFijo(cache?.settings), descanso, pausa, empezada, empezadasHoy, cupo, empiezaEl, cupoLleno, limiteDeMazo, limiteFijo, todasLasNuevas, mazos, mazosDelPlan, ajustes, esperan, espera, noEsperar, temasAbiertos, permite, hermanas: () => hermanasQueEsperan(hoy()), planDeHoy, repartirNuevas, nuevasAlAmpliar, recuento, cuentas, azules: ids => cuentas(ids, null, null, true).new };
 }
