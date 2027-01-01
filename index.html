@@ -2558,13 +2558,13 @@ function ranking(sel){
   if(!RK.unsub){
     if(RK.docs.length||localNow())drawRanking();else app.innerHTML=esq('Cargando ranking…','rk');
     const rkErr=()=>{if(RK.docs.length){stopRanking();return}app.innerHTML='<p class="empty" role="alert">No se ha podido cargar el ranking. Inténtalo de nuevo en un momento.</p><div class="nav" style="justify-content:center"><button class="btn" id="rkRetry">Reintentar</button></div>';stopRanking();document.getElementById('rkRetry').onclick=()=>ranking()};
-    // Se pide al entrar y cada minuto mientras se mira.
+    // Se pide al entrar, al volver a la pestaña y cada minuto mientras se mira.
     const trae=()=>rkTrae().then(L=>{const s=JSON.stringify(L);if(!L.length||RK.unsub!==fin||s===trae.s)return;trae.s=s;
       RK.docs=L;rkAll.last=L;guardarCopiaRanking(L);cartasAdelanta();
       if(location.hash==='#ranking')drawRanking();
       fotos(marcaFotos(L)).then(()=>{if(location.hash==='#ranking')drawRanking()});
-    },()=>{if(RK.unsub===fin)rkErr()}),cada=setInterval(()=>{if(!document.hidden)trae()},6e4),fin=()=>clearInterval(cada);
-    RK.unsub=fin;trae();
+    },()=>{if(RK.unsub===fin)rkErr()}),mira=()=>{if(!document.hidden)trae()},cada=setInterval(mira,6e4),fin=()=>{clearInterval(cada);document.removeEventListener('visibilitychange',mira)};
+    document.addEventListener('visibilitychange',mira);RK.unsub=fin;trae();
   }else drawRanking();
 }
 // st: cuántos aciertan y fallan cada pregunta, del servidor (/dia/resumen).
