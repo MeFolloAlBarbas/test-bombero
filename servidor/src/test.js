@@ -92,17 +92,22 @@ async function demo(env, b, fecha, ahora) {
 // una al día (Pedro, 23/12). La misma se puede volver a abrir. Gastada, solo viaja la frase subrayada: el resto del párrafo no sale del servidor.
 async function texto(env, y, id, fecha, ahora) {
   const db = env.DB; if (!Number.isInteger(id)) throw new Fallo(400, 'Falta la pregunta.');
-  // El texto lleva la respuesta: el de una pregunta de Hoy, solo tras responderla; el de una que aún no ha salido, nunca.
   const com = id >= 900000 && id < 1e6, T = com ? 'bcm_' : '';   // de un millón en adelante, el de una tarjeta de Monkey; si es de la Comunidad, el texto acaba en «bcm»
-  if (await db.prepare(`SELECT 1 AS si FROM ${T}plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2`).bind(fecha, id).first()
-    && !await db.prepare(`SELECT 1 AS si FROM ${T}dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2`).bind(y.pid, id, fecha).first()) throw new Fallo(403, 'Primero hay que responder la pregunta.');
-  if ((await enOpen(env, fecha, ahora)).has(id)) throw new Fallo(403, 'Es una pregunta del Open de hoy: se puede ver a las 21:00.');
-  const r = await db.prepare('SELECT j FROM textos WHERE id = ?1').bind(id).first(); if (!r) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
-  if (ABIERTAS.has(id)) return { texto: JSON.parse(r.j) };
-  const x = JSON.parse(r.j), bcm = com || x[5] === 'bcm' ? 'bcm-' : '', test = await acceso(db, y, bcm + 'test', ahora);
-  if (bcm && !test.dueno && !bcmAbierta(env)) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
-  if (ABIERTAS_BCM.has(id)) return { texto: JSON.parse(r.j) };
-  const todas = fecha < TEXTO_LIMITE || !seVende(env) || test.puede || (await acceso(db, y, bcm + 'mazos', ahora)).puede;
+  const suyo = de => acceso(db, y, [de + 'test', de + 'mazos'], ahora), libre = ABIERTAS.has(id);
+  // A la vez, que cada consulta es un viaje. Nada sale hasta que están todas.
+  const [sale, hecha, open, r, antes] = await Promise.all([
+    db.prepare(`SELECT 1 AS si FROM ${T}plan p, json_each(p.ids) e WHERE p.fecha >= ?1 AND e.value = ?2`).bind(fecha, id).first(),
+    db.prepare(`SELECT 1 AS si FROM ${T}dia_resp WHERE pid = ?1 AND dia = ?3 AND id = ?2`).bind(y.pid, id, fecha).first(),
+    enOpen(env, fecha, ahora), db.prepare('SELECT j FROM textos WHERE id = ?1').bind(id).first(), libre ? null : suyo(com ? 'bcm-' : '')]);
+  // El texto lleva la respuesta: el de una pregunta de Hoy, solo tras responderla; el de una que aún no ha salido, nunca.
+  if (sale && !hecha) throw new Fallo(403, 'Primero hay que responder la pregunta.');
+  if (open.has(id)) throw new Fallo(403, 'Es una pregunta del Open de hoy: se puede ver a las 21:00.');
+  if (!r) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
+  const x = JSON.parse(r.j); if (libre) return { texto: x };
+  const bcm = com || x[5] === 'bcm', { dueno, puede } = bcm && !com ? await suyo('bcm-') : antes;
+  if (bcm && !dueno && !bcmAbierta(env)) throw new Fallo(404, 'Esta pregunta aún no tiene texto.');
+  if (dueno || ABIERTAS_BCM.has(id)) return { texto: x.slice(0, 5) };   // al dueño no se le cuentan
+  const todas = fecha < TEXTO_LIMITE || !seVende(env) || puede;
   // Una sola orden: dos toques a la vez no abren dos.
   const ok = await db.prepare(`INSERT INTO textos_vistos (pid, dia, id, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + (dia <> excluded.dia OR id <> excluded.id), dia = excluded.dia, id = excluded.id
     WHERE dia <> excluded.dia OR id = excluded.id OR n < ?4 RETURNING n`).bind(y.pid, fecha, id, todas ? TOPE_TEXTOS : 1).first();

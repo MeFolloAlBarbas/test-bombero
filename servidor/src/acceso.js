@@ -14,12 +14,14 @@ async function admin(db, y) {
 }
 export const esDueno = async (db, y) => !!await hay(db, 'maz_duenos', y.pid) || admin(db, y);
 
-// abrir: al abrir la pantalla se mira también si es el administrador; en lo demás no, que es una petición a Firebase y quien tiene acceso casi nunca lo es.
+// abrir: al abrir la pantalla se mira también si es el administrador; en lo demás no, que es una petición a Firebase y quien tiene acceso casi nunca lo es. producto: uno, o varios si vale con tener cualquiera.
 export async function acceso(db, y, producto, ahora, abrir) {
   if (y.invitado) return { dueno: false, puede: false };   // sin cuenta (quienDemo): solo las demos
-  if (await hay(db, 'maz_duenos', y.pid)) return { dueno: true, puede: true };
-  const dado = !!A_MANO[producto] && !!await hay(db, A_MANO[producto], y.pid)
-    || !!await db.prepare('SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = ?2 AND hasta > ?3').bind(y.pid, producto, ahora).first();
+  // Todo a la vez: cada consulta es un viaje a la base de datos, y de una en una se notaba al abrir el texto del temario (1/1/2027).
+  const [jefe, ...suyos] = await Promise.all([hay(db, 'maz_duenos', y.pid), ...[producto].flat().flatMap(p => [A_MANO[p] && hay(db, A_MANO[p], y.pid),
+    db.prepare('SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = ?2 AND hasta > ?3').bind(y.pid, p, ahora).first()])]);
+  if (jefe) return { dueno: true, puede: true };
+  const dado = suyos.some(Boolean);
   const dueno = (!dado || abrir) && await admin(db, y);
   return { dueno, puede: dueno || dado };
 }

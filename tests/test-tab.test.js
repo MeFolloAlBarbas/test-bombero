@@ -195,6 +195,13 @@ test('ver en el temario: quien paga, en todas; quien no, en todas hasta el 1 de 
   delete env.STRIPE_SECRET;await ver(9,hoy,403,AHORA);await ver(9,manana,403,AHORA);await ver(9,999999,404);await ver(9,'1',400);
   sq.prepare("INSERT INTO dia_resp (pid, dia, hora, id, a, t) VALUES ('p9','2026-12-18',9,?,0,1)").run(hoy);assert.equal(await art(9,hoy,200,AHORA),'Art. '+hoy,'ya respondida');sq.exec("DELETE FROM dia_resp WHERE pid='p9'");
 });
+test('ver en el temario: las consultas van juntas, en cuatro viajes a la base de datos como mucho (Pedro, 1/1/2027: «tarda un poco»)',async()=>{
+  const x=id-21,T=Date.parse(TEXTO_LIMITE+'T12:00:00+01:00'),DB=env.DB,corre=globalThis.setImmediate;let viajes=0,abierto=false;
+  const viaje=f=>async()=>{if(!abierto){abierto=true;viajes++;corre(()=>{abierto=false})}await new Promise(corre);return f()};
+  const con=s=>({bind:(...a)=>con(s.bind(...a)),first:viaje(()=>s.first()),all:viaje(()=>s.all()),run:viaje(()=>s.run())});
+  sq.exec("INSERT OR REPLACE INTO licencias VALUES ('p2','mazos',9e15,NULL)");
+  try{await pide(2,'/texto',{id:x},T);env.DB={prepare:q=>con(DB.prepare(q)),batch:L=>DB.batch(L)};assert.equal((await pide(2,'/texto',{id:x},T)).texto[0],'Art. '+x);assert.ok(viajes>0&&viajes<=4,viajes+' viajes')}
+  finally{env.DB=DB;sq.exec("DELETE FROM licencias WHERE pid='p2'")}});
 test('servidor, el duelo: los fallos de una tanda se leen, se preguntan al día siguiente con otra del apartado y se cierran',async()=>{
   for(const t of ['test_duelo','test_vistas','test_tandas','licencias'])sq.exec(`DELETE FROM ${t}`);sq.exec("INSERT INTO test_acceso VALUES ('p2',1) ON CONFLICT DO NOTHING");
   const T=AHORA+200*DIA,todas=sq.prepare("SELECT id FROM preguntas WHERE json_extract(j,'$.t')='NRBQ' AND id<900000").all().map(x=>x.id).filter(x=>!reservada({id:x})),D=()=>JSON.parse(sq.prepare("SELECT j FROM test_duelo WHERE pid='p2' AND opo='madrid'").get()?.j||'{}'),mal=(n)=>r=>r.preguntas.map((q,i)=>i<n?(q.c+1)%3:q.c);
