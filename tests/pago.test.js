@@ -196,3 +196,32 @@ test('pasar de Test a Las dos a mano: al cambiar en Stripe el «producto» de la
   await aviso({ type: 'customer.subscription.updated', created: 2, data: { object: suya('ambos') } }); assert.deepEqual(L(), ['mazos', 'test']);
   await aviso({ type: 'customer.subscription.deleted', created: 3, data: { object: suya('ambos', 'canceled') } }); assert.deepEqual(L(), []);
 });
+
+test('añadir lo que falta: primero dice cuánto es hoy, se cobra justo eso y, si el banco pide confirmarlo, no cambia nada hasta que se paga', async () => {
+  const S = { sub: null, pendiente: false }, antes = globalThis.fetch, hechas = [], T = AHORA / 1000, L = () => sq.prepare("SELECT producto FROM licencias WHERE pid = 'p1' AND hasta > ? ORDER BY producto").all(AHORA).map(x => x.producto).join('+');
+  const pon = (producto, mas = {}) => { S.sub = { id: 'sub_amp', status: 'active', metadata: { pid: 'p1', producto }, items: { data: [{ id: 'si_1', price: { id: 'price_viejo', lookup_key: producto.replace('-', '_') + '_mes' }, current_period_start: T - 864e3, current_period_end: T + 1728e3 }] }, ...mas }; };
+  globalThis.fetch = async (u, o = {}) => { const url = String(u); if (!url.startsWith('https://api.stripe.com/')) return antes(u, o);
+    const ruta = url.slice(26).split('?')[0], q = Object.fromEntries(new URLSearchParams(o.body || url.split('?')[1] || '')); hechas.push([o.method, ruta, q]);
+    if (ruta === 'subscriptions') return Response.json({ data: [S.sub] }); if (ruta === 'prices') return Response.json({ data: [{ id: 'price_' + q['lookup_keys[]'] }] }); if (ruta === 'invoices/create_preview') return Response.json({ total: 467 });
+    if (q['metadata[producto]']) { S.sub.metadata.producto = q['metadata[producto]']; return Response.json(S.sub); }
+    if (S.pendiente) return Response.json({ ...S.sub, pending_update: { expires_at: 1 }, latest_invoice: { hosted_invoice_url: 'https://invoice.stripe.com/i/x' } });
+    S.sub.items.data[0].price = { id: q['items[0][price]'], lookup_key: q['items[0][price]'].slice(6) }; return Response.json({ ...S.sub, pending_update: null }); };
+  const limpia = () => sq.exec("DELETE FROM licencias WHERE pid = 'p1';DELETE FROM impagos;DELETE FROM avisos_stripe WHERE ref = 'sub_amp';DELETE FROM consentimientos WHERE pid = 'p1';INSERT OR REPLACE INTO clientes VALUES ('p1', 'cus_1')");
+  const llega = n => aviso({ type: 'customer.subscription.updated', created: n, data: { object: structuredClone(S.sub) } }), cobros = () => hechas.filter(x => x[2]['items[0][price]']).length;
+  try {
+    for (const [producto, opo, fin, abre] of [['test', {}, 'ambos', 'mazos+test'], ['bcm-mazos', { opo: 'bcm' }, 'bcm-ambos', 'bcm-mazos+bcm-test']]) {
+      limpia(); pon(producto); await llega(1); hechas.length = 0; assert.equal(L(), producto);
+      const v = await pide(1, '/ampliar', opo); assert.deepEqual([v.hoy, v.t, v.desde], [467, T, (T + 1728e3) * 1000]); assert.equal(cobros(), 0, 'mirar no cobra');
+      for (const t of [undefined, T + 1, T - 3601, 'x']) assert.equal((await pide(1, '/ampliar', { ...opo, acepto: true, t })).estado, 409); assert.equal(cobros(), 0);
+      assert.equal((await pide(1, '/ampliar', { ...opo, acepto: true, t: v.t })).ok, true); const c = hechas.find(x => x[2]['items[0][price]'])[2];
+      assert.deepEqual([c['items[0][id]'], c['items[0][price]'], c.proration_behavior, c.proration_date, c.payment_behavior], ['si_1', `price_${fin.replace('-', '_')}_mes`, 'always_invoice', String(T), 'pending_if_incomplete']);
+      assert.equal(L(), abre, 'al momento'); assert.equal(sq.prepare("SELECT producto FROM consentimientos WHERE sesion = 'sub_amp'").get().producto, fin, 'queda la casilla');
+      await llega(2); assert.equal(S.sub.metadata.producto, fin, 'y en Stripe'); assert.equal(L(), abre); assert.match((await pide(1, '/ampliar', opo)).error, /Ya tienes las dos/);
+    }
+    limpia(); pon('test'); await llega(1); S.pendiente = true; assert.match((await pide(1, '/ampliar', { acepto: true, t: T })).url, /invoice\.stripe/); await llega(2); assert.equal(L(), 'test', 'sin confirmar no se abre');
+    S.pendiente = false; S.sub.items.data[0].price = { id: 'price_ambos_mes', lookup_key: 'ambos_mes' }; await llega(3); assert.equal(L(), 'mazos+test', 'al pagarla');
+    limpia(); pon('test', { cancel_at_period_end: true }); assert.match((await pide(1, '/ampliar', {})).error, /Quita antes la baja/);
+    pon('test'); S.sub.metadata.pid = 'otra'; assert.equal((await pide(1, '/ampliar', {})).estado, 404, 'la de otra persona, no');
+    sq.exec("INSERT INTO licencias VALUES ('p1', 'test', 9e15, 'sub_amp');INSERT INTO impagos VALUES ('p1', 'sub_amp', " + AHORA + ")"); assert.match((await pide(1, '/ampliar', {})).error, /cobro pendiente/);
+  } finally { limpia(); globalThis.fetch = antes; }
+});

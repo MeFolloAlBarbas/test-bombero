@@ -951,13 +951,13 @@ dialog.sus-d.pag{width:min(1240px,calc(100% - 32px));padding:0;background:var(--
 .sus-pill{padding:3px 9px;border-radius:999px;background:var(--okb);color:var(--okt);font:600 12px var(--bt)}.sus-pill.debe{background:var(--wab);color:var(--wat)}
 .sus-ren{margin:6px 0 12px;font:14.5px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}
 .sus-fil{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 14.5px var(--bt);text-align:left}
-.sus-fil.rojo{color:var(--kot)}.sus-fil>span[aria-hidden]{color:var(--mut);font-size:20px}
+.sus-fil.rojo{color:var(--kot)}#susMas{min-height:60px}#masNo{justify-content:center;margin-top:14px;color:var(--mut)}.sus-ficha:has(#masNo){padding-bottom:0}.sus-fil>span[aria-hidden]{color:var(--mut);font-size:20px}
 /* Desistir: hay que mantenerlo pulsado (Pedro, 22/12); el fondo y el anillo se llenan de rojo mientras tanto; si se suelta antes, se vacían y el botón da un toque (24/12) */
 #susDes{position:relative;isolation:isolate;gap:12px;margin:0 -18px;width:calc(100% + 36px);padding:12px 18px;min-height:60px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:0 0 13px 13px}
 #susDes::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--kol) 30%,var(--surf));transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 #susDes.carga::before{transform:scaleX(1);transition:transform 1.5s linear}#susDes.hecho::before{transform:none;transition:none}
 #susDes:is(.carga,.hecho) :is(small,.sus-mp){color:inherit}
-#susDes small{display:block;margin-top:2px;color:var(--mut);font:400 13px/1.35 var(--bt)}
+:is(#susDes,#susMas) small{display:block;margin-top:2px;color:var(--mut);font:400 13px/1.35 var(--bt)}
 #susDes .sus-mp{display:flex;align-items:center;gap:8px;flex:none;color:var(--mut);font:500 13px var(--bt)}.sus-mp span{min-width:96px;text-align:right}
 .sus-mp svg{width:24px;height:24px;order:1;fill:none;stroke:var(--line);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.sus-mp .a,.sus-mp path{stroke:var(--kol);stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.sus-mp .a{transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .35s cubic-bezier(.2,.8,.3,1),opacity 0s .3s}
 #susDes.carga .a{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 1.5s linear}#susDes.hecho :is(.a,path){stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .25s ease-out}
@@ -2678,7 +2678,7 @@ async function pintaMas(otro,m,el,vuelve){const SUS=susDe(),opo=OPOID==='bcm'?{o
   el.innerHTML=`<h3 class="pf-rot">Añadir ${SUS[otro][0]}${OPOID==='bcm'?' · Comunidad de Madrid':''}</h3><div class="sus-ficha"><div class="sus-pr">${eur(poco?0:x.hoy)}<small>hoy</small></div><p class="sus-iva">${poco?`Los ${eur(x.hoy)} de lo que queda de mes se suman al próximo cobro`:'Solo la diferencia de lo que queda de mes'} · IVA incluido</p>
     <ul class="sus-inc"><li>${I_OK}<span>Desde el ${dia}, <b>${SUS.ambos[1]}&nbsp;€ al mes</b> por las dos</span></li>${SUS[otro][2].slice(0,-1).map(t=>`<li>${I_OK}${t}</li>`).join('')}</ul>
     <label class="sus-chk"><input type="checkbox" id="masOk"><span>Quiero el acceso ya y sé que, al activarse, pierdo el derecho a desistir. <a href="condiciones.html">Condiciones</a></span></label>
-    <button type="button" class="sus-va" id="masVa" disabled>${poco?`Añadir ${SUS[otro][0]}`:`Pagar ${eur(x.hoy)}`}</button><p class="sus-nota">Con la tarjeta de tu suscripción.</p><button type="button" class="sus-fil" id="masNo">Volver<span aria-hidden="true">›</span></button></div>`;
+    <button type="button" class="sus-va" id="masVa" disabled>${poco?`Añadir ${SUS[otro][0]}`:`Pagar ${eur(x.hoy)}`}</button><p class="sus-nota">Con la tarjeta de tu suscripción.</p><button type="button" class="sus-fil" id="masNo">Volver</button></div>`;
   const b=el.querySelector('#masVa'),ok=el.querySelector('#masOk');ok.onchange=()=>{b.disabled=!ok.checked};el.querySelector('#masNo').onclick=vuelve;
   b.onclick=async()=>{b.disabled=ok.disabled=true;try{const r=await pagoApi('/ampliar',{...opo,acepto:true,t:x.t});
       if(r.url){lsSet('pago-va',[PID,Date.now(),prodOpo('ambos')].join('|'));location.href=r.url;return}   // el banco pide confirmarlo: se paga en la página de Stripe
