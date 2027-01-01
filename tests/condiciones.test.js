@@ -11,5 +11,7 @@ test('los topes de las condiciones son los del servidor', () => {
   assert.ok(m, 'la frase de los topes');
   const [, base, feb, mar, abr] = m.map(Number), dice = [base, feb, mar, abr, abr, abr, base, base, base, base, base, base];
   assert.deepEqual(dice, dice.map((_, i) => topeDia(`2027-${String(i + 1).padStart(2, '0')}-15`)));
+  const ficha = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(ficha.split(`de ${Math.min(...dice)} a ${Math.max(...dice)} tarjetas nuevas al día`).length, 3, 'la ficha de los dos planes con tarjetas');
   for (const t of [`${TOPE} preguntas de Test al día`, `${NUEVAS_SEMANA.toLocaleString('es-ES', { useGrouping: 'always' })} preguntas de Test nuevas por semana`, `${SIN_ESTUDIAR} tarjetas nuevas sin estudiar`]) assert.ok(html.includes(t), t);
 });
