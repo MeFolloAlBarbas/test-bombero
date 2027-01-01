@@ -2453,7 +2453,7 @@ ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNo
   encajarHome();protVentana();
 }
 // La mascota (1/1/2027), a prueba: solo la ve Pedro, con la rana, y en su Hoy ocupa el sitio de la moneda del equipo. El resto, igual que antes.
-// La moneda de equipo no sale en el Hoy de prueba (Pedro, 1/1). Con false tampoco la mascota.
+// Con false no hay mascota y la moneda de equipo sale como a los demás (Pedro, 1/1).
 const CON_MASCOTA=false;
 function aPrueba(){const p=PID||lsGet('pid');return OPOID==='madrid'&&!!p&&(lsGet('adm-si')||'').endsWith('|'+p)}
 let MSC=null;
@@ -2872,7 +2872,7 @@ function cogeMoneda(b){const m=b.firstElementChild,CARA=new DOMMatrix('rotateX(1
     m.style.transform='';const vuelo=m.animate(F,{duration:ms+300});[...golpes.map(([t,f])=>[t,Math.round(entre(f*12,6,30))]),[ms,[22,60,10]]].forEach(([t,q])=>setTimeout(()=>{if(vuelo.playState==='running')V(q)},t))}}
 // En Hoy: a quien no ha elegido, los tres modos; a quien tiene el equipo a medias, lo que le falta; completo, sus caras. A quien va solo, nada: se cambia desde el Open.
 function modoHtml(){if(OPOID!=='madrid')return '';const e=eqDato(),n=e?.gente.length||0;
-  if(e)return n===e.n?(aPrueba()?'':equipoHoy(e)):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.busca===1?`Buscando ${e.n===2?'dúo':n>1?'a uno más para el trío':'trío'}`:e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
+  if(e)return n===e.n?(aPrueba()&&CON_MASCOTA?'':equipoHoy(e)):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.busca===1?`Buscando ${e.n===2?'dúo':n>1?'a uno más para el trío':'trío'}`:e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
   const d=modDato();return d&&!d.n&&!suNuevo()&&!(descansa(madrid().key)&&dow(madrid().key)&&(!openDato()?.apuntado||openDato().intento||madrid().hour>19&&!Dia.vispera(madrid().key)))?modosHtml():''}   // el primer día, no: ya tiene bastante
 const eligeModo=()=>modoHtml().includes('mod-q');
 function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();document.getElementById('avs').innerHTML=avisoUnico(eligeModo());bindPush();encajarHome()}
