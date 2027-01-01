@@ -1,0 +1,21 @@
+name: Aviso de proteger el perfil
+# El 4, 11, 14 y 15 de enero de 2027, a las 18:23 de Madrid, a quien tiene los avisos activados y aún no ha protegido su perfil. A mano, solo cuenta a cuántos llegaría.
+on:
+  schedule:
+    - cron: '23 17 4,11,14,15 1 *'
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: mira
+        run: echo "toca=$(node scripts/aviso-proteger.mjs mira)" >> "$GITHUB_OUTPUT"
+      - if: steps.mira.outputs.toca == 'si' || github.event_name == 'workflow_dispatch'
+        run: npm install --no-save --no-package-lock firebase-admin@12.7.0
+      - if: steps.mira.outputs.toca == 'si' || github.event_name == 'workflow_dispatch'
+        env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
+        run: node scripts/aviso-proteger.mjs ${{ github.event_name == 'schedule' && 'manda' || 'cuenta' }}

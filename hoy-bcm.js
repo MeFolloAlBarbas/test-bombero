@@ -2,7 +2,7 @@
 // Lo que miran otras pantallas, HB (su día) y RKB (su ranking), vive en index.html. w: lo que la web le presta; FS, PID, OPOID, RK y syncNote cambian, por eso se
 // leen siempre de w, y run y CDF también se ponen por ahí. Pruebas: tests/navegador/web.mjs, con el servidor de verdad.
 export function crear(w){
-const {madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,plazoHtml,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos}=w;
+const {madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,plazoHtml,protVentana,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos}=w;
 // Hoy de la Comunidad de Madrid (Pedro, 24/12): la portada y la pregunta del Ayuntamiento, con 4 respuestas y sin Chulito. Su día lo lleva entero el servidor
 // (servidor/src/hoy-bcm.js) y nada va a S. HB.q: hay una pregunta abierta (HB.el, su pie) y lo que llegue por detrás no la quita.
 // Lo último que mandó se guarda («bcm-hoy», 24/12): al abrir se pinta sin esperar a la red. Con preguntas pendientes se espera a saber cuáles se han respondido en
@@ -23,7 +23,7 @@ const bcmQ=h=>HB.d.banco.find(q=>q.id===HB.d.ids[h-9]),bcmPend=()=>HOURS.filter(
 async function bcmHoy(sal){w.run=null;homeBtn.hidden=true;bcmCopia();if(HB.el?.isConnected&&!sal&&enBcmHoy())return;window.scrollTo(0,0);HB.q=false;
   const inv=invitado(),espera=()=>{if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy')};
   // Si no ha cambiado nada, no se repinta.
-  const pinta=()=>{const f=JSON.stringify([{...HB.d,x:0},madrid().hour,avisoUnico()]);if(HB.f===f&&HB.vista?.isConnected)return;bcmPortada();HB.f=f;HB.vista=app.firstElementChild;bcmTirada()};
+  const pinta=()=>{const f=JSON.stringify([{...HB.d,x:0},madrid().hour,avisoUnico()]);if(HB.f===f&&HB.vista?.isConnected)return protVentana();bcmPortada();HB.f=f;HB.vista=app.firstElementChild;protVentana();bcmTirada()};
   if(bcmVale()&&(HB.ok||!inv&&!bcmPend().length))pinta();else{espera();if(bcmVale())setTimeout(()=>{if(enBcmHoy()&&!HB.q&&bcmVale()&&app.querySelector('.esq[data-k=hoy]'))pinta()},4000)}
   if(!inv&&!w.FS?.bound){if(w.syncNote)falla('Hoy necesita conexión.');return}   // al terminar de conectar se vuelve a pintar esta pantalla
   if(HB.ok&&bcmVale()&&Date.now()-HB.t<3000)return;
