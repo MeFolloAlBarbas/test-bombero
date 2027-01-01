@@ -1,5 +1,6 @@
 name: Borrar los datos de una persona
 # Cuando alguien pide que se borren sus datos: Actions → «Borrar los datos de una persona» → Run workflow.
+# Si paga, cancela antes su suscripción en Stripe, en el acto y no al final del mes: mientras siga viva, esto se para sin borrar nada.
 # El pid sale en el Panel, en la ficha de esa persona. Lánzalo primero sin marcar «de verdad» para ver cuánto encuentra.
 on:
   workflow_dispatch:
@@ -21,6 +22,19 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock firebase-admin@12.7.0 wrangler@4.173.1
+      - name: Que no le quede una suscripción viva
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PID: ${{ inputs.pid }}
+        run: |
+          id=$(npx wrangler d1 list --json | jq -r '.[] | select(.name=="test-bombero") | .uuid')
+          test -n "$id"
+          sed -i "s/__D1_ID__/$id/" servidor/wrangler.toml
+          sql=$(node scripts/borrar.mjs "$PID" paga)
+          r=$(npx wrangler d1 execute test-bombero --remote --config servidor/wrangler.toml --json --command "$sql")
+          n=$(jq -er '.[0].results[0].n' <<< "$r")
+          if [ "$n" != 0 ]; then echo "::error::Esta persona tiene una suscripción viva. Cancélala antes en Stripe, en el acto (no al final del mes), y vuelve a lanzarlo. No se ha borrado nada."; exit 1; fi
       - name: Firestore
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
@@ -32,4 +46,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: id=$(npx wrangler d1 list --json | jq -r '.[] | select(.name=="test-bombero") | .uuid') && test -n "$id" && sed -i "s/__D1_ID__/$id/" servidor/wrangler.toml && npx wrangler d1 execute test-bombero --remote --config servidor/wrangler.toml --file=borrar.sql -y
+        run: npx wrangler d1 execute test-bombero --remote --config servidor/wrangler.toml --file=borrar.sql -y

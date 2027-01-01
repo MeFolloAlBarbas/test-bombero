@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { sqlBorrar } from '../scripts/borrar.mjs';
+import { sqlBorrar, sqlPaga } from '../scripts/borrar.mjs';
 
 test('base de datos: se va todo lo suyo, sus preguntas con sus respuestas, y se recuentan las demás', () => {
   const sq = new DatabaseSync(':memory:');
@@ -41,4 +41,14 @@ test('ninguna tabla con datos de una persona se queda fuera del borrado: una nue
   const con = sq.prepare("SELECT m.name AS n FROM sqlite_master m JOIN pragma_table_info(m.name) c WHERE m.type = 'table' AND c.name = 'pid'").all().map(x => x.n), sql = sqlBorrar('ana111');
   assert.ok(con.length > 40);
   assert.deepEqual(con.filter(t => !SE_CONSERVA.has(t) && !sql.includes(`DELETE FROM ${t} WHERE pid = 'ana111'`)), []);
+});
+
+test('con una suscripción viva o un cobro pendiente no se borra: Stripe seguiría cobrando', () => {
+  const sq = new DatabaseSync(':memory:'), n = pid => sq.prepare(sqlPaga(pid, 1000)).get().n;
+  sq.exec(fs.readFileSync(new URL('../servidor/schema.sql', import.meta.url), 'utf8'));
+  sq.exec("INSERT INTO licencias VALUES ('viva11', 'mazos', 2000, 'sub_a'), ('viva11', 'test', 2000, 'sub_a'), ('acabada', 'test', 1000, 'sub_b'), ('debe11', 'test', 500, 'sub_c'); INSERT INTO impagos VALUES ('debe11', 'sub_c', 1)");
+  assert.deepEqual(['viva11', 'acabada', 'debe11', 'nadie1'].map(n), [1, 0, 1, 0]);
+  assert.throws(() => sqlPaga("x' OR 1=1 --", 1000), /no válido/);
+  const yml = fs.readFileSync(new URL('../.github/workflows/borrar.yml', import.meta.url), 'utf8');
+  assert.ok(yml.indexOf('" paga') > 0 && yml.indexOf('" paga') < yml.indexOf('- name: Firestore'), 'se mira antes de borrar nada');
 });

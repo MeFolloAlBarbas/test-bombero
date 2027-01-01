@@ -1,6 +1,7 @@
 // Borrar todos los datos de una persona (derecho de supresión, 18/12/2026). Lo lanza .github/workflows/borrar.yml a mano.
 // Uso: node scripts/borrar.mjs <pid>       → solo cuenta lo que borraría y deja borrar.sql para la base de datos de Cloudflare
 //      node scripts/borrar.mjs <pid> si    → lo borra de verdad en Firestore y en Firebase Auth
+//      node scripts/borrar.mjs <pid> paga  → solo escribe la consulta de sus suscripciones vivas: con alguna, borrar.yml no sigue
 // Se conserva: `bloqueados` y `vetados` (si alguien está expulsado, sigue estándolo); `consentimientos` y `desistimientos`, que prueban
 // lo que aceptó o pidió (obligación legal); y lo que pagó, en Stripe (facturas).
 import { writeFileSync } from 'node:fs';
@@ -34,6 +35,12 @@ export function sqlBorrar(pid) {
   ].join('\n');
 }
 
+// Suscripciones que Stripe puede volver a cobrar: borrar aquí no las cancela. Un cobro pendiente cuenta aunque el acceso ya esté cortado.
+export function sqlPaga(pid, ahora) {
+  if (!PID.test(pid)) throw new Error('pid no válido');
+  return `SELECT COUNT(*) AS n FROM (SELECT ref FROM licencias WHERE pid = '${pid}' AND hasta > ${ahora} UNION SELECT ref FROM impagos WHERE pid = '${pid}')`;
+}
+
 // Firestore y Firebase Auth. Devuelve lo que ha encontrado; con deVerdad, además lo borra.
 export async function borrarFirestore(db, auth, F, pid, deVerdad) {
   const docs = [], uids = new Set(), nombres = new Set(), q = async (c, campo) => (await db.collection(c).where(campo, '==', pid).get()).docs;
@@ -57,7 +64,8 @@ export async function borrarFirestore(db, auth, F, pid, deVerdad) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [, , pid, si] = process.argv;
-  if (!PID.test(pid || '')) { console.error('Uso: node scripts/borrar.mjs <pid> [si]'); process.exit(1); }
+  if (!PID.test(pid || '')) { console.error('Uso: node scripts/borrar.mjs <pid> [si | paga]'); process.exit(1); }
+  if (si === 'paga') { console.log(sqlPaga(pid, Date.now())); process.exit(0); }
   writeFileSync('borrar.sql', sqlBorrar(pid));
   const admin = (await import('firebase-admin')).default;
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
