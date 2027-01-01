@@ -1488,7 +1488,7 @@ async function deshaceUna(){let u=undoStack[undoStack.length-1];if(!u)return;
   if(u.type==='edit'){if(view!=='study'&&view!=='card')return;undoStack.pop();saveUndo();busy=true;try{await restoreEdit(u);if(currentCard)currentCard=await tarjetaAlDia(currentCard.id)||currentCard;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
   if(u.type==='edit-batch'){if(view!=='study'&&view!=='card')return;undoStack.pop();saveUndo();busy=true;try{await restoreEdit(u);if(currentCard)currentCard=await tarjetaAlDia(currentCard.id)||currentCard;busy=false;renderView();}catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}return;}
   if(view!=='study'||!sesion.fila)return;if(u.sessionId!==sesion.fila.id){undoStack=undoStack.filter(x=>x.type==='edit');saveUndo();return;}undoStack.pop();saveUndo();busy=true;
-  try{olvidaLarga();currentCard=await sesion.deshacer(u);if(u.combo)Object.assign(combo,u.combo);revealed=false;editing=false;busy=false;renderView();sync?.schedule();
+  try{const vuelta=await sesion.deshacer(u);if(!vuelta){undoStack=undoStack.filter(x=>x.type==='edit');saveUndo();busy=false;renderView();toast('No se deshace: después la contestaste en otro dispositivo');return;}olvidaLarga();currentCard=vuelta;if(u.combo)Object.assign(combo,u.combo);revealed=false;editing=false;busy=false;renderView();sync?.schedule();
   }catch(e){busy=false;undoStack.push(u);saveUndo();throw e;}}
 
 // El límite de nuevas que traen los mazos de Anki no se aplica (2/12): solo cuenta el que pongas tú en Monkey.

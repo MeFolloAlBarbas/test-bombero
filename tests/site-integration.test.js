@@ -162,7 +162,7 @@ test('el Service Worker: lo que pesa de Monkey, al abrirlo; al actualizarse, sol
   const vm=await import('node:vm'),W='https://web/',M=new Set(),oye={},u=r=>typeof r==='string'?r:r.url;let pide=[];
   const cache={async add(r){pide.push(u(r).replace(W,''));M.add(u(r));},async match(r){return [...M].some(k=>k.split('?')[0]===u(r))||undefined;}};
   const self={registration:{scope:W},location:{origin:'https://web'},addEventListener:(t,f)=>{oye[t]=f;}};
-  vm.runInNewContext(read('firebase-messaging-sw.js'),{self,URL,Response,Date,Promise,setTimeout,caches:{open:async()=>cache,keys:async()=>[]},importScripts(){throw Error('sin red');}});
+  vm.runInNewContext(read('firebase-messaging-sw.js'),{self,URL,Response,Date,Promise,setTimeout,fetch:async()=>({ok:false}),caches:{open:async()=>cache,keys:async()=>[]},importScripts(){throw Error('sin red');}});
   const lanza=async(t,data)=>{pide=[];const L=[];oye[t]({data,waitUntil:p=>L.push(p)});await Promise.all(L);return pide;},pesa=L=>L.filter(f=>/anim-|animacion\.js|mnemo-palabras/.test(f));
   const una=await lanza('install');assert.ok(una.includes('monkey/main.js'));assert.deepEqual(pesa(una),[],'quien no abre Monkey no lo baja');
   assert.deepEqual(await lanza('message','otra cosa'),[]);

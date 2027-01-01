@@ -232,6 +232,14 @@ await paso('sin cuenta: la intervención de bienvenida; si se sale a medias, sig
   await elige(1,0);const [b,t]=await g.evaluate(()=>[document.getElementById('nx').getBoundingClientRect().bottom,document.querySelector('header .tabs').getBoundingClientRect().top]);assert.ok(b<=t&&b>t-40,`«Siguiente decisión» acaba en ${b} y la barra empieza en ${t}`);await foto('decision');
   await g.reload();await elige(2,0);await g.click('#nx');await elige(3,2);await g.click('#nx');await elige(4,1);assert.match(await d.texto('#nav'),/Ver el resultado/);await g.click('#nx');await g.waitForSelector('#itvR');await foto('resultado');
   assert.deepEqual(A.at(-1),[0,0,2,1]);assert.match(await d.texto('#nav'),/Ver resultado/);assert.match(await d.texto('#itvR'),/0,33/);await g.waitForTimeout(600);await g.click('#nx');await g.waitForSelector('.iv #gIn');assert.match(await d.texto('.iv-n'),/0 de 1/);sinErrores();await g.context().close();});
+await paso('sin cuenta y con el reloj adelantado: no se queda cargando ni pide sin parar',async()=>{let n=0;
+  const c={'access-control-allow-origin':'*','access-control-allow-headers':'*, authorization, content-type'},q={id:800002,t:'ACS',q:'La única abierta',o:['Bien','Mal','Otra'],c:0,porque:'P',f:'F'};
+  const abre=async(nombre,hora)=>{n=0;const d=await Dispositivo.abre(nombre,{width:390,height:844},{hora,nuevo:true});
+    await d.g.route(/workers\.dev\/dia\/invitado/,r=>{if(r.request().method()==='GET')n++;return r.fulfill({json:{hoy:'2026-12-16',nuevo:{dia:'2026-12-16',ids:[q.id,...Array(11).fill(null)],banco:[q]}},headers:c})});
+    await d.g.evaluate(()=>localStorage.clear());await d.g.reload();if(BCM_SI)await d.g.click('[data-eo=madrid]');return d;};
+  let d=await abre('dos horas de más','2026-12-16T11:30:00+01:00');await d.g.waitForFunction(()=>document.getElementById('app').innerText.includes('La única abierta'));await d.g.waitForTimeout(1500);assert.ok(n<=3,`${n} peticiones`);sinErrores();await d.g.context().close();
+  d=await abre('un día de más','2026-12-17T11:30:00+01:00');await d.g.waitForSelector('#ivOtra');assert.match(await d.texto('#app'),/La fecha de tu dispositivo no es la de hoy/);if(process.env.CAPTURA)await d.g.screenshot({path:`${process.env.CAPTURA}.reloj.png`});
+  await d.g.click('#ivOtra');await d.g.waitForTimeout(1500);assert.ok(n<=4,`${n} peticiones`);assert.equal(await d.g.locator('#ivOtra').count(),1);sinErrores();await d.g.context().close();});
 await parte(9);
 await paso('sin cuenta: hechas las 12, se dice que hay otras y que hace falta cuenta; en sábado y en domingo, el lunes',async()=>{const antes=DIA.hora;DIA.hora=20;
   for(const [fecha,dice] of [['2026-12-16',/Mañana, 12 preguntas nuevas/],['2026-12-19',/El lunes, 12 preguntas nuevas/]]){DATOS.hoy=fecha;const d=await Dispositivo.abre('doce',{width:390,height:844},{hora:fecha+'T21:30:00+01:00',nuevo:true}),{g}=d;if(BCM_SI)await g.click('[data-eo=madrid]');
@@ -1030,6 +1038,8 @@ await paso('«Temario» y el Open se abren con su texto viajando hasta el títul
   await d.ve('#inicio','.cambios');await g.evaluate(()=>document.querySelector('.cambios').click());await g.waitForSelector('.cam .lis');m=await mitad();if(m.length)await foto('cambios');assert.equal(await g.evaluate(()=>location.hash),'#manuales','se abre dentro de la web, como el Open');
   await g.evaluate(()=>document.getAnimations().filter(a=>a.effect.getTiming().duration===340).forEach(a=>a.finish()));await foto('cambios-fin');assert.match(await g.evaluate(()=>sessionStorage.viaje),/"ini"/,'el título ha viajado');
   // La cruz de las dos vuelve a la portada (23/12).
+  // Del Open a Test y vuelta: las dos pantallas usan .tt (2/1/2027).
+  await d.ve('#test','.tt[data-test]');await d.ve('#open','.opn-t');await d.ve('#test','.tt[data-test]');
   for(const h of ['#cambios','#manuales','#open']){await d.ve(h,'.cruz');await g.click('.cruz');await g.waitForSelector('.hoy-n');assert.equal(await g.evaluate(()=>location.hash),'#inicio');}
   // Sin conexión y sin nada guardado, el Open se puede volver a pedir (26/12); también si lo que falla es el ranking.
   let red=false;const cab={'access-control-allow-origin':'*','access-control-allow-headers':'authorization, content-type'};await g.context().route(/workers\.dev\/open/,r=>!red?r.abort():/ranking/.test(r.request().url())?red==='todo'?r.fulfill({json:{fecha:'2027-01-30',total:0,lista:[],yo:null,equipos:{}},headers:cab}):r.abort():r.fulfill({json:red==='antes'?{fecha:'2027-01-30',estado:'antes',apuntado:false,minutos:95,apuntados:3,abre:Date.parse('2027-01-30T10:00:00+01:00')}:{fecha:'2027-01-30',estado:'ranking',intento:{entregado:1},minutos:95,apuntados:3},headers:cab}));

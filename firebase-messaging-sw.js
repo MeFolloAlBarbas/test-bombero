@@ -5,7 +5,7 @@ const APP_CACHE = 'tbm-app-shell-v15';
 // Solo la carcasa de la app y Monkey. Sin decoder.wasm (2,5 MB: se descarga solo al importar un Anki moderno)
 // ni imágenes pesadas, para no cargar a todos los usuarios.
 const APP_FILES = [
-  'index.html','hoy-bcm.js','version.txt','manifest.webmanifest','firebase-config.js',
+  'hoy-bcm.js','version.txt','manifest.webmanifest','firebase-config.js',
   'monkey/main.js','monkey/core.js','monkey/storage.js','monkey/planner.js','monkey/note-editor.js',
   'monkey/search.js','monkey/enlaces.js','monkey/anki-import.js','monkey/anki-worker.js','monkey/empaqueta-worker.js','monkey/sqlite-reader.js',
   'monkey/zip-reader.js','monkey/backup.js','monkey/media-utils.js','monkey/zstd-decoder.js',
@@ -40,6 +40,8 @@ self.addEventListener('install', event => {
     // Lo de Monkey, solo si ya lo tenía: así no se le queda en la versión anterior.
     const conMonkey = await cache.match(scoped(MONKEY_FILES[0]), {ignoreSearch: true});
     await Promise.all([...APP_FILES, ...(conMonkey ? MONKEY_FILES : [])].map(f => cache.add(scoped(f)).catch(() => {})));
+    // La portada se pide como «/»: index.html llega redirigida (cleanUrls) y el navegador no abre una página redirigida sin conexión (2/1/2027).
+    await fetch(scopeURL).then(r => r.ok && !r.redirected && cache.put(scoped('index.html'), r)).catch(() => {});
     // No skipWaiting: una versión nueva espera a que se cierre la versión en uso.
   })());
 });

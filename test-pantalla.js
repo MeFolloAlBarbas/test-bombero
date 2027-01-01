@@ -65,7 +65,7 @@ export function crear(h){
   // Al responder, el menú lateral recoge los apartados de Test; al acabar, los vuelve a abrir (mueveLateral, en index.html).
   function cuerpo(r,f){const L=document.body.classList,pon=()=>{L.toggle('tt-r',r);L.toggle('tt-f',f)};L.contains('tt-r')!==r&&window.mueveLateral?window.mueveLateral(pon):pon()}
   let vieja='portada';   // la pantalla anterior: al pasar a otra se funde, sin moverse (en el móvil hay botones fijos abajo)
-  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" ${c.includes('re')?'data-noswipe':''}>${html}</div>`;cuerpo(vista==='resp',vista==='fin');if(vista!==vieja)window.entra?.($('.tt'));vieja=vista};
+  const raiz=(html,c='')=>{app.innerHTML=`<div class="tt ${c}" data-test ${c.includes('re')?'data-noswipe':''}>${html}</div>`;cuerpo(vista==='resp',vista==='fin');if(vista!==vieja)window.entra?.($('.tt'));vieja=vista};
   // Entre Por temas, Simulacro y Rápidas, la raya se desliza y el contenido entra por su lado.
   function pasaAp(de){const i=k=>APS.findIndex(a=>a[0]===k),d=i(ap)-i(de);if(!d)return;window.desliza?.($(`[data-ap=${de}]`),$(`[data-ap=${ap}]`),'::after');for(const x of $$('.tt>:not(.seg,.sr)'))window.entra?.(x,d>0?28:-28)}
   const nombre=r=>r.tipo==='sim'?PS?'Psicotécnico':'Simulacro':r.temas.length===1?r.temas[0]:r.temas.length===TEMAS.length?'Todos los temas':r.temas.length+' temas';
@@ -281,7 +281,7 @@ export function crear(h){
   async function refresca(){if(!h.acceso())return;try{const d=await h.api('');if(!d.acceso){deja();return h.sinAcceso()}const nuevo=JSON.stringify(d)!==JSON.stringify(M.d);M.d=d;guarda();if(nuevo&&aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')&&!ocup){const y=scrollY;portada();scrollTo(0,y)}}catch(e){if(!M.d&&aqui()&&vista==='portada')h.aviso(e.message)}}
   return {
     // Abrir la pestaña. Si ya está puesta (la web se repinta sola al conectar), no se toca lo que se está haciendo; con otra (se acaba de perder el acceso), sí.
-    abrir(otra){if(otra)deja();else if($('.tt')&&!$('.du'))return;portada();scrollTo(0,0);cola.vacia().then(refresca)},
+    abrir(otra){if(otra)deja();else if($('.tt[data-test]'))return;/* el Open y el duelo también usan .tt */portada();scrollTo(0,0);cola.vacia().then(refresca)},
     // Desde el menú lateral. cual: el que está abierto.
     cual:()=>PS?'psi':ap,apartado:cambia,
     refresca,envia:cola.vacia,ponFallos,

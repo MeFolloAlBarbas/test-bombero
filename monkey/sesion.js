@@ -297,14 +297,17 @@ export function crearSesion({ cache, base, reglas }) {
       if (r.vuelve) filas.push(r.vuelve);
       leidas = { s: ses.id, v: db.tareasV, filas };
     }
-    return { guardado: r, deshacer: { ...antes, waitingId: `${ses.id}:${r.card.id}:${r.card.dueAt}` } };
+    return { guardado: r, deshacer: { ...antes, respondidaEn: r.card.lastAnsweredAt, waitingId: `${ses.id}:${r.card.id}:${r.card.dueAt}` } };
   }
   function ponCarta(c) { const i = cache.cards.findIndex(x => x.id === c.id); if (i >= 0) cache.cards[i] = c; else cache.cards.push(c); }
 
   // u: lo que devolvió responder(). Vuelve la tarjeta como estaba (con el texto vigente), su tarea y el resumen del día; devuelve la tarjeta.
+  // Si después se contestó en otro dispositivo, no toca nada y devuelve null: se perdería esa respuesta.
   async function deshacer(u) {
     const db = base(), carta = reglas.vigente(u.card), tx = db.transaction(['cards', 'reviews', 'daily', 'tasks', 'operations'], 'readwrite'), os = n => tx.objectStore(n);
     const fin = new Promise((si, no) => { tx.oncomplete = () => si(); tx.onerror = tx.onabort = () => no(tx.error || new Error('No se ha podido deshacer')); });
+    const hay = await new Promise((si, no) => { const q = os('cards').get(carta.id); q.onsuccess = () => si(q.result); q.onerror = () => no(q.error); });
+    if (hay?.lastAnsweredAt > u.respondidaEn) { await fin; return null; }
     os('cards').put(carta); os('reviews').delete(u.opId); os('operations').delete(u.opId);
     if (u.waitingId !== u.task.id) os('tasks').delete(u.waitingId);
     os('tasks').put(u.task);

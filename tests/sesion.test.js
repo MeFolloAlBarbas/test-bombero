@@ -216,6 +216,31 @@ test('el historial por tandas trae todas las respuestas una vez, y al abrir solo
   db.close();
 });
 
+test('deshacer no pisa lo que se contestó después en otro dispositivo', async () => {
+  const { s, db, cache, tareas, carta } = await monta([repaso('a'), repaso('b')]);
+  await s.abrir(new Set(['m1']));
+  const c = await s.siguiente(), [, r] = await estudia(s, c, 'again');
+  const otra = { ...await carta(c.id), lastAnsweredAt: Date.now() + 6e4, lastGrade: 'good', revision: 9 };
+  await st.putOne(db, 'cards', otra);
+  const antes = [await tareas(), await st.getAll(db, 'daily'), await st.getAll(db, 'reviews')];
+  assert.equal(await s.deshacer(r.deshacer), null);
+  assert.deepEqual(await carta(c.id), otra);
+  assert.deepEqual([await tareas(), await st.getAll(db, 'daily'), await st.getAll(db, 'reviews')], antes);
+  assert.equal(cache.reviews.length, 1);
+  db.close();
+});
+
+test('dos respuestas seguidas de la misma tarjeta se deshacen las dos', async () => {
+  const { s, db, carta } = await monta([repaso('a')]);
+  await s.abrir(new Set(['m1']));
+  const c = await s.siguiente(), antes = await carta('a'), [dos, r1] = await estudia(s, c, 'again');
+  pasa += 1000;
+  const [, r2] = await estudia(s, dos, 'good');
+  assert.ok(await s.deshacer(r2.deshacer)); assert.ok(await s.deshacer(r1.deshacer));
+  assert.equal((await carta('a')).lastAnsweredAt, antes.lastAnsweredAt);
+  db.close();
+});
+
 test('pasar la tarjeta a la extensión trae la siguiente; deshacer la devuelve la primera', async () => {
   for (const enchufada of [false, true]) {
     const { s, db, cache } = await monta([repaso('a'), repaso('b'), repaso('c')]);
