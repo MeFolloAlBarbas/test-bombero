@@ -1,6 +1,6 @@
 // Cómo funciona Test, para quien lo acaba de pagar (Pedro, 1/1/2027). Sale sola la primera vez y queda en un enlace de la portada. La pregunta de ejemplo es inventada y nada se guarda.
-const O=[['Unos 17','Serían 17 litros: cien veces menos.'],['Unos 1.700',''],['Unos 170.000','Son cien veces más de lo que ocupa.']];
-const ej=()=>`<div class="tg-q"><p>¿En cuántos litros de vapor se convierte 1 litro de agua, a 100 °C?</p>${O.map((o,i)=>`<button type="button" data-o="${i}"><b>${'ABC'[i]}</b><span>${o[0]}</span></button>`).join('')}</div>`;
+const O=[['Echarle agua','El agua se hace vapor de golpe y lanza el aceite ardiendo.'],['Taparla y apagar el fuego',''],['Llevarla al fregadero','Al moverla derramas el aceite ardiendo.']];
+const ej=()=>`<div class="tg-q"><p>Arde el aceite de una sartén. ¿Qué haces?</p>${O.map((o,i)=>`<button type="button" data-o="${i}"><b>${'ABC'[i]}</b><span>${o[0]}</span></button>`).join('')}</div>`;
 const filas=L=>`<ul>${L.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>`;
 const P=[
   ['Preguntas, no relleno','No hemos engordado la batería preguntando cada número de cada tabla. Preguntar de más te hace estudiar de más y no te sube la nota.',filas([['Lo que puede caer','Conceptos, qué se hace y las cifras que hay que saber'],['Escritas para entender','Cada una con su explicación'],['Con su fuente','Después de responder, «Ver en el temario»']])],
