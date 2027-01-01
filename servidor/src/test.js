@@ -156,9 +156,11 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     const vistas = async () => JSON.parse((await db.prepare('SELECT j FROM test_vistas WHERE pid = ?1').bind(y.pid).first())?.j || '{}');
 
     if (req.method === 'GET' && ruta === '') {
-      const [v, { tema }, g, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare('SELECT j FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = ?2 AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid, cual('sim')).all()]);
+      const [v, { tema, porTema }, g, antes] = await Promise.all([vistas(), porTemaDe(env, fecha, ahora), db.prepare('SELECT j FROM rap_vistas WHERE pid = ?1').bind(y.pid).first(), db.prepare("SELECT dia, n, ok, ko FROM test_tandas WHERE pid = ?1 AND tipo = ?2 AND ok IS NOT NULL ORDER BY id DESC LIMIT 5").bind(y.pid, cual('sim')).all()]);
       const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
-      return responder({ acceso: true, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
+      // banco: por tema, [cuántas ha respondido, hace cuántos días fue la última (null si ninguna)].
+      const hoy = dias(fecha), banco = Object.fromEntries(examen.TEMAS.map(t => { const L = (porTema.get(t) || []).filter(id => id in v); return [t, [L.length, L.length ? hoy - Math.max(...L.map(id => v[id][1])) : null]]; }));
+      return responder({ acceso: true, banco, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/empezar') {

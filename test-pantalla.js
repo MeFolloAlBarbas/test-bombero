@@ -18,7 +18,7 @@ const cifra=(t,gira)=>`<b class="tt-num${gira?' gira':''}"><span class="sr">${t}
 function linea(A){const V=A.map(notaDe),lo=Math.min(...V),hi=Math.max(...V),al=Math.max(3,hi-lo),y=v=>100-((v-(lo+hi-al)/2)/al)*100,x=i=>i*100/(V.length-1);
   return `<div class="tt-li" role="img" aria-label="Tus simulacros: ${A.map((a,i)=>`${fecha(a.dia)}, ${nota(V[i])}`).join('; ')}"><div aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${V.map((v,i)=>x(i)+','+y(v)).join(' ')}" vector-effect="non-scaling-stroke"/></svg>${V.map((v,i)=>`<i style="left:${x(i)}%;top:${y(v)}%">${i<V.length-1?`<b>${nota(v)}</b>`:''}</i><span style="left:${x(i)}%">${fecha(A[i].dia)}</span>`).join('')}</div></div>`}
 // Los siete bloques. F: [[bloque, texto, tanto por ciento de la barra o null, cifra]]
-const bloques=(F,c='')=>`<ul class="tt-bl ${c}">${F.map(([g,t,v,c])=>`<li${v===null?' class="sin"':''}>${g}<span>${t}</span>${v===null?'':`<i style="--v:${v}%"></i><b>${c}</b>`}</li>`).join('')}</ul>`;
+const bloques=(F,c='')=>`<ul class="tt-bl ${c}">${F.map(([g,t,v,c])=>`<li${v===null?' class="sin"':''}>${g}${t?`<span>${t}</span>`:''}${v===null?'':`<i style="--v:${v}%"></i><b>${c}</b>`}</li>`).join('')}</ul>`;
 
 // Psicotécnico: lo que se aprende de cada tipo. En cada pregunta, `ej` pone el ejemplo de esa (Pedro, 23/12: «ayuda entenderlo si puedes ver a lo que se refiere»).
 const TRUCO={
@@ -73,13 +73,27 @@ export function crear(h){
   // ----- Portada
   const medias=r=>{const sim=r.tipo==='sim',n=contestadas(r),F=Object.entries(BLOQUES).map(([g,T])=>{const l=r.qs.map((q,i)=>q.t in T?i:-1).filter(i=>i>=0),v=l.filter(i=>r.a[i]!==null).length;return [g,l.length,v]}).filter(f=>f[1]);
     return `<section class="tt-hr"><div>${cifra(String(n),gira)}<p class="tt-su">de ${r.qs.length} contestadas${sim?`, quedan <b id="ttQ">${reloj(queda(r))}</b>`:''}</p>${sim?'':`<p class="tt-su">${esc(nombre(r))}</p>`}</div><div class="tt-co"><button type="button" class="btn" id="ttSigue">Seguir</button><button type="button" class="btn sec" id="ttTira">Descartar</button></div></section>${bloques(F.map(([g,n,v])=>[g,`${n} ${n===1?'pregunta':'preguntas'}`,v*100/n,v+'/'+n]))}`};
+  // Los fallos de hoy (el duelo), en una línea: en grande solo salen en Hoy.
+  const ponFallos=()=>{const e=$('#ttFa'),n=h.duelo?.()?.pendientes()||0;if(!e)return;e.hidden=!n;e.innerHTML=`<b>${n}</b>${n===1?'fallo':'fallos'} por aclarar${CH}`};
   const pct=(T,D=M.d?.temas)=>{let ok=0,n=0;for(const t of T){const x=D?.[t];if(x){ok+=x[0];n+=x[1]}}return n?Math.round(ok*100/n):null};
   const datos=()=>ap==='rap'?M.d?.rap:M.d?.temas,elegidos=()=>{const F=MO===1?flojos(datos(),BLOQUES):null;return MO===0?TEMAS:TEMAS.filter(t=>F?F.some(g=>t in BLOQUES[g]):SEL.has(t))};
+  const brillo=T=>{const d=Math.min(...T.map(t=>M.d?.banco?.[t]?.[1]??99));return d<=3?'':d<=7?.7:.45};
+  const porBloques=()=>GR.map(([,T])=>pct(T,M.d?.temas));
+  // Al acabar, los arcos de lo que se ha trabajado: salen como estaban y se mueven a como quedan cuando contesta el servidor.
+  function premio(r){if(r.demo||PS||!r.antes)return '';const D=r.desp||r.antes;
+    return `<svg class="tt-an tt-pr" viewBox="-26 0 412 250" role="img" aria-label="Tus bloques">${GR.map(([g,T],i)=>{const w=2*Math.PI/GR.length,m=i*w,d=`d="M${en(94,m-w/2+.075)}A94 94 0 0 1 ${en(94,m+w/2-.075)}"`,[x,y]=en(105,m),toca=r.qs.some((q,k)=>T.includes(q.t)&&r.a[k]!=null),a=r.antes[i],b=D[i],n=b!=null&&a!=null?b-a:0;
+      return `<g class="${toca?'si':''}"><path class="k" ${d}/><path class="f" pathLength="100" style="stroke-dasharray:${Math.max(b||0,3)} 200" ${d}/>${toca?`<text x="${x}" y="${(+y+4-6*Math.cos(m)).toFixed(1)}" text-anchor="${!i?'middle':m<Math.PI?'start':'end'}">${g}${n?`<tspan class="${n>0?'mas':''}"> ${n>0?'+':'−'}${Math.abs(n)} %</tspan>`:''}</text>`:''}</g>`}).join('')}</svg>`}
+  function enciende(r){if(!r.antes||r.desp)return;r.desp=porBloques();if(vista!=='fin'||R!==r||!aqui())return;
+    $$('.tt-pr g').forEach((g,i)=>{g.querySelector('.f').style.strokeDasharray=`${Math.max(r.desp[i]||0,3)} 200`});
+    const t=document.createElement('template');t.innerHTML=premio(r);const N=[...t.content.firstChild.children];$$('.tt-pr g').forEach((g,i)=>{const x=N[i].querySelector('text');if(x)g.querySelector('text').replaceWith(x)})}
   // Pone el anillo, los temas y lo elegido (solo para lectores de pantalla: ya se ve en el anillo) al día sin rehacer la portada, para que los tramos se muevan.
   function ponTemas(){const rap=ap==='rap',D=datos(),E=elegidos(),S=new Set(E),cu=T=>T.filter(t=>S.has(t)).length,demo=!h.acceso(),N=demo?[CUANTAS_DEMO(E.length,rap)]:rap?CUANTAS_RAP:CUANTAS(E.length),k=demo?'nd':rap?'nr':'n';if(!N.includes(M.aj[k]))M.aj[k]=demo?N[0]:rap?25:20;
     $$('[data-mo]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mo===MO));
-    $$('.tt-an g').forEach((e,i)=>{const [g,T]=GR[i],c=cu(T),p=MO===1?pct(T,D):null;e.setAttribute('aria-pressed',c===T.length?'true':c?'mixed':'false');e.setAttribute('aria-label',g+(p===null?'':`, ${p} % de aciertos`));
-      e.classList.toggle('no',!c&&p===null);e.querySelector('.f').style.strokeDasharray=`${p??(c?c*100/T.length:100)} 200`;e.querySelector('.p').textContent=p===null?'':p+' %'});
+    // Círculo vivo (Pedro, 1/1): cada arco se llena con los aciertos del bloque y se apaga si se deja. Nunca dice cuánto falta.
+    const vivo=!demo&&pct(TEMAS,D)!==null;
+    $$('.tt-an g').forEach((e,i)=>{const [g,T]=GR[i],c=cu(T),p=MO===1?pct(T,D):null,f=e.querySelector('.f'),v=vivo&&(!c||c===T.length);e.setAttribute('aria-pressed',c===T.length?'true':c?'mixed':'false');e.setAttribute('aria-label',g+(p===null?'':`, ${p} % de aciertos`));
+      e.classList.toggle('no',!c&&p===null&&!vivo);if(v&&!f.style.strokeDasharray){f.style.strokeDasharray='0 200';f.getBoundingClientRect()}
+      f.style.strokeDasharray=`${v?Math.max(pct(T,D)||0,3):p??(c?c*100/T.length:100)} 200`;f.style.opacity=v?brillo(T):'';e.querySelector('.p').textContent=p===null?'':p+' %'});
     const ce=$('.tt-ce>div');if(ce.dataset.n!==N+''){ce.dataset.n=N+'';ce.innerHTML=N.map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('');ce.querySelectorAll('button').forEach(b=>b.onclick=()=>{M.aj[k]=+b.dataset.n;guarda();ponTemas()})}
     ce.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===M.aj[k]));
     const tm=$('.tt-tm'),V=GR.find(([g])=>g===VE);if((tm.dataset.g||'')!==(VE||'')){tm.dataset.g=VE||'';tm.setAttribute('aria-label',VE?'Temas de '+VE:'Temas');tm.innerHTML=V?V[1].map(t=>{const p=pct([t],D);return `<button type="button" data-t="${t}">${t}${p===null?'':`<small>${p} %</small>`}</button>`}).join(''):'';
@@ -94,12 +108,19 @@ export function crear(h){
     if(!SEL.size||SEL.size===TEMAS.length)modo(0);else ponTemas()}
   // Lo que cae en el examen, por bloques, con tu porcentaje de aciertos.
   // «19 de 90»: lo que cae de cada bloque en el examen (Pedro, 18/12: «no se explica sola»).
-  const examen=()=>`<h3 class="tt-h tt-exh">Lo que cae en el examen${pct(TEMAS)===null?'':'<span>Tus aciertos</span>'}</h3>`+bloques(Object.entries(BLOQUES).map(([g,T])=>{const p=pct(Object.keys(T));return [g,Object.values(T).reduce((a,x)=>a+x)+' de '+PREGUNTAS,pct(TEMAS)===null?null:p||0,p===null?'–':p+' %']}),'tt-ex');
+  // Cuánto llevas de un bloque, solo al tocar su fila y sin total: un «de 175» es una meta que se acaba, y al acabarla se deja de pagar (Pedro, 1/1).
+  const porTema=()=>$$('.tt-ex li').forEach((li,i)=>{const n=Object.keys(Object.values(BLOQUES)[i]).reduce((s,t)=>s+(M.d?.banco?.[t]?.[0]||0),0);if(!n)return;li.setAttribute('role','button');li.tabIndex=0;li.setAttribute('aria-expanded','false');
+    li.onclick=()=>{const ya=li.querySelector('small');$$('.tt-ex li small').forEach(x=>{x.closest('li').setAttribute('aria-expanded','false');x.closest('em').replaceWith(x.closest('em').firstChild)});if(ya)return;
+      li.firstChild.replaceWith(Object.assign(document.createElement('em'),{innerHTML:`${li.firstChild.textContent}<small>Llevas ${n.toLocaleString('es-ES')} ${n===1?'pregunta':'preguntas'}</small>`}));li.setAttribute('aria-expanded','true')};
+    li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();li.click()}}});
+  const examen=()=>`<h3 class="tt-h tt-exh">${pct(TEMAS)===null?'Lo que cae en el examen':'Por bloques<span>Tus aciertos</span>'}</h3>`+bloques(Object.entries(BLOQUES).map(([g,T])=>{const p=pct(Object.keys(T));return [g,pct(TEMAS)===null?Object.values(T).reduce((a,x)=>a+x)+' de '+PREGUNTAS:'',pct(TEMAS)===null?null:p||0,p===null?'–':p+' %']}),'tt-ex');
   // Sin simulacros hechos, en el sitio de la nota va lo que es un simulacro.
   // Con simulacros hechos, al tocar la nota sale qué es un simulacro, y al revés (Pedro, 23/12). Se recuerda lo elegido (M.que; Pedro, 24/12).
   function ultima(A){const u=A[A.length-1],p=A[A.length-2],es=`<span class="tt-no">${PREGUNTAS} preguntas<br>${MINUTOS} minutos</span><span class="tt-su">Cada fallo resta 0,33</span>`;if(!u)return `<h3 class="tt-no">${PREGUNTAS} preguntas<br>${MINUTOS} minutos</h3><p class="tt-su">Cada fallo resta 0,33</p>`;
     const d=p?Math.round(notaDe(u)*100)-Math.round(notaDe(p)*100):0,q=p&&(p.dia===u.dia?'el anterior':'el '+fecha(p.dia));
     return `<button type="button" class="tt-al" id="ttAl" title="${M.que?'Ver tu última nota':'Ver cómo es el simulacro'}"><span ${M.que?'':'hidden'}>${es}</span><span ${M.que?'hidden':''}>${cifra(nota(notaDe(u)),gira)}<span class="tt-su">${!p?fecha(u.dia):d?`<b${d>0?' class="mas"':''}>${nota(Math.abs(d)/100)} ${d>0?'más':'menos'}</b> que ${q}`:'Igual que '+q}</span></span></button>`}
+  // Repasar el último simulacro. shortcut: solo se guarda en este aparato; para verlo en otro haría falta guardar las respuestas en el servidor.
+  const repasa=A=>{const u=A[A.length-1],U=M.ult;if(!u||!U)return '';const c=corregir(U.a,U.qs.map(q=>q.c));return c.ok===u.ok&&c.ko===u.ko?'<button type="button" class="btn sec" id="ttRep">Repasar el último</button>':''};
   // ----- Demo (Pedro, 23/12), para quien aún no tiene Test: las tres pestañas de verdad. El simulacro se ve entero y cerrado; Por temas y Rápidas, con los
   // temas que elija y pocas preguntas (CUANTAS_DEMO), que no cuentan para nada. El acceso al pago se ve siempre debajo; al acabar una o
   // salir a medias, en grande (Pedro, 22/12: «no solo si terminan la demo, también si salen a la mitad»).
@@ -122,11 +143,13 @@ export function crear(h){
   const guia=()=>import('./test-guia.js?v=1').then(m=>{if(aqui()&&vista==='portada'&&!document.querySelector('dialog[open]')){try{localStorage.setItem('tt-guia','1')}catch(e){}m.abrirGuia()}}).catch(()=>{});
   const sinVer=()=>{try{return !localStorage.getItem('tt-guia')}catch(e){return false}};
   function portada(){if(PS)return portadaPsi();const demo=!h.acceso();vista='portada';h.lateral(ap);delete M.demo;const sim=ap==='sim',rap=ap==='rap',r=M[ap],antes=[...M.d?.antes||[]].reverse();if(MO===1&&!flojos(datos(),BLOQUES))MO=0;
-    raiz(`<h2 class="sr">Test</h2>${alumno()}${seg(ap)}`+
-    (sim?(demo?`<section class="tt-hr"><div>${ultima([])}</div><div class="tt-co"><button type="button" class="btn tt-ce1" data-paga>${CA}Empezar</button></div></section>${pago(false)}${examen()}`:r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button></div></section>${antes.length>1?linea(antes):''}${examen()}`)
+    raiz(`<h2 class="sr">Test</h2>${alumno()}${seg(ap)}${demo?'':`<a class="tt-fa" id="ttFa" href="${h.opo?'#bcm/duelo':'#duelo'}" hidden></a>`}`+
+    (sim?(demo?`<section class="tt-hr"><div>${ultima([])}</div><div class="tt-co"><button type="button" class="btn tt-ce1" data-paga>${CA}Empezar</button></div></section>${pago(false)}${examen()}`:r?medias(r):`<section class="tt-hr"><div>${ultima(antes)}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">Empezar</button>${repasa(antes)}</div></section>${antes.length>1?linea(antes):''}${examen()}`)
     :r?(demo?medias(r).replace('</section>','</section>'+pago(true)):medias(r)):ELI&&!rap?`<section class="tt-cv" aria-label="Cómo quieres hacerlo"><button type="button" class="tt-at" id="ttAtr" aria-label="Volver a los temas">${IZ}</button><div>${[['practica','Práctica','Ves la respuesta al contestar'],['simulacro','Simulacro','No ves la respuesta hasta terminar']].map(([v,t,d])=>`<button type="button" data-v="${v}">${t}<small>${d}</small></button>`).join('')}</div></section>`:`<section class="tt-pt" aria-label="Temas"><p class="tt-qe">${rap?'Preguntas de una línea, una detrás de otra':'Preguntas tipo examen, con su explicación'}</p>${demo?'':'<div class="tt-mt"><button type="button" data-mo="0">Un poco de todo</button><button type="button" data-mo="1">Lo que peor llevas</button></div>'}
-        <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tb"><span class="sr" role="status"></span><button type="button" class="btn" id="ttEm">${demo?'Probar demo':'Empezar'}</button></div><div class="tt-tm" role="group"></div>${demo?pago(false):''}</section>`)+(demo||RUTA!=='#test'?'':'<button type="button" class="tg-ir" id="tgIr">Cómo funciona Test</button>'));
-    const gi=$('#tgIr');if(gi){gi.onclick=guia;if(sinVer())guia()}
+        <div class="tt-ar">${ANILLO}<div class="tt-ce"><div role="group" aria-label="Cuántas preguntas"></div>preguntas</div></div><div class="tt-tb"><span class="sr" role="status"></span><button type="button" class="btn" id="ttEm">${demo?'Probar demo':'Empezar'}</button></div><div class="tt-tm" role="group"></div>${demo?pago(false):''}</section>`));
+    porTema();
+    ponFallos();const rp=$('#ttRep');if(rp)rp.onclick=()=>{R=M.ult;vista='fin';R.i=Tanda.repaso(R)[0];resultado();scrollTo(0,0)};
+    if(!demo&&RUTA==='#test'&&sinVer())guia();
     conPago();dejaAlu();if(M.d||demo)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
     const al=$('#ttAl');if(al)al.onclick=()=>{M.que=!M.que;guarda();gira=false;re('#ttAl')};con('data-ap',k=>{if(k==='psi')return h.otra(k);const de=ap;ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0);pasaAp(de)});
     if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
@@ -150,21 +173,22 @@ export function crear(h){
   const avisa=q=>RP.demo?'':`<button type="button" class="tt-avi" data-av="${q.id}">Avisar de un error</button>`;
   const ataAvisos=()=>$$('[data-av]').forEach(b=>b.onclick=e=>{e.stopPropagation();h.avisar(RP.qs.find(q=>q.id===+b.dataset.av))});
   function pintaRap(){const w=RP.atras?RP.hist[RP.hist.length-RP.atras]:null,q=w?w.q:RAP(),n=RP.qs.length,hechas=w?RP.hist.length-RP.atras+1:RP.hist.length,ya=!!w||RP.ya!==null,marca=w?w.o:RP.ya,ord=w?w.ord:RP.ord;
-    raiz(`<div class="tt-q"><div class="tt-rt"><span class="tt-ri"><button type="button" id="ttX" aria-label="Salir">${X}</button>${RP.hist.length>RP.atras?`<button type="button" id="ttAn" aria-label="Pregunta anterior">${IZ}</button>`:''}</span><b aria-label="${hechas} de ${n}">${hechas} <span>/ ${n}</span></b><span class="tt-ri d"><button type="button" id="ttSg" aria-label="${ya?'Siguiente':'Dejar en blanco'}">${DE}</button></span></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
+    raiz(`<div class="tt-q"><div class="tt-rt"><span class="tt-ri"><button type="button" id="ttX" aria-label="Salir">${X}</button>${RP.hist.length>RP.atras?`<button type="button" id="ttAn" aria-label="Pregunta anterior">${IZ}</button>`:''}</span><b aria-label="${hechas} de ${n}">${hechas} <span>/ ${n}</span>${!w&&!RP.demo&&M.seg>1?`<small class="tt-sg">${M.seg} seguidas</small>`:''}</b><span class="tt-ri d"><button type="button" id="ttSg" aria-label="${ya?'Siguiente':'Dejar en blanco'}">${DE}</button></span></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
       <div class="tt-en"><p class="enun">${esc(q.q)}${w?h.nota(q):''}</p></div><div class="tt-op" id="ttOp">${ord.map((o,k)=>`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===marca?' koc':''):''}" data-o="${o}" ${ya?'aria-disabled="true"':''}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
       ${w?porque(q)+avisa(q):''}<p class="sr" role="status">${ya?(marca===q.c?'Correcta':'La buena es '+esc(q.o[q.c])):''}</p></div>`,'ra');document.body.classList.add('tt-r');
     $('#ttX').onclick=dejaRap;$$('#ttOp .op').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!w)RP.ya===null?elige(+b.dataset.o):sigue()});if(ya&&!w)$('.tt-q').onclick=sigue;
     const an=$('#ttAn');if(an)an.onclick=e=>{e.stopPropagation();atras()};$('#ttSg').onclick=e=>{e.stopPropagation();adelante()};ataAvisos()}
   function atras(){if(RP.hist.length<=RP.atras)return;clearTimeout(RP.t);RP.atras++;pintaRap()}
-  function adelante(){if(RP.atras){RP.atras--;if(RP.atras||RP.ya===null)return pintaRap()}if(RP.ya!==null)return sigue();rapPasa(null)}
+  function adelante(){if(RP.atras){RP.atras--;if(RP.atras||RP.ya===null)return pintaRap()}if(RP.ya!==null)return sigue();if(!RP.demo){M.seg=0;guarda()}rapPasa(null)}
   function rapPasa(o){RP.hist.push({q:RAP(),ord:RP.ord,o});RP.cola.shift();otra()}
   // Acertada, pasa casi al momento; fallada, da tiempo a leer la buena. Un toque o cualquier atajo la adelanta.
-  function elige(o){const q=RAP(),ok=o===q.c;RP.ya=o;RP.v[q.id]=ok?1:0;pintaRap();RP.t=setTimeout(sigue,ok?450:1800)}
+  // Aciertos seguidos, también de una tanda a la siguiente. shortcut: el récord se guarda solo en este aparato; para todos, en el servidor.
+  function elige(o){const q=RAP(),ok=o===q.c;RP.ya=o;if(!RP.demo){M.seg=ok?(M.seg||0)+1:0;if(M.seg>(M.rec||0)){M.rec=M.seg;RP.nuevo=true}guarda()}RP.v[q.id]=ok?1:0;pintaRap();RP.t=setTimeout(sigue,ok?450:1800)}
   function sigue(){clearTimeout(RP?.t);if(!RP||vista!=='rap'||RP.ya===null||RP.atras)return;rapPasa(RP.ya)}
   function apunta(){if(!RP||RP.demo||RP.enviada||!Object.keys(RP.v).length)return;RP.enviada=true;envia({v:RP.v})}
   function dejaRap(){apunta();clearTimeout(RP.t);RP=null;deja();portada();scrollTo(0,0)}
   function finRap(){apunta();vista='fin';const demo=RP.demo,n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]!==1);if(demo)h.probada?.(false);
-    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-hr"><div>${cifra(String(b),true)}<p class="tt-su">de ${n} acertadas</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">${demo?'Repetir':'Otras '+n}</button></div></section>${demo?pago(true):''}
+    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-hr"><div>${cifra(String(b),true)}<p class="tt-su">de ${n} acertadas</p>${!demo&&M.rec>1?`<p class="tt-su tt-rc${RP.nuevo?' nuevo':''}">${RP.nuevo?'Récord nuevo':'Tu récord'}: <b>${M.rec} seguidas</b></p>`:''}</div><div class="tt-co"><button type="button" class="btn" id="ttEm">${demo?'Repetir':'Otras '+n}</button></div></section>${demo?pago(true):''}
       ${mal.length?`<h3 class="tt-h">Para repasar</h3><ul class="tt-rl">${mal.map(q=>`<li><span>${esc(q.q)}${q.id in RP.v?'':'<small>En blanco</small>'}</span><b>${esc(q.o[q.c])}</b>${porque(q)?porque(q).replace('</details>',avisa(q)+'</details>'):avisa(q)}</li>`).join('')}</ul>`:''}`);document.body.classList.remove('tt-r');scrollTo(0,0);
     $('#ttVolver').onclick=()=>{RP=null;portada();scrollTo(0,0)};$('#ttEm').onclick=e=>rapidas(e.currentTarget);ataAvisos();conPago()}
 
@@ -195,12 +219,13 @@ export function crear(h){
   const conMia=(q,a)=>q.votos&&a!=null?q.votos.map((n,o)=>n+(o===a?1:0)):q.votos;
   function dificil(q,a){const V=conMia(q,a);if(!V)return '';const p=100-Math.round(V[q.c]*100/V.reduce((s,n)=>s+n,0));return p<50?'':`<p class="tt-df">${a===q.c?`La has acertado y falla el ${p} %`:`Es de las que más se fallan: ${p} %`}</p>`}
   const votos=(q,a)=>q.votos&&h.votos?.($$('.tt-op .op'),conMia(q,a));
+  const AVISA=r=>r.demo?'':`<button type="button" class="tt-avt" data-err>${ic('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v6M12 16.5v.01"/>',18)}Avisar de un error</button>`,conAvisa=q=>{const b=$('[data-err]');if(b)b.onclick=()=>h.avisar(q,'Pregunta')};
   function pregunta(quieta,nueva){const i=R.i,q=R.qs[i],n=R.qs.length,pr=R.modo==='practica',a=R.a[i],ya=pr&&a!==null,enc=ya&&!PS,ult=i===n-1,hechas=contestadas(R);if(!R.vis.includes(i))R.vis.push(i);guarda();const y=scrollY;
     raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="ttX" aria-label="Salir">${X}</button><b aria-label="Pregunta ${i+1} de ${n}">${i+1} <span>/ ${n}</span></b>${R.tipo==='sim'?`<div><time id="ttRj" role="timer" aria-label="Tiempo que queda">${reloj(queda(R))}</time><button type="button" id="ttPa" aria-label="Pausa">${PA}</button></div>`:'<span></span>'}</div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
     <div class="tt-en"><p class="enun${enc?' breve':''}">${enc?h.claves(q):esc(q.q)}${h.nota(q)}</p>${pr?'':`<button type="button" class="tt-du" id="ttDu" aria-pressed="${R.dud.includes(i)}" aria-label="Dudosa">${FL}</button>`}</div>${PS?psiDib(q):h.img(q)}
-    <div class="tt-op${psiFila(q)}${enc?' breve':''}" id="ttOp">${R.ord[i].map((o,k)=>{if(enc&&o!==q.c&&o!==a)return '';const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${ya&&o===a&&!PS?h.tuError(q,o):''}</span></button>`;return ya||PS?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b,L[k])}).join('')}</div>${ya?`${dificil(q,a)}<div id="ttEx">${PS?psiExp(q,a):h.explCorta(q,a,false,true)}</div>${avance(q.t,nueva&&q.cl&&a===q.c?R.av?.[q.t]?.[0]+gana(q.t)-1:undefined)}`:''}
+    <div class="tt-op${psiFila(q)}${enc?' breve':''}" id="ttOp">${R.ord[i].map((o,k)=>{if(enc&&o!==q.c&&o!==a)return '';const c=`t${q.id}-${o}`,b=`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===a?' koc':''):a===o?' sel':''}${!ya&&h.tachada(c)?' des':''}" data-o="${o}" ${ya?'disabled':`aria-pressed="${a===o}"`}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${ya&&o===a&&!PS?h.tuError(q,o):''}</span></button>`;return ya||PS?`<div class="opx">${b}</div>`:h.desc(c,q.o[o],b,L[k])}).join('')}</div>${ya?`${dificil(q,a)}<div id="ttEx">${PS?psiExp(q,a):h.explCorta(q,a,false,true)}</div>${AVISA(R)}${avance(q.t,nueva&&q.cl&&a===q.c?R.av?.[q.t]?.[0]+gana(q.t)-1:undefined)}`:''}
     <div class="tt-rn${ult?' fin':''}"><button type="button" id="ttAn" aria-label="Anterior" ${i?'':'disabled'}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}${pr?'Preguntas':`${hechas} de ${n}`}</button><button type="button" id="ttSi" class="sg${ult||a!==null?' si':''}" ${ult?'':'aria-label="Siguiente"'}>${ult?acaba():`<span>Siguiente</span>${DE}`}</button></div></div>
-    <aside class="tt-pl${quieta?' ya':''}" aria-label="Preguntas">${hoja()}${cuenta()}<button type="button" class="btn${ult||hechas===n?'':' sec'}" id="ttFin">${acaba()}</button></aside>`,'re'+(nueva?' nu':''));if(ya){votos(q,a);mueve(PS&&q)}
+    <aside class="tt-pl${quieta?' ya':''}" aria-label="Preguntas">${hoja()}${cuenta()}<button type="button" class="btn${ult||hechas===n?'':' sec'}" id="ttFin">${acaba()}</button></aside>`,'re'+(nueva?' nu':''));if(ya){votos(q,a);mueve(PS&&q);conAvisa(q)}
     scrollTo(0,quieta?y:0);
     $$('#ttOp .op').forEach(b=>b.onclick=()=>responde(+b.dataset.o));$$('.tt-hj button').forEach(b=>b.onclick=()=>ir(+b.dataset.i));pideEntrega($('#ttFin'));
     const d=$('#ttDu');if(d)d.onclick=()=>{Tanda.duda(R);pregunta(true);$('#ttDu').focus({preventScroll:true})};
@@ -220,12 +245,12 @@ export function crear(h){
   app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
 
   // ----- Resultado
-  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d,dialog.tg').forEach(d=>d.close());crono.para();delete M[r.tipo];if(!r.demo)h.respondidas?.(r.qs.filter((q,i)=>r.a[i]!=null).map(q=>q.t));r.demo?guarda():envia({id:r.id,a:r.a});vista='fin';r.i=Tanda.repaso(r)[0];if(r.demo)h.probada?.(r.qs.some((q,i)=>r.a[i]!=null&&r.a[i]!==q.c));resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
+  function entrega(){const r=R;document.querySelectorAll('dialog.tt-d,dialog.tg').forEach(d=>d.close());crono.para();delete M[r.tipo];if(!r.demo&&r.tipo==='sim')M.ult=r;if(!r.demo&&!PS&&M.d)r.antes=porBloques();if(!r.demo)h.respondidas?.(r.qs.filter((q,i)=>r.a[i]!=null).map(q=>q.t));r.demo?guarda():envia({id:r.id,a:r.a}).then(()=>{if(!M.envios.length)enciende(r)});vista='fin';r.i=Tanda.repaso(r)[0];if(r.demo)h.probada?.(r.qs.some((q,i)=>r.a[i]!=null&&r.a[i]!==q.c));resultado();scrollTo(0,0);if(r.demo)h.duelo?.()?.demo(r.qs.map(q=>q.id),r.a).then(()=>{if(vista==='fin'&&R===r&&aqui()){const y=scrollY;resultado();scrollTo(0,y)}})}   // en la demo, el duelo sale en el propio resultado (Pedro, 24/12)
   // Los puntos llegan cuando el servidor ha corregido la tanda. Lo que no llega espera en la cola (cola.js).
   const cola=crearCola({ver:()=>M.envios,guarda,envia:x=>x.v?h.api('/rapidas/vistas',x):h.api('/acabar',x),hecho(x,p){if(x.v)return;const mia=R?.id===x.id&&vista==='fin'&&aqui();
     if(mia&&p.cerrados?.length){R.cerrados=p.cerrados;($('.tt-sum')||$('.tt-tri')).insertAdjacentHTML('afterend',duCerrados(R))}h.duelo?.()?.trae(true);h.premia(x.id,[p.dia,p.puntuan,p.respondidas],mia?$('.tt-nt>b'):null,p)}});
   if(M.vr){M.envios.push({v:M.vr});delete M.vr}   // Rápidas sin enviar guardadas por una versión anterior al 24/12
-  async function envia(x){await cola.mete(x);if(x.a&&M.envios.includes(x))h.aviso('Sin conexión: tus puntos se sumarán cuando vuelva.');refresca()}
+  async function envia(x){await cola.mete(x);if(x.a&&M.envios.includes(x))h.aviso('Sin conexión: tus puntos se sumarán cuando vuelva.');await refresca()}
   // Arriba, la nota en una franja. Debajo se repasan de una en una las falladas y en blanco (o todas, si no hay ninguna); la hoja abre cualquiera.
   const vecina=k=>Tanda.vecina(R,k);
   function salta(k){const i=vecina(k);if(i!==undefined)mira(i)}
@@ -234,13 +259,13 @@ export function crear(h){
     r.qs.forEach((q,i)=>{const t=T[q.t]||=[0,0];t[1]++;if(r.a[i]===q.c)t[0]++});
     const B=Object.entries(BLOQUES).map(([g,l])=>{const t=Object.keys(l).filter(k=>T[k]).map(k=>[k,...T[k]]).sort((p,q)=>p[1]/p[2]-q[1]/q[2]);return [g,t.reduce((s,y)=>s+y[1],0),t.reduce((s,y)=>s+y[2],0),t]}).filter(b=>b[2]).sort((p,q)=>p[1]/p[2]-q[1]/q[2]);
     const fila=(t,a,b)=>`<span>${t}</span><i style="--v:${a*100/b}%"></i><b>${a}/${b}</b>`,abiertos=$$('.tt-rg[open]').map(d=>d.dataset.g);
-    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-nt"><b aria-label="Nota: ${nota(x)} sobre 10">${nota(x)}</b><h2>${esc(nombre(r))}</h2><dl>${[[ok,'Aciertos','ok'],[ko,'Fallos','ko'],[bl,'En blanco','']].map(([v,t,c])=>`<div><dt><i class="${c}"></i>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></section>${tri(ok,ko,bl)}${sumado()}${duCerrados(r)}${r.demo?(h.duelo?.()?.tarjeta()||'')+pago(true):''}
+    raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-nt"><b aria-label="Nota: ${nota(x)} sobre 10">${nota(x)}</b><h2>${esc(nombre(r))}</h2><dl>${[[ok,'Aciertos','ok'],[ko,'Fallos','ko'],[bl,'En blanco','']].map(([v,t,c])=>`<div><dt><i class="${c}"></i>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></section>${tri(ok,ko,bl)}${sumado()}${premio(r)}${duCerrados(r)}${r.demo?(h.duelo?.()?.tarjeta()||'')+pago(true):''}
     <div class="tt-fi"><div class="tt-q" data-noswipe><p class="tt-cu" role="status"><b>Pregunta ${i+1}</b>${mal&&pos>=0?`<span>${pos+1} de ${l.length} ${ko&&bl?'por repasar':ko?(l.length===1?'fallo':'fallos'):'en blanco'}</span>`:''}</p>
-      <p class="enun">${esc(q.q)}${h.nota(q)}</p>${PS?psiDib(q):h.img(q)}<div class="tt-op${psiFila(q)}">${r.ord[i].map((o,k)=>`<div class="op rv${o===q.c?' okc':o===a?' koc':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${o===a&&!PS?h.tuError(q,o):''}</span>${o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div>${dificil(q,a)}<div id="ttEx">${PS?psiExp(q,a):h.expl(q)}</div>
+      <p class="enun">${esc(q.q)}${h.nota(q)}</p>${PS?psiDib(q):h.img(q)}<div class="tt-op${psiFila(q)}">${r.ord[i].map((o,k)=>`<div class="op rv${o===q.c?' okc':o===a?' koc':''}" data-o="${o}"><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}${o===a&&!PS?h.tuError(q,o):''}</span>${o===a?'<span class="sr"> (tu respuesta)</span>':''}</div>`).join('')}</div>${dificil(q,a)}<div id="ttEx">${PS?psiExp(q,a):h.expl(q)}</div>${AVISA(r)}
       <div class="tt-rn"><button type="button" id="ttAn" aria-label="${mal?'Fallo anterior':'Anterior'}" ${vecina(-1)===undefined?'disabled':''}>${IZ}<span>Anterior</span></button><button type="button" class="ma" id="ttMa">${MP}Preguntas</button><button type="button" class="sg si" id="ttSi" aria-label="${mal?'Fallo siguiente':'Siguiente'}" ${vecina(1)===undefined?'disabled':''}><span>Siguiente</span>${DE}</button></div></div>
     <aside class="tt-pl" aria-label="Preguntas">${hoja()}</aside></div>
     <h3 class="tt-h">Por temas</h3><section class="tt-pn">${B.map(([g,a,b,t])=>`<details class="tt-rg" data-g="${g}" ${B.length===1||abiertos.includes(g)?'open':''}><summary>${fila(g,a,b)}${CH}</summary><ul>${t.map(y=>`<li>${fila(...y)}</li>`).join('')}</ul></details>`).join('')}</section>`);
-    votos(q,a);mueve(PS&&q);$('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
+    votos(q,a);mueve(PS&&q);conAvisa(q);$('#ttAn').onclick=()=>salta(-1);$('#ttSi').onclick=()=>salta(1);$('#ttMa').onclick=mapa;$$('.tt-pl .tt-hj button').forEach(b=>b.onclick=()=>mira(+b.dataset.i));
     $('#ttVolver').onclick=()=>{ap=r.tipo;R=null;portada();scrollTo(0,0)};conPago()}
 
   const duCerrados=r=>r.cerrados?.length?`<p class="du-k" role="status"><b>${r.cerrados.length===1?'Has cerrado un fallo anterior':`Has cerrado ${r.cerrados.length} fallos anteriores`}</b>${r.cerrados.filter(Boolean).map(esc).join(' · ')}</p>`:'';
@@ -252,6 +277,6 @@ export function crear(h){
     abrir(otra){if(otra)deja();else if($('.tt')&&!$('.du'))return;portada();scrollTo(0,0);cola.vacia().then(refresca)},
     // Desde el menú lateral. cual: el que está abierto.
     cual:()=>PS?'psi':ap,apartado:cambia,
-    refresca,envia:cola.vacia,
+    refresca,envia:cola.vacia,ponFallos,
   };
 }

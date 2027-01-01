@@ -46,4 +46,4 @@ export function crear(h){
   document.addEventListener('keydown',e=>{if(!aqui()||!DU||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;const b=/^[1-4]$/.test(e.key)?app.querySelectorAll('#duOp .op:not([disabled])')[e.key-1]:e.key==='ArrowRight'?$('#duSi'):e.key==='ArrowLeft'?$('#duAn'):null;if(b){e.preventDefault();b.click()}});
   addEventListener('hashchange',()=>{if(DU&&!aqui()){DU=null;document.body.classList.remove('tt-r');trae(true)}},true);   // antes que render(), para que la portada se mida sin la clase
   // render() puede repetirse con el duelo abierto: no se repinta.
-  return {trae,tarjeta,gratis:()=>M.n===1,abrir:()=>{if(!DU||!$('.du'))pinta()},demo:(ids,a)=>manda('/duelo/demo',{ids,a}).then(()=>trae(true))}}
+  return {trae,tarjeta,pendientes:()=>M.dia===h.hoy()?M.preguntas.length+M.parejas.length:0,gratis:()=>M.n===1,abrir:()=>{if(!DU||!$('.du'))pinta()},demo:(ids,a)=>manda('/duelo/demo',{ids,a}).then(()=>trae(true))}}
