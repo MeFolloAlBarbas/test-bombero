@@ -78,6 +78,16 @@ CREATE TABLE IF NOT EXISTS mk_bloqueo (pid TEXT PRIMARY KEY, dev TEXT NOT NULL, 
 CREATE TABLE IF NOT EXISTS dia_resp (pid TEXT NOT NULL, dia TEXT NOT NULL, hora INTEGER NOT NULL, id INTEGER NOT NULL, a INTEGER, wa INTEGER, esc INTEGER NOT NULL DEFAULT 0, sab TEXT, t INTEGER NOT NULL, PRIMARY KEY (pid, dia, hora));
 CREATE INDEX IF NOT EXISTS dia_resp_dia ON dia_resp (dia);
 CREATE INDEX IF NOT EXISTS dia_resp_pid ON dia_resp (pid, dia);   -- /dia/mias: solo las filas de esa persona
+-- El ranking, contado por el servidor (2/1/2027): una fila por persona y semana, que suma sola al guardar cada respuesta. sab: la última hora respondida del sábado.
+-- De momento no lo lee nadie: scripts/ranking-repara.mjs lo compara cada hora con las respuestas y corrige lo que no cuadre (una pregunta a la que se le cambia la buena).
+CREATE TABLE IF NOT EXISTS rk_semana (sem TEXT NOT NULL, pid TEXT NOT NULL, resp INTEGER NOT NULL, ok INTEGER NOT NULL, ko INTEGER NOT NULL, sab INTEGER, PRIMARY KEY (sem, pid)) WITHOUT ROWID;
+INSERT INTO rk_semana SELECT date(r.dia, '-6 days', 'weekday 1') AS sem, r.pid, COUNT(*), TOTAL(r.wa IS NULL AND r.a = json_extract(q.j, '$.c')), TOTAL(r.wa IS NULL AND r.a <> json_extract(q.j, '$.c')), MAX(CASE WHEN strftime('%w', r.dia) = '6' THEN r.hora END)
+  FROM (SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM rk_semana)) CROSS JOIN dia_resp r LEFT JOIN preguntas q ON q.id = r.id GROUP BY 1, 2;
+CREATE TRIGGER IF NOT EXISTS al_responder AFTER INSERT ON dia_resp BEGIN
+  INSERT INTO rk_semana SELECT date(new.dia, '-6 days', 'weekday 1'), new.pid, 1, IFNULL(new.wa IS NULL AND new.a = c, 0), IFNULL(new.wa IS NULL AND new.a <> c, 0), CASE WHEN strftime('%w', new.dia) = '6' THEN new.hora END
+    FROM (SELECT (SELECT json_extract(j, '$.c') FROM preguntas WHERE id = new.id) AS c) WHERE true
+    ON CONFLICT (sem, pid) DO UPDATE SET resp = resp + 1, ok = ok + excluded.ok, ko = ko + excluded.ko, sab = MAX(IFNULL(sab, excluded.sab), IFNULL(excluded.sab, sab));
+END;
 -- Las cuentas de la semana ya hechas (1/1/2027, servidor/src/semana.js): se rehacen cada hora y se borran al día.
 CREATE TABLE IF NOT EXISTS semana_hecha (k TEXT PRIMARY KEY, t INTEGER NOT NULL, j TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS dia_historia (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);   -- /dia/historia, una vez por persona

@@ -18,6 +18,17 @@ export function repara(w, resp, byId, fin = false) {
   return !suyas && n.ok === w.ok && n.neta === w.neta && n.resp === w.resp && n.fin === w.fin ? null : n;
 }
 
+// Lo que debe decir rk_semana (servidor/schema.sql) de cada persona, contado desde cero. R: las respuestas de la semana · sab: su sábado. → Map pid → [resp, ok, ko, sab]
+export function cuentas(R, byId, sab) {
+  const M = new Map();
+  for (const r of R) {
+    const s = M.get(r.pid) || [0, 0, 0, null], q = byId(r.id), v = q ? Dia.codigo({ id: r.id, a: r.a, ...(r.wa != null && { wa: r.wa }) }, q) : 'b';
+    s[0]++; if (v === 'o') s[1]++; else if (v !== 'b') s[2]++; if (r.dia === sab) s[3] = Math.max(s[3] ?? 0, r.hora);
+    M.set(r.pid, s);
+  }
+  return M;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: cuenta, FIREBASE_SA } = process.env, D1 = `https://api.cloudflare.com/client/v4/accounts/${cuenta}/d1/database`;
   const cf = async (url, body) => { const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) }), j = await r.json(); if (!j.success) throw new Error(`Cloudflare ${r.status}: ${JSON.stringify(j.errors)}`); return j.result; };
@@ -28,6 +39,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const C = new Map((await sql("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))", JSON.stringify([...new Set(R.map(r => r.id))]))).map(x => [x.id, x]));
 
   const sab = Dia.keyOf(Dia.parse(M) + 5 * 864e5), plan = JSON.parse((await sql('SELECT ids FROM plan WHERE fecha = ?1', sab))[0]?.ids || 'null'), ult = plan && Dia.horas(plan).at(-1);
+
+  // El ranking del servidor, que aún no se enseña. Solo totales: el registro es público. Si falla, el de siempre se corrige igual.
+  try {
+    const bien = cuentas(R, id => C.get(id), sab), hay = new Map((await sql('SELECT pid, resp, ok, ko, sab FROM rk_semana WHERE sem = ?1', M)).map(x => [x.pid, [x.resp, x.ok, x.ko, x.sab]]));
+    const mal = [...bien].filter(([pid, s]) => String(s) !== String(hay.get(pid)) && !((hay.get(pid)?.[0] || 0) > s[0]));   // con más respuestas que aquí, ha contestado mientras se miraba
+    console.log(`Ranking del servidor: ${bien.size} personas, ${mal.length} no cuadran, ${[...hay.keys()].filter(p => !bien.has(p)).length} de más.`);
+    if (process.argv[2] === 'si') for (const [pid, s] of mal) await sql('INSERT INTO rk_semana VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (sem, pid) DO UPDATE SET resp = ?3, ok = ?4, ko = ?5, sab = ?6 WHERE resp <= ?3', M, pid, ...s);
+  } catch (e) { console.log('Ranking del servidor, sin comparar:', e.message); }
 
   const { default: admin } = await import('firebase-admin');
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(FIREBASE_SA)) });
