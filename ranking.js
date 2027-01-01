@@ -186,5 +186,13 @@
     return { m, t, base: t - g.t > 36e5 ? g.ult : g.base, ult: ahora };
   }
 
-  root.Ranking = { crear, visita, empatados, semanas, aciertos, fila };
+  // El desempate del Ayuntamiento: cada tres aciertos seguidos, más puntos (×2 a ×5); un fallo, a ×1. a: lo marcado en cada pregunta, en orden.
+  const multiplica = racha => Math.min(5, 1 + Math.floor(racha / 3));
+  function puntuaDes(qs, a) {
+    const r = { pts: 0, racha: 0, mejor: 0, aciertos: 0, fallos: 0 };
+    a.forEach((o, i) => { if (o === qs[i].c) { r.racha++; r.aciertos++; r.mejor = Math.max(r.mejor, r.racha); r.pts += 10 * multiplica(r.racha); } else { r.racha = 0; r.fallos++; } });
+    return r;
+  }
+
+  root.Ranking = { multiplica, puntuaDes, crear, visita, empatados, semanas, aciertos, fila };
 })(typeof window !== 'undefined' ? window : globalThis);

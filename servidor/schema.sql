@@ -88,6 +88,8 @@ CREATE TRIGGER IF NOT EXISTS al_responder AFTER INSERT ON dia_resp BEGIN
     FROM (SELECT (SELECT json_extract(j, '$.c') FROM preguntas WHERE id = new.id) AS c) WHERE true
     ON CONFLICT (sem, pid) DO UPDATE SET resp = resp + 1, ok = ok + excluded.ok, ko = ko + excluded.ko, sab = MAX(IFNULL(sab, excluded.sab), IFNULL(excluded.sab, sab));
 END;
+-- El desempate del Ayuntamiento (2/1/2027): el intento de cada persona, con sus respuestas. Como bcm_des.
+CREATE TABLE IF NOT EXISTS rk_des (sem TEXT NOT NULL, pid TEXT NOT NULL, ini INTEGER NOT NULL, a TEXT NOT NULL DEFAULT '[]', pts INTEGER NOT NULL DEFAULT 0, mejor INTEGER NOT NULL DEFAULT 0, aciertos INTEGER NOT NULL DEFAULT 0, fallos INTEGER NOT NULL DEFAULT 0, fin INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (sem, pid));
 -- Las cuentas de la semana ya hechas (1/1/2027, servidor/src/semana.js): se rehacen cada hora y se borran al día.
 CREATE TABLE IF NOT EXISTS semana_hecha (k TEXT PRIMARY KEY, t INTEGER NOT NULL, j TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS dia_historia (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);   -- /dia/historia, una vez por persona

@@ -16,7 +16,7 @@ import { atenderDia, sinResponder } from './dia.js'; // /dia: responder la pregu
 import { atenderCanal } from './canales.js'; // /canal: de dónde llega la gente nueva y hasta dónde sigue
 import { atenderLimpio } from './limpio.js'; // /limpio: señales de trampas, para el Panel
 import { atenderPago } from './pago.js'; // /pago: Stripe
-import { atenderRanking } from './clasificacion.js'; // /ranking: el del Ayuntamiento
+import { atenderRanking } from './clasificacion.js'; // /ranking: el del Ayuntamiento, con su desempate
 import { quien } from './persona.js';
 import { atenderWidget } from './widget.js'; // /widget: el widget de Android
 import '../../ranking.js'; // deja globalThis.Ranking: cuándo está abierto el desempate
@@ -86,14 +86,13 @@ export default {
     if (url.pathname === '/datos' && req.method === 'GET') {
       return new Response(await datosDe(env, madrid(reloj()), reloj()), { headers: cabeceras(req) });
     }
-    // Preguntas del desempate: las de la semana, solo con el desempate abierto. ?practica=1: las de la última semana ya cerrada.
-    // Si a una semana le faltan las suyas, valen las últimas que haya: así el desempate siempre se puede jugar.
+    // Para practicar el desempate: las preguntas de la última semana ya cerrada. Las de la que se juega solo salen al empezar (POST /desempate/empezar): hasta el
+    // 2/1/2027 se daban aquí, con su solución; a una web sin actualizar se le dice que no, y al recargar juega con la nueva.
     if (url.pathname === '/desempate' && req.method === 'GET') {
       const a = madrid(reloj()), R = globalThis.Ranking.crear({ ahora: () => ({ key: a.fecha, hour: a.hora }) }), abierta = R.abierto();
-      const practica = url.searchParams.has('practica');
-      if (!practica && !abierta) return json(req, { preguntas: [] });
+      if (!url.searchParams.has('practica')) return json(req, abierta ? { error: 'Recarga la página para jugar el desempate.' } : { preguntas: [] }, abierta ? 409 : 200);
       try { await quien(req, env, url.searchParams.get('yo'), reloj()); } catch (e) { return json(req, { error: e.estado ? e.message : 'No se ha podido comprobar tu sesión.' }, e.estado || 500); }   // solo con perfil
-      const r = await env.DB.prepare(`SELECT j FROM desempate WHERE semana ${practica ? '<' : '<='} ?1 ORDER BY semana DESC LIMIT 1`).bind(abierta || R.actual()).all();
+      const r = await env.DB.prepare('SELECT j FROM desempate WHERE semana < ?1 ORDER BY semana DESC LIMIT 1').bind(abierta || R.actual()).all();
       return json(req, { preguntas: r.results.length ? JSON.parse(r.results[0].j) : [] });
     }
     if (/^\/comunidad(\/|$)/.test(url.pathname)) return atenderComunidad(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
@@ -102,7 +101,7 @@ export default {
     if (/^\/racha(\/|$)/.test(url.pathname)) return atenderRacha(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/open(\/|$)/.test(url.pathname)) return atenderOpen(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/dia(\/|$)/.test(url.pathname)) { const m = madrid(reloj()); return atenderDia(req, env, { fecha: m.fecha, hora: m.hora, ahora: reloj(), responder: (obj, status) => json(req, obj, status) }); }
-    if (url.pathname === '/ranking' && req.method === 'GET') return atenderRanking(req, env, { fecha: madrid(reloj()).fecha, ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
+    if (url.pathname === '/ranking' && req.method === 'GET' || url.pathname.startsWith('/desempate/') && req.method === 'POST') return atenderRanking(req, env, { ...madrid(reloj()), ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (/^\/widget(\/|$)/.test(url.pathname)) { const m = madrid(reloj()); return atenderWidget(req, env, { fecha: m.fecha, hora: m.hora, ahora: reloj(), madrid, responder: (obj, status) => json(req, obj, status) }); }
     if (url.pathname === '/notas') return atenderNotas(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });
     if (url.pathname === '/sugerencia' && req.method === 'POST') return atenderSugerencia(req, env, { ahora: reloj(), responder: (obj, status) => json(req, obj, status) });

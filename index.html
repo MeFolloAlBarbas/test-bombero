@@ -2343,7 +2343,7 @@ function proxPregunta(key,hour,nxt,sun){
 // Si dos o más acaban la semana empatados por encima del corte, se desempata con preguntas rápidas de 3 opciones durante 60 s (17/12; antes, cuentas).
 // Se abre el sábado a las 20:00 (cuando todos los empatados han contestado la última) y hay que terminarlo antes del lunes a las 8:59.
 // No hace falta jugar a la vez. Todos reciben las mismas 50 preguntas en el mismo orden: las da el servidor (/desempate), solo con el desempate abierto.
-// El resultado se guarda en S.des[semana] y viaja con la fila del ranking (weeks[semana].des).
+// Cada respuesta va al servidor (POST /desempate/va), que pone el reloj y los puntos (2/1/2027). S.des[semana] es la copia de este perfil.
 const dspNombres=L=>{const n=L.map(r=>'<b>'+esc(r.n)+'</b>');return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' y '+n[n.length-1]};
 function dspFilasHtml(E,m){return '<div class="dspl">'+RANKING.ordenar(E,m).map(r=>{const d=r.id===PID&&S.des&&S.des[m]?S.des[m]:r.des;
   return `<div class="dspr${r.id===PID?' yo':''}"><span>${esc(r.n)}</span>${d&&d.fin?`<span>${esc(d.pts)} pts</span>`:'<span class="pd">Aún no ha jugado</span>'}</div>`}).join('')+'</div>'}
@@ -2355,12 +2355,19 @@ async function pintaDsp(){const el=document.getElementById('dsp'),m=RANKING.abie
   if(!mia){h+=`${dspFilasHtml(E.E,m)}<button class="go" id="bDsp">JUGAR</button>`}
   else{h+=dspFilasHtml(E.E,m)+(g?`<div class="dspres ${g.id===PID?'ok':'ko'}">${g.id===PID?'¡Has ganado el desempate!':esc(g.n)+' gana el desempate'}</div>`:`<div class="dspres wa">Esperando a que ${otros.length>1?'jueguen los demás':'juegue'}</div>`)}
   el.innerHTML=h+'</div>';const b=document.getElementById('bDsp');if(b)b.onclick=()=>go('desempate');ajustarHome()}
-// Las preguntas de la semana; para practicar, las de la última semana ya cerrada. Se piden antes de EMPEZAR: sin ellas no se gasta el intento.
-const dspTraer=prac=>servidorApi('/desempate'+(prac?'?practica=1':''),null,'').then(d=>d.preguntas);
+// Para practicar, las preguntas de la última semana ya cerrada. Las de verdad llegan al pulsar EMPEZAR, que es cuando empieza a contar el tiempo.
+const dspTraer=()=>servidorApi('/desempate?practica=1',null,'').then(d=>d.preguntas);
 function dspSinPreguntas(otra){app.innerHTML='<p class="empty" role="alert">No se han podido cargar las preguntas.</p><div class="nav" style="justify-content:center"><button class="btn" id="g">Reintentar</button></div>';document.getElementById('g').onclick=otra}
 let DSPJ=null;
 function dspGuarda(){const j=DSPJ;if(!j||j.prac)return;S.des=S.des||{};Object.assign(S.des[j.m],{pts:j.pts,mejor:j.mejor,fallos:j.fallos,aciertos:j.aciertos});try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function dspStop(){const j=DSPJ;if(!j)return;clearInterval(j.tm);if(j.prac){DSPJ=null;return}dspGuarda();S.des[j.m].fin=true;DSPJ=null;save();pushRank.flush()}
+function dspStop(){const j=DSPJ;if(!j)return;clearInterval(j.tm);if(j.prac){DSPJ=null;return}dspGuarda();S.des[j.m].fin=true;DSPJ=null;save();dspManda(j,true)}
+// Va todo lo marcado cada vez: si un envío se pierde, lo lleva el siguiente. De uno en uno. Al acabar, vale lo que diga el servidor.
+function dspManda(j,fin){j.acaba||=fin;j.falta=true;return j.va||=(async()=>{
+  for(let fallos=0;j.falta;){j.falta=false;const fin=j.acaba;
+    try{const d=await servidorApi('/desempate/va',{a:j.a.slice(),...(fin&&{fin:1})},'');fallos=0;if(fin)dspPon(j.m,d)}
+    catch(e){if(e.estado||++fallos>6)break;j.falta=true;await new Promise(r=>setTimeout(r,800))}}
+  j.va=null})()}
+function dspPon(m,{pts,mejor,fallos,aciertos,ini,fin}){S.des={...S.des,[m]:{pts,mejor,fallos,aciertos,ini,fin}};save()}
 addEventListener('pagehide',()=>{if(DSPJ)dspGuarda()});
 function dspPortada(t,aviso){return `<div class="dsp"><h1${t.length>12?' class="pr"':''}>${t}</h1>
   <div class="hero cond"><b>60</b><span>segundos</span></div>
@@ -2369,7 +2376,7 @@ function dspPortada(t,aviso){return `<div class="dsp"><h1${t.length>12?' class="
   <button class="go" id="g">EMPEZAR</button><p class="intento">${aviso}</p></div>`}
 // Práctica (#practica): las preguntas de la última semana cerrada, barajadas. No se guarda nada salvo tu récord en este navegador.
 async function practica(){run=null;homeBtn.hidden=true;window.scrollTo(0,0);if(DSPJ)dspStop();
-  app.innerHTML=esq('Cargando…');let qs;try{qs=await dspTraer(true)}catch(e){}
+  app.innerHTML=esq('Cargando…');let qs;try{qs=await dspTraer()}catch(e){}
   if(location.hash!=='#practica')return;
   if(!qs)return dspSinPreguntas(practica);
   if(!qs.length){app.innerHTML='<p class="empty">Podrás practicar con las preguntas de esta semana a partir del lunes a las 9:00.</p>';return}
@@ -2394,17 +2401,17 @@ async function desempate(){
   const E=RANKING.empate(docs,m,PID);
   if(!E||!E.E.some(r=>r.id===PID)){app.innerHTML='<p class="empty">No tienes ningún desempate pendiente.</p>';return}
   if(!RANKING.daTiempo()){app.innerHTML='<p class="empty">Ya no da tiempo: el desempate tenía que estar terminado antes de las 8:59.</p>';return}
-  let qs;try{qs=await dspTraer()}catch(e){}
   if(location.hash!=='#desempate')return;
-  if(!qs||!qs.length)return dspSinPreguntas(desempate);
   app.innerHTML=dspPortada('Desempate','Un solo intento. Si sales a mitad, cuenta lo que llevabas.');
-  document.getElementById('g').onclick=()=>{if(DSPJ)return;S.des=S.des||{};S.des[m]={pts:0,mejor:0,fallos:0,aciertos:0,ini:Date.now(),fin:false};save();
-    dspEmpieza({m,qs})};
+  const g=document.getElementById('g');g.onclick=async()=>{if(DSPJ||g.disabled)return;g.disabled=true;
+    let d;try{d=await servidorApi('/desempate/empezar',{},'')}catch(e){g.disabled=false;return aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento')}
+    if(DSPJ)return;dspPon(m,d);if(d.fin)return location.hash==='#desempate'&&dspFinal(m);   // ya lo jugó en otro dispositivo
+    if(location.hash==='#desempate')dspEmpieza({m,qs:d.qs,a:d.a,...Ranking.puntuaDes(d.qs,d.a),i:d.a.length},d.queda)};
 }
-function dspEmpieza(j){DSPJ={...j,i:0,pts:0,racha:0,mejor:0,aciertos:0,fallos:0,fin:Date.now()+60000};DSPJ.tm=setInterval(dspTick,100);window.scrollTo(0,0);dspPinta()}
+function dspEmpieza(j,queda=60000){DSPJ={i:0,pts:0,racha:0,mejor:0,aciertos:0,fallos:0,a:[],...j,fin:Date.now()+queda};DSPJ.tm=setInterval(dspTick,100);window.scrollTo(0,0);dspPinta()}
 function dspTick(){const j=DSPJ;if(!j)return;const q=Math.max(0,j.fin-Date.now()),b=document.getElementById('dbar'),s=document.getElementById('dseg');if(b)b.style.width=(q/600)+'%';if(s)s.textContent=Math.ceil(q/1000);if(!q)dspAcaba()}
-function dspAcaba(){const j=DSPJ;dspStop();j.prac?prFinal(j):dspFinal(j.m)}
-const dspMult=j=>Math.min(5,1+Math.floor(j.racha/3));
+function dspAcaba(){const j=DSPJ;dspStop();if(j.prac)return prFinal(j);dspFinal(j.m);j.va?.then(()=>{if(app.querySelector('#dspRiv'))dspFinal(j.m)})}
+const dspMult=j=>Ranking.multiplica(j.racha);
 function dspPinta(){const j=DSPJ;if(!j)return;const p=j.p=j.qs[j.i];if(!p)return dspAcaba();j.bloq=false;
   app.innerHTML=`<div class="dsp"><h2 class="sr">${j.prac?'Practica el desempate':'Desempate'}</h2><div class="top"><div class="box"><b class="cond" id="dseg">${Math.ceil((j.fin-Date.now())/1000)}</b><span>segundos</span></div><div class="box"><b class="cond">${j.pts}</b><span>puntos</span></div><div class="box"><b class="cond">×${dspMult(j)}</b><span>racha ${j.racha}</span></div></div>
   <div class="tbar"><i id="dbar" style="width:${(j.fin-Date.now())/600}%"></i></div>
@@ -2412,9 +2419,8 @@ function dspPinta(){const j=DSPJ;if(!j)return;const p=j.p=j.qs[j.i];if(!p)return
   <div id="ops">${p.o.map((o,i)=>`<button class="op" data-i="${i}" aria-keyshortcuts="${i+1}"><span class="ol" aria-hidden="true">${L[i]}</span><span class="sr">${L[i]}. </span><span class="ot">${esc(o)}</span><kbd aria-hidden="true">${i+1}</kbd></button>`).join('')}</div></div>`;
   app.querySelectorAll('.dsp .op').forEach(b=>b.onclick=()=>dspResponde(+b.dataset.i))}
 function dspResponde(i){const j=DSPJ;if(!j||j.bloq||Date.now()>j.fin)return;j.bloq=true;const ok=i===j.p.c,B=app.querySelectorAll('.dsp .op');B.forEach(b=>b.disabled=true);B[j.p.c].classList.add('okc');
-  if(ok){j.racha++;j.aciertos++;j.mejor=Math.max(j.mejor,j.racha);j.pts+=10*dspMult(j)}
-  else{j.racha=0;j.fallos++;B[i].classList.add('koc');vib(60)}
-  dspGuarda();j.i++;setTimeout(()=>{if(DSPJ===j&&Date.now()<j.fin)dspPinta()},ok?180:550)}
+  j.a.push(i);Object.assign(j,Ranking.puntuaDes(j.qs,j.a));if(!ok){B[i].classList.add('koc');vib(60)}
+  dspGuarda();if(!j.prac)dspManda(j);j.i++;setTimeout(()=>{if(DSPJ===j&&Date.now()<j.fin)dspPinta()},ok?180:550)}
 // Teclas 1, 2 y 3 para responder A, B y C (17/12)
 document.addEventListener('keydown',e=>{if(!DSPJ||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!['1','2','3'].includes(e.key))return;e.preventDefault();dspResponde(e.key-1)});
 async function dspFinal(m){const d=S.des[m];

@@ -179,14 +179,13 @@ test('intervención de las 20:00: paso a paso, un fallo la cierra y la solución
   r=await suelta([0],true);assert.deepEqual([r.hecha.c,r.hecha.dib.s,r.sig.n,r.bien,'e' in r],[1,'E1',1,[false],false]);
   r=await suelta([0,0,2,1],true);assert.deepEqual([r.e.a,r.sol.c,r.sig],[1,0,undefined]);assert.equal((await suelta([1,0,2,1],false)).e.a,0,'recargada al acabar, el resultado');assert.equal(hay(),habia);});
 
-test('/desempate: solo con perfil; las de la semana, con el desempate abierto, y para practicar, las de una semana ya cerrada',async()=>{
+test('/desempate: para practicar, solo con perfil y las de una semana ya cerrada; las que se juegan no salen de aquí (2/1/2027)',async()=>{
   for(const [m,q] of [['2026-12-07','vieja'],['2026-12-14','nueva']])sq.prepare('INSERT INTO desempate (semana,j) VALUES (?,?)').run(m,JSON.stringify([{q}]));
   const p=async(prac,t,n=1)=>{const T=Date.UTC(2026,11,...t),r=await srv.fetch(new Request(`https://x/desempate?${prac?'practica=1&':''}yo=p1`,n?{headers:{authorization:'Bearer '+await sesion('u'+n,T)}}:{}),env,{},()=>T),j=await r.json();return r.ok?j.preguntas.map(x=>x.q):r.status;};
-  assert.deepEqual(await p(0,[19,18,59]),[],'sábado 19:59: cerrado');assert.deepEqual(await p(0,[19,19,0]),['nueva'],'sábado 20:00');
-  assert.deepEqual(await p(0,[21,7,59]),['nueva'],'lunes 8:59');assert.deepEqual(await p(0,[21,8,0]),[],'lunes 9:00: cerrado');
+  assert.deepEqual(await p(0,[19,18,59]),[],'sábado 19:59: cerrado');assert.equal(await p(0,[19,19,0]),409,'sábado 20:00: se dan al empezar');
+  assert.equal(await p(0,[21,7,59]),409,'lunes 8:59');assert.deepEqual(await p(0,[21,8,0]),[],'lunes 9:00: cerrado');
   assert.deepEqual(await p(1,[20,12,0]),['vieja'],'practicar no enseña las de la semana en juego');assert.deepEqual(await p(1,[21,7,0]),['vieja']);assert.deepEqual(await p(1,[21,8,0]),['nueva']);
-  assert.deepEqual(await p(0,[26,19,0]),['nueva'],'sin las de su semana, las últimas que haya');
-  for(const k of [0,1]){assert.ok(await p(k,[19,19,0],0)>=401,'sin sesión');assert.ok(await p(k,[19,19,0],2)>=401,'con la sesión de otra persona');}});
+  assert.ok(await p(1,[19,19,0],0)>=401,'sin sesión');assert.ok(await p(1,[19,19,0],2)>=401,'con la sesión de otra persona');});
 test('/fotos: cada uno guarda la suya, se piden las de quien haga falta y no caben cosas que no sean una foto pequeña',async()=>{
   const F='data:image/jpeg;base64,'+'A'.repeat(4000),p=async(n,b,yo='p'+n)=>{const r=await srv.fetch(new Request('https://x/fotos',{method:'POST',headers:{authorization:'Bearer '+await sesion('u'+n,AHORA)},body:JSON.stringify({yo,...b})}),env,{},()=>AHORA);return r.ok?r.json():r.status;};
   assert.deepEqual(await p(1,{f:F}),{ok:true});assert.deepEqual(await p(2,{pids:['p1','p2','nadie']}),{fotos:{p1:F}});
