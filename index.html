@@ -574,6 +574,9 @@ html:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-ar
 --br1:rgba(232,96,52,.50);--br2:rgba(47,111,115,.80);--br3:rgba(143,201,203,.30);--br4:rgba(176,48,40,.32);
 --mt:linear-gradient(100deg,#6c8c8d 0%,#eef8f8 9%,#8fc9cb 17%,#2f5556 27%,#f4fbfb 35%,#ffb486 41%,#6c8c8d 50%,#eef8f8 59%,#8fc9cb 67%,#2f5556 77%,#f4fbfb 85%,#ffb486 91%,#6c8c8d 100%)}
 body{position:relative;isolation:isolate}
+/* Nieve de Navidad: detrás de todo, no recibe toques (Pedro, 1/1/2027; borrar a partir del 7/1) */
+.nieve{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;--copo:#7fb3b8}.nieve i{position:absolute;top:-24px;background:var(--copo);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' fill='none' stroke='%23000' stroke-width='.9' stroke-linecap='round'%3E%3Cpath id='r' d='M0 0V-11M0-3.5L-2.6-5.8M0-3.5L2.6-5.8M0-6.5L-2.2-8.6M0-6.5L2.2-8.6M0-9L-1.2-10.4M0-9L1.2-10.4'/%3E%3Cuse href='%23r' transform='rotate(60)'/%3E%3Cuse href='%23r' transform='rotate(120)'/%3E%3Cuse href='%23r' transform='rotate(180)'/%3E%3Cuse href='%23r' transform='rotate(240)'/%3E%3Cuse href='%23r' transform='rotate(300)'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' fill='none' stroke='%23000' stroke-width='.9' stroke-linecap='round'%3E%3Cpath id='r' d='M0 0V-11M0-3.5L-2.6-5.8M0-3.5L2.6-5.8M0-6.5L-2.2-8.6M0-6.5L2.2-8.6M0-9L-1.2-10.4M0-9L1.2-10.4'/%3E%3Cuse href='%23r' transform='rotate(60)'/%3E%3Cuse href='%23r' transform='rotate(120)'/%3E%3Cuse href='%23r' transform='rotate(180)'/%3E%3Cuse href='%23r' transform='rotate(240)'/%3E%3Cuse href='%23r' transform='rotate(300)'/%3E%3C/svg%3E") center/contain no-repeat}.nieve i.p{-webkit-mask:none;mask:none;background:radial-gradient(closest-side,var(--copo) 45%,transparent)}
+:root[data-theme=dark] .nieve{--copo:#dcebee}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nieve{--copo:#dcebee}}
 body::before{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;/* «brasa» lo mueve un 2 %: sin margen se veía el borde */top:-160px;height:640px;pointer-events:none;filter:blur(40px);
 background:radial-gradient(min(420px,60vw) 230px at calc(50% - min(260px,30vw)) 45%,var(--br1),transparent 70%),radial-gradient(min(400px,58vw) 220px at calc(50% + min(240px,28vw)) 32%,var(--br2),transparent 72%),radial-gradient(min(460px,62vw) 240px at calc(50% + min(60px,8vw)) 72%,var(--br3),transparent 70%),radial-gradient(min(320px,46vw) 180px at calc(50% - min(380px,36vw)) 80%,var(--br4),transparent 70%);
 -webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent);animation:brasa 26s ease-in-out infinite;will-change:transform}
@@ -1109,6 +1112,14 @@ const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWit
 <script src="cuenta.js?v=1"></script>
 <script src="cartas.js?v=1"></script>
 <script src="brasas.js?v=1"></script>
+<script>/* Copos en Hoy hasta Reyes */
+(function(){if(new Date()>=new Date(2027,0,7)||matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate)return;
+let c=null;const azar=(a,b)=>a+Math.random()*(b-a),crea=()=>{const d=document.createElement('div');d.className='nieve';d.setAttribute('aria-hidden','true');
+for(let n=0;n<42;n++){const f=document.createElement('i'),punto=n%6>0,z=Math.random(),t=punto?3+z*6:13+z*9,v=azar(10,26),fase=azar(0,6.3),g=punto?0:azar(-90,90),ms=punto?34000-z*14000:26000-z*8000;if(punto)f.className='p';
+f.style.cssText=`left:${azar(0,100)}%;width:${t}px;height:${t}px;opacity:${.3+z*.5}`;d.append(f);
+f.animate(Array.from({length:25},(_,k)=>({transform:`translate(${Math.sin(fase+k/24*12.566)*v}px,${k*4.5}vh) rotate(${k*g/24}deg)`})),{duration:ms,delay:-azar(0,ms),iterations:Infinity})}return d},
+pon=()=>{const hoy=/^(#(inicio|hoy|bcm\/hoy)?)?$/.test(location.hash);if(hoy&&!c)document.body.append(c=crea());else if(!hoy&&c){c.remove();c=null}};
+addEventListener('hashchange',pon);pon()})();</script>
 <script src="viaje.js?v=1"></script>
 <script src="progreso.js?v=1"></script>
 <script src="banco.js?v=1"></script>
