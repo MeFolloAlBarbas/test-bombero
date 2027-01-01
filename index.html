@@ -2454,7 +2454,7 @@ ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNo
 }
 // La mascota (1/1/2027), a prueba: solo la ve Pedro, con la rana, y en su Hoy ocupa el sitio de la moneda del equipo. El resto, igual que antes.
 // La moneda de equipo no sale en el Hoy de prueba (Pedro, 1/1). Con false tampoco la mascota.
-const CON_MASCOTA=true;
+const CON_MASCOTA=false;
 function aPrueba(){const p=PID||lsGet('pid');return OPOID==='madrid'&&!!p&&(lsGet('adm-si')||'').endsWith('|'+p)}
 let MSC=null;
 async function ponMascota(){try{if(!MSC)MSC=Promise.all([import('./mascota.js?v='+APPV),import('./mascota-datos.js?v='+APPV),import('./mascota-habla.js?v='+APPV)]).then(([{mascota,entra,marcas},{datos,claveErrata,PRUEBAS},habla])=>{MSCH=habla;MSCD={datos,claveErrata,pideMarcas:(m,g)=>marcas(PRUEBAS,m,g)};let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
