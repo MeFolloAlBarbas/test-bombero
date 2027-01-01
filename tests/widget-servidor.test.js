@@ -58,5 +58,5 @@ test('sin cuenta: los cinco primeros, sin nombres ni quién es quién; el resume
   FB['admins/u2']={pid:'p2'};assert.ok((await ve('/resumen?m=2026-12-14&hoy=1&yo=p2',2))[1].st[13],'al administrador, sí');delete FB['admins/u2'];});
 
 test('si la lista pública no llega, el ranking sale sin cartas; quitarlo lo deja fuera al momento',async()=>{
-  rkCae=true;const r=await wid('',null,{ahora:AHORA+30*6e4+1});assert.ok(r.rk.every(x=>x.k===0));assert.ok(r.horas);
+  rkCae=true;const r=await wid('',null,{ahora:AHORA+90*6e4});assert.ok(r.rk.every(x=>x.k===0));assert.ok(r.horas);
   assert.deepEqual(await perfil(1,'/quitar'),{n:0});assert.ok((await wid('')).cod);await wid('/responder',{dia:HOY,hora:11,id:15,o:0},{ahora:AHORA+H,est:401});});

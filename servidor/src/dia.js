@@ -93,7 +93,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
     if (req.method === 'GET' && ruta === '/resumen') {
       const m = url.searchParams.get('m') || ''; if (!/^20\d\d-\d\d-\d\d$/.test(m) || Dia.lunes(m) !== m) throw new Fallo(400, 'Semana no válida.');
       const hasta = url.searchParams.get('hoy') && await esAdmin(y) ? fecha : Dia.keyOf(Dia.parse(fecha) - 864e5), dom = Dia.keyOf(Dia.parse(m) + 6 * 864e5);   // el domingo solo responde quien es nuevo, y cuenta en esa semana (Pedro, 27/12)
-      return responder({ st: (await semana(db, m, hasta < dom ? hasta : dom, ahora)).st });
+      return responder({ st: (await semana(db, m, hasta < dom ? hasta : dom, ahora, fetch, -1, hasta === fecha ? 6e4 : 36e5)).st });   // el Panel, al momento
     }
     const pregunta = async id => JSON.parse((await db.prepare('SELECT j FROM preguntas WHERE id = ?1').bind(id).first())?.j || 'null');
     const conteo = async id => { const x = await db.prepare('SELECT o0, o1, o2, o3 FROM dia_conteo WHERE id = ?1').bind(id).first(); return x ? [x.o0, x.o1, x.o2, x.o3] : [0, 0, 0, 0]; };
@@ -139,8 +139,8 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
       const ultima = await db.prepare('SELECT MAX(n) AS n FROM correcciones').first();
       const [nuevas, corregidas] = await Promise.all([
         db.prepare('SELECT DISTINCT id FROM dia_resp WHERE pid = ?1 AND dia >= ?2 AND dia < ?3').bind(pid, desde, fecha).all(),
-        // IN y no JOIN (22/12): el JOIN leía correcciones × respuestas (604.000 filas por dispositivo) y D1 cortó el servidor.
-        c == null || c >= (ultima?.n || 0) ? { results: [] } : db.prepare('SELECT DISTINCT id FROM dia_resp WHERE pid = ?1 AND dia < ?2 AND id IN (SELECT id FROM correcciones WHERE n > ?3)').bind(pid, fecha, c).all()]);
+        // Por cada respuesta suya se mira en el índice si se ha corregido: lee el doble de sus respuestas, aunque se corrijan miles. Con un JOIN (22/12) eran 604.000 filas por dispositivo y D1 cortó el servidor.
+        c == null || c >= (ultima?.n || 0) ? { results: [] } : db.prepare('SELECT DISTINCT id FROM dia_resp WHERE pid = ?1 AND dia < ?2 AND EXISTS (SELECT 1 FROM correcciones c WHERE c.id = dia_resp.id AND c.n > ?3)').bind(pid, fecha, c).all()]);
       const ids = [...new Set([...nuevas.results, ...corregidas.results].map(x => x.id))];
       const banco = ids.length ? (await db.prepare('SELECT j FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all()).results.map(x => JSON.parse(x.j)) : [];
       return responder({ hasta: fecha, c: ultima?.n || 0, banco });

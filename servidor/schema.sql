@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS preguntas (id INTEGER PRIMARY KEY, j TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS plan (fecha TEXT PRIMARY KEY, ids TEXT NOT NULL);
 -- Preguntas corregidas (17/12/2026): se apuntan solas al cambiar el texto, para que lleguen también a quien ya las tenía guardadas.
 CREATE TABLE IF NOT EXISTS correcciones (n INTEGER PRIMARY KEY AUTOINCREMENT, id INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS correcciones_id ON correcciones (id);   -- /dia/mias
 CREATE TRIGGER IF NOT EXISTS al_corregir AFTER UPDATE OF j ON preguntas WHEN old.j <> new.j BEGIN INSERT INTO correcciones (id) VALUES (new.id); END;
 -- Desempate del ranking (17/12/2026): las 50 preguntas de cada semana (su lunes), en JSON.
 CREATE TABLE IF NOT EXISTS desempate (semana TEXT PRIMARY KEY, j TEXT NOT NULL);
@@ -77,6 +78,8 @@ CREATE TABLE IF NOT EXISTS mk_bloqueo (pid TEXT PRIMARY KEY, dev TEXT NOT NULL, 
 CREATE TABLE IF NOT EXISTS dia_resp (pid TEXT NOT NULL, dia TEXT NOT NULL, hora INTEGER NOT NULL, id INTEGER NOT NULL, a INTEGER, wa INTEGER, esc INTEGER NOT NULL DEFAULT 0, sab TEXT, t INTEGER NOT NULL, PRIMARY KEY (pid, dia, hora));
 CREATE INDEX IF NOT EXISTS dia_resp_dia ON dia_resp (dia);
 CREATE INDEX IF NOT EXISTS dia_resp_pid ON dia_resp (pid, dia);   -- /dia/mias: solo las filas de esa persona
+-- Las cuentas de la semana ya hechas (1/1/2027, servidor/src/semana.js): se rehacen cada hora y se borran al día.
+CREATE TABLE IF NOT EXISTS semana_hecha (k TEXT PRIMARY KEY, t INTEGER NOT NULL, j TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS dia_historia (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);   -- /dia/historia, una vez por persona
 -- Intervención de las 20:00 (24/12/2026): escenas, los dibujos y textos de cada una (los carga el repo de datos); dia_pasos, las decisiones de cada persona.
 CREATE TABLE IF NOT EXISTS escenas (id INTEGER NOT NULL, n INTEGER NOT NULL, j TEXT NOT NULL, PRIMARY KEY (id, n));
