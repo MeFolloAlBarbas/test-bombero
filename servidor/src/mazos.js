@@ -1,14 +1,13 @@
 // Mazos de la plataforma: mismo contenido para todos, sin archivos que descargar. La lista de tarjetas (sin texto) la ve quien
-// tiene acceso; el texto se pide por tandas y cada cuenta recibe como mucho TOPE tarjetas nunca vistas al día. Con SIN_ESTUDIAR recibidas en los
+// tiene acceso; el texto se pide por tandas y cada cuenta recibe como mucho topeDia(fecha) tarjetas nunca vistas al día. Con SIN_ESTUDIAR recibidas en los
 // últimos 7 días y sin responder, no llegan más nuevas hasta que las estudie (Pedro, 25/12). Pasados 7 días dejan de contar: así nadie se queda
 // atascado por los mazos que ha dejado de estudiar.
 import { Fallo, quien, quienDemo, esAdmin } from './persona.js';
-import { acceso, esDueno, darAcceso, apuntaDemo, bcmAbierta } from './acceso.js';
+import { acceso, darAcceso, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TOPE as TOPE_TEST } from './test.js';
 import { marca, marcaDe, marcasEn } from './marca.js';
-import { abiertos } from '../../monkey/abiertos.js';
-import { antes as antesQueNadie } from './antes.js';
-export const TOPE = 350, SIN_ESTUDIAR = 400, TANDA = 60, POR_PAQUETE = 40, VENTANA = 150;   // VENTANA: de las que faltan de un mazo, cuántas se pueden pedir, desde la primera (Pedro, 30/12: el mismo orden para todos)
+import { abiertos, topeDia } from '../../monkey/abiertos.js';
+export const SIN_ESTUDIAR = 400, TANDA = 60, POR_PAQUETE = 40, VENTANA = 150;   // VENTANA: de las que faltan de un mazo, cuántas se pueden pedir, desde la primera (Pedro, 30/12: el mismo orden para todos)
 const MARCA_TODOS = '2027-01-08';   // hasta entonces, solo a quien ya tiene la web que entiende la marca: con la anterior abierta, la tarjeta parecería incompleta
 const VIDA = 15 * 6e4;   // lo que dura el permiso de un paquete de imágenes
 const SK = /^[0-9a-f]{20}$/, SHA = /^[0-9a-f]{64}$/;
@@ -30,10 +29,10 @@ async function firmaDe(env) {
 const enOrden = async (db, pid) => !await db.prepare('SELECT 1 AS si FROM maz_acceso WHERE pid = ?1').bind(pid).first();
 
 // ¿Se puede empezar este mazo? Las reglas, en monkey/abiertos.js; aquí, «quedan» son las que no se le han entregado.
-async function abierto(db, pid, m, lista) {
+async function abierto(db, pid, m, lista, temas) {
   if (!m?.p) return true;
   const { results } = await db.prepare('SELECT mazo, SUM(json_array_length(ids)) AS n FROM maz_entregas WHERE pid = ?1 GROUP BY mazo').bind(pid).all(), n = new Map(results.map(r => [r.mazo, r.n]));
-  return abiertos(lista.filter(x => x.p && (x.opo || '') === (m.opo || '')).map(x => ({ id: x.sk, nombre: x.mazo, p: x.p, nuevo: x.nuevo, quedan: x.o - (n.get(x.sk) || 0) })), !!m.opo).has(m.sk);
+  return abiertos(lista.filter(x => x.p && (x.opo || '') === (m.opo || '')).map(x => ({ id: x.sk, nombre: x.mazo, p: x.p, nuevo: x.nuevo, quedan: x.o - (n.get(x.sk) || 0), total: x.o })), !!m.opo, temas).has(m.sk);
 }
 
 // Cuántas de estas tarjetas constan estudiadas en Monkey (monkey.js): en la foto o en los envíos que aún no se han juntado, de cualquiera de las dos oposiciones.
@@ -68,7 +67,7 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     if (req.method === 'GET' && ruta === '/descargas') {   // Panel: quién ha llegado cerca del tope diario, y cuántos días de los últimos 14. Solo informa: también le pasa a quien estudia mucho
       if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
       const con = 'WITH con_acceso AS (SELECT pid FROM maz_acceso UNION SELECT pid FROM test_acceso UNION SELECT pid FROM licencias)', desde = new Date(Date.parse(fecha) - 13 * 864e5).toISOString().slice(0, 10), P = {};
-      const [t, p] = await Promise.all([db.prepare(`${con} SELECT g.pid, e.dia, SUM(json_array_length(e.ids)) AS n FROM con_acceso g CROSS JOIN maz_entregas e ON e.pid = g.pid AND e.dia >= ?1 WHERE NOT EXISTS (SELECT 1 FROM maz_duenos d WHERE d.pid = g.pid) GROUP BY 1, 2 HAVING n >= ?2`).bind(desde, TOPE * 0.8).all(),
+      const [t, p] = await Promise.all([db.prepare(`${con} SELECT g.pid, e.dia, SUM(json_array_length(e.ids)) AS n FROM con_acceso g CROSS JOIN maz_entregas e ON e.pid = g.pid AND e.dia >= ?1 WHERE NOT EXISTS (SELECT 1 FROM maz_duenos d WHERE d.pid = g.pid) GROUP BY 1, 2 HAVING n >= ?2`).bind(desde, topeDia(fecha) * 0.8).all(),
         db.prepare(`${con} SELECT g.pid, e.dia, SUM(e.n) AS n FROM con_acceso g CROSS JOIN test_tandas e ON e.pid = g.pid AND e.dia >= ?1 WHERE NOT EXISTS (SELECT 1 FROM maz_duenos d WHERE d.pid = g.pid) GROUP BY 1, 2 HAVING SUM(e.n) >= ?2`).bind(desde, TOPE_TEST * 0.8).all()]);
       for (const [q, k] of [[t, 'mazos'], [p, 'test']]) for (const x of q.results) (P[x.pid] ||= { pid: x.pid, mazos: 0, test: 0 })[k]++;
       return responder({ lista: Object.values(P).sort((a, b) => b.mazos + b.test - a.mazos - a.test) });
@@ -78,10 +77,6 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
       const M = marcasEn(b.t || ''), k = await firmaDe(env), { results } = await db.prepare('SELECT pid FROM maz_acceso UNION SELECT pid FROM licencias').all(), pids = [];
       if (M.length) for (const { pid } of results) if (M.includes(await marcaDe(k, pid))) pids.push(pid);
       return responder({ marcas: M.length, pids });
-    }
-    if (ruta === '/antes') {   // Monkey de Pedro: lo que les sale a los demás y aún no ha mirado
-      if (!await esDueno(db, y)) throw new Fallo(403, 'Solo para el administrador.');
-      return responder(await antesQueNadie(db, r => leer(env, r), { opo: url.searchParams.get('opo') === 'bcm' ? 'bcm' : '', vista: req.method === 'POST' ? b : null, ahora }));
     }
     if (req.method === 'GET' && ruta === '/oficiales') return new Response((await archivo(env, 'oficiales.json')).body, { headers: cabeceras });   // solo ids: vale también para quien importa los archivos a mano
     // Los de la Comunidad de Madrid ('bcm') se pagan aparte y tienen su demo. Al pedir un mazo, manda de quién es, no lo que diga la web.
@@ -112,7 +107,7 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     // En orden: así un grupo no puede repartirse un mazo. A quien se lo ha dado el administrador, no: tiene tarjetas importadas a mano que aquí no constan.
     if (pide.length && !dueno && sk !== demo?.sk && await enOrden(db, y.pid)) {
       // Un tema ya empezado sigue abierto: las cuentas solo se hacen con el primero que se pide de cada uno.
-      cerrado = !dadas.size && !await abierto(db, y.pid, lista.find(m => m.sk === sk), lista);
+      cerrado = !dadas.size && !await abierto(db, y.pid, lista.find(m => m.sk === sk), lista, b.temas);
       const orden = await leer(env, sk + '/orden.json'), mira = () => { const faltan = orden.filter(id => !dadas.has(id)), si = new Set(faltan.slice(0, VENTANA)); antes = pide.every(id => si.has(id)) ? [] : faltan.slice(0, TANDA); return si; };
       let si = mira();
       if (antes.length || cerrado) {   // una tarjeta que ha cambiado de mazo consta en el otro
@@ -122,7 +117,7 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
       }
       pide = pide.filter(id => dadas.has(id) || si.has(id) && !cerrado); if (cerrado) antes = [];
     }
-    let caben = dueno ? TANDA : Math.max(0, TOPE - hoy), porque = 'dia', max = SIN_ESTUDIAR;   // max: cuántas puede haber recibido en la semana, contando las estudiadas
+    let caben = dueno ? TANDA : Math.max(0, topeDia(fecha) - hoy), porque = 'dia', max = SIN_ESTUDIAR;   // max: cuántas puede haber recibido en la semana, contando las estudiadas
     // Lo estudiado solo se mira si puede faltar sitio: son unas dos filas leídas por tarjeta.
     if (!dueno && Math.min(pide.length, caben) > SIN_ESTUDIAR - recientes.length) {
       max = SIN_ESTUDIAR + await estudiadas(db, y.pid, recientes); const sitio = Math.max(0, max - recientes.length);
@@ -134,7 +129,7 @@ export async function atenderMazos(req, env, { fecha, ahora, responder, cabecera
     if (nuevas.length && !dueno && !y.invitado && !await db.prepare(`INSERT INTO maz_entregas (pid, dia, mazo, ids) SELECT ?1, ?2, ?3, ?4
       WHERE (SELECT IFNULL(SUM(json_array_length(ids)), 0) FROM maz_entregas WHERE pid = ?1 AND dia = ?2) + ?5 <= ?6
       AND (?3 = ?7 OR (SELECT IFNULL(SUM(json_array_length(ids)), 0) FROM maz_entregas WHERE pid = ?1 AND dia >= ?8 AND mazo <> ?7) + ?5 <= ?9) ON CONFLICT (pid, dia, mazo) DO UPDATE SET
-      ids = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(maz_entregas.ids) UNION SELECT value FROM json_each(excluded.ids))) RETURNING 1 AS si`).bind(y.pid, fecha, sk, JSON.stringify(nuevas), nuevas.length, TOPE, demo?.sk || '', semana, max).first()) throw new Fallo(429, 'Demasiadas peticiones a la vez. Prueba dentro de un momento.');
+      ids = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(maz_entregas.ids) UNION SELECT value FROM json_each(excluded.ids))) RETURNING 1 AS si`).bind(y.pid, fecha, sk, JSON.stringify(nuevas), nuevas.length, topeDia(fecha), demo?.sk || '', semana, max).first()) throw new Fallo(429, 'Demasiadas peticiones a la vez. Prueba dentro de un momento.');
     if (nuevas.length && sk === demo?.sk) await apuntaDemo(db, y.pid, bcm ? 'bcm-monkey' : 'monkey', fecha);
     const mia = !dueno && !y.invitado && sk !== demo?.sk && (b.v === 2 || fecha >= MARCA_TODOS) && await marcaDe(await firmaDe(env), y.pid);
     const k = await firmaDe(env), e = ahora + VIDA, fotos = [...new Set(van.flatMap(id => (todo[id].m || []).map(m => m.s)))], paquetes = [];

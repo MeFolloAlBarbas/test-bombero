@@ -44,6 +44,9 @@ export function hastaDe(sub, ahora, desde = periodo(sub, 'current_period_start')
   return fin ? fin + MARGEN : ahora;
 }
 
+// El final de una suscripción no corta otra posterior que sí está pagada.
+const LICENCIA = `INSERT INTO licencias (pid, producto, hasta, ref) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, producto) DO UPDATE SET hasta = excluded.hasta, ref = excluded.ref
+      WHERE licencias.ref IS excluded.ref OR excluded.hasta > licencias.hasta`;
 const VISTO = 'INSERT INTO avisos_stripe (ref, pid, t, fin) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (ref) DO UPDATE SET t = MAX(t, excluded.t), fin = MAX(fin, excluded.fin)';
 async function aviso(req, env, ahora, db) {
   const cuerpo = await req.text();
@@ -52,22 +55,24 @@ async function aviso(req, env, ahora, db) {
   if (ev.type === 'checkout.session.completed' && o.client_reference_id && o.customer)
     await db.prepare('INSERT INTO clientes (pid, cliente) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET cliente = ?2').bind(o.client_reference_id, o.customer).run();
   if (/^customer\.subscription\.(created|updated|deleted)$/.test(ev.type)) {
-    const { pid, producto } = o.metadata || {};
+    let { pid, producto } = o.metadata || {};
     if (!pid || !hay(PRODUCTOS, producto)) { console.error('Suscripción sin pid o producto', o.id); return; }
     // Stripe no asegura el orden y repite los avisos durante días: uno anterior al último, o cualquiera tras la baja, no cambia nada. En el mismo segundo, el de
     // «creada» (aún sin pagar) va siempre antes que los demás. Todo se guarda de una vez: si falla a medias, el aviso que Stripe repite vuelve a valer.
     const t = Number.isFinite(ev.created) ? ev.created : null, ult = t !== null && await db.prepare('SELECT t, fin FROM avisos_stripe WHERE ref = ?1').bind(o.id).first();
     if (ult && (ult.fin || t < ult.t || t === ult.t && ev.type.endsWith('created'))) return;
+    const baja = ev.type.endsWith('deleted');
+    // Ha pasado a Las dos: manda lo que paga (/ampliar o cambiado a mano en Stripe), y se apunta allí para los avisos siguientes.
+    const paga = Object.keys(PRECIO).find(k => PRECIO[k] === o.items?.data?.[0]?.price?.lookup_key);
+    if (paga && paga !== producto) { producto = paga; if (!baja) await stripe(env, 'subscriptions/' + o.id, { 'metadata[producto]': paga }); }
     // Se guarda desde cuándo debe, y solo la primera vez: otro mes sin pagar no da otros 14 días.
-    const baja = ev.type.endsWith('deleted'), debe = !baja && ['past_due', 'unpaid'].includes(o.status), sql = []; let desde;
+    const debe = !baja && ['past_due', 'unpaid'].includes(o.status), sql = []; let desde;
     if (debe) {
       desde = (await db.prepare('SELECT desde FROM impagos WHERE pid = ?1 AND ref = ?2').bind(pid, o.id).first())?.desde ?? (periodo(o, 'current_period_start') || ahora);
       sql.push(db.prepare('INSERT INTO impagos (pid, ref, desde) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING').bind(pid, o.id, desde));
     } else sql.push(db.prepare('DELETE FROM impagos WHERE pid = ?1 AND ref = ?2').bind(pid, o.id));
     const hasta = baja ? ahora : hastaDe(o, ahora, desde);
-    // El final de una suscripción no corta otra posterior que sí está pagada.
-    for (const p of PRODUCTOS[producto]) sql.push(db.prepare(`INSERT INTO licencias (pid, producto, hasta, ref) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (pid, producto) DO UPDATE SET hasta = excluded.hasta, ref = excluded.ref
-      WHERE licencias.ref IS excluded.ref OR excluded.hasta > licencias.hasta`).bind(pid, p, hasta, o.id));
+    for (const p of PRODUCTOS[producto]) sql.push(db.prepare(LICENCIA).bind(pid, p, hasta, o.id));
     if (t !== null) sql.push(db.prepare(VISTO).bind(o.id, pid, t, baja ? 1 : 0));
     // Carta «Espartano» (14): solo para la primera persona que pague de verdad. El 1 no se repite, así que la segunda ya no entra. Las compras de prueba y las del administrador no cuentan.
     if (ev.livemode === true && o.status === 'active' && !baja && !o.metadata.admin) sql.push(db.prepare('INSERT INTO cartas_evento (carta, pid, n, t) VALUES (14, ?1, 1, ?2) ON CONFLICT DO NOTHING').bind(pid, ahora));
@@ -81,7 +86,7 @@ async function cierraAnteriores(env, db, pid, ahora) {
   const real = /^[sr]k_live_/.test(env.STRIPE_SECRET || ''), L = (await db.prepare('SELECT sesion FROM consentimientos WHERE pid = ?1 AND t > ?2 ORDER BY t DESC LIMIT 5').bind(pid, ahora - 25 * 36e5).all()).results;
   let cliente;
   for (const { sesion } of L) {
-    if (sesion.startsWith(real ? 'cs_test_' : 'cs_live_')) continue;   // de antes de pasar a cobrar de verdad: con esta clave no existe
+    if (sesion.startsWith('sub_') || sesion.startsWith(real ? 'cs_test_' : 'cs_live_')) continue;   // de /ampliar, o de antes de pasar a cobrar de verdad: con esta clave no existe
     const s = await stripe(env, 'checkout/sessions/' + sesion, null, 'GET');
     if (s.status === 'open') await stripe(env, `checkout/sessions/${sesion}/expire`);
     if (s.status !== 'complete') continue;
@@ -107,6 +112,11 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       const refs = debe ? (await db.prepare('SELECT ref FROM impagos WHERE pid = ?1').bind(y.pid).all()).results.map(x => x.ref) : [];
       return responder({ licencias: L.filter(l => l.hasta > ahora || refs.includes(l.ref)).map(({ producto, hasta }) => ({ producto, hasta: hasta - MARGEN })), cliente: !!await cliente(), impago: debe, reserva: (await db.prepare('SELECT producto FROM reservas WHERE pid = ?1').bind(y.pid).first())?.producto || null });   // con un cobro sin pagar, la suscripción sigue ahí aunque esté cortada
     }
+    if (ruta === '/suscriptores' && req.method === 'GET') {   // Panel: quién paga, qué y hasta cuándo (sin el margen). Con un cobro fallido sigue saliendo
+      if (!await esAdmin(y)) throw new Fallo(403, 'Solo para el administrador.');
+      const { results } = await db.prepare('SELECT l.pid, l.producto, l.hasta, i.pid IS NOT NULL AS impago FROM licencias l LEFT JOIN impagos i ON i.pid = l.pid AND i.ref = l.ref WHERE l.hasta > ?1 OR i.pid IS NOT NULL').bind(ahora).all();
+      return responder({ lista: results.map(x => ({ pid: x.pid, producto: x.producto, hasta: x.hasta - MARGEN, impago: !!x.impago })) });
+    }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/reservar') {   // producto: null la quita
       if (b.producto === null) await db.prepare('DELETE FROM reservas WHERE pid = ?1').bind(y.pid).run();
@@ -119,7 +129,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       // Con la clave de prueba vale una tarjeta inventada y el acceso se abre igual: hasta tener la real, solo el administrador.
       if (!/^[sr]k_live_/.test(env.STRIPE_SECRET || '') && !await esAdmin(y)) throw new Fallo(503, 'Los pagos aún no están abiertos.');
       if (esBcm(b.producto) && !bcmAbierta(env) && !await esAdmin(y)) throw new Fallo(503, 'Ese producto no está a la venta ahora.');
-      if (b.acepto !== true) throw new Fallo(400, 'Marca la casilla para empezar ya.');
+      if (b.acepto !== true) throw new Fallo(400, 'Marca la casilla para tener el acceso ya.');
       // Solo perfiles protegidos con Google: un PIN de 4 cifras se puede adivinar y alguien se quedaría con lo que otro ha pagado.
       if ((await doc(`duenos/${y.pid}`, y.sesion))?.uid !== y.uid) throw new Fallo(403, 'Para contratar, protege antes tu perfil con Google.');
       if (await impago(db, y.pid)) throw new Fallo(409, 'Tienes un cobro pendiente. Cambia la tarjeta en «Gestionar suscripción».');
@@ -132,7 +142,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       const antes = await cierraAnteriores(env, db, y.pid, ahora), c = await cliente() || antes, s = await stripe(env, 'checkout/sessions', {
         mode: 'subscription', locale: 'es', 'allowed_payment_method_types[0]': 'card', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1', 'line_items[0][tax_rates][0]': iva.id,
         client_reference_id: y.pid, 'subscription_data[metadata][pid]': y.pid, 'subscription_data[metadata][producto]': b.producto, ...(await esAdmin(y) && { 'subscription_data[metadata][admin]': '1' }),
-        'custom_text[submit][message]': 'Has pedido empezar ya: al usarlo pierdes el derecho a desistir en 14 días. Puedes darte de baja cuando quieras en Perfil.',
+        'custom_text[submit][message]': 'Has pedido el acceso ya: al activarse pierdes el derecho a desistir. Puedes darte de baja cuando quieras en Perfil.',
         success_url: `${origen}/?pago=ok#perfil`, cancel_url: `${origen}/#perfil`, ...(c && { customer: c }) });
       await db.prepare('INSERT INTO consentimientos (pid, t, producto, sesion) VALUES (?1, ?2, ?3, ?4)').bind(y.pid, ahora, b.producto, s.id).run();   // prueba de la casilla (art. 103 m TRLGDCU)
       return responder({ url: s.url });
@@ -141,6 +151,29 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
     if (ruta === '/portal') {
       const conf = (await stripe(env, 'billing_portal/configurations', { active: 'true', limit: '20' }, 'GET')).data.find(x => x.metadata?.app === 'test-bombero');
       return responder({ url: (await stripe(env, 'billing_portal/sessions', { customer: c, return_url: `${origen}/#perfil`, ...(conf && { configuration: conf.id }) })).url });
+    }
+    // Quien tiene Test o Tarjetas añade lo otro en la misma suscripción (Pedro, 1/1/2027): hoy paga la diferencia de lo que queda de mes. Primero se pide sin `acepto`
+    // y dice cuánto es y a qué hora se ha calculado (`t`); al aceptar vuelve con esa `t`, así que se cobra justo lo que ha visto.
+    if (ruta === '/ampliar') {
+      const nuevo = b.opo === 'bcm' ? 'bcm-ambos' : 'ambos', seg = Math.floor(ahora / 1000), t = b.acepto === true ? b.t : seg;
+      if (await impago(db, y.pid)) throw new Fallo(409, 'Tienes un cobro pendiente. Cambia la tarjeta en «Gestionar suscripción».');
+      const subs = (await stripe(env, 'subscriptions', { customer: c, status: 'active' }, 'GET')).data.filter(x => x.metadata?.pid === y.pid && esBcm(x.metadata.producto) === esBcm(nuevo));
+      const s = subs[0], it = s?.items.data[0]; if (!s) throw new Fallo(404, 'No tienes ninguna suscripción.');
+      const precio = (await stripe(env, 'prices', { 'lookup_keys[]': PRECIO[nuevo], active: 'true' }, 'GET')).data[0]; if (!precio) throw new Fallo(503, 'Ese producto no está a la venta ahora.');
+      if (subs.length > 1 || s.metadata.producto === nuevo || it.price.id === precio.id) throw new Fallo(409, 'Ya tienes las dos.');
+      if (s.cancel_at_period_end || s.cancel_at) throw new Fallo(409, 'Te has dado de baja y acaba este mes. Quita antes la baja en «Gestionar suscripción».');
+      if (b.acepto !== true) {
+        const f = await stripe(env, 'invoices/create_preview', { customer: c, subscription: s.id, 'subscription_details[items][0][id]': it.id, 'subscription_details[items][0][price]': precio.id,
+          'subscription_details[proration_behavior]': 'always_invoice', 'subscription_details[proration_date]': String(t) });
+        return responder({ hoy: f.total, t, desde: it.current_period_end * 1000 });
+      }
+      if (!Number.isInteger(t) || t > seg || t < seg - 3600 || t < it.current_period_start) throw new Fallo(409, 'Ha pasado mucho rato. Vuelve a abrirlo para ver lo que pagas hoy.');
+      await db.prepare('INSERT INTO consentimientos (pid, t, producto, sesion) VALUES (?1, ?2, ?3, ?4)').bind(y.pid, ahora, nuevo, s.id).run();   // la misma casilla que al contratar
+      // Si el banco no lo deja cobrar o pide confirmarlo, la suscripción no cambia hasta que se paga en la página de Stripe; entonces llega su aviso.
+      const r = await stripe(env, 'subscriptions/' + s.id, { 'items[0][id]': it.id, 'items[0][price]': precio.id, proration_behavior: 'always_invoice', proration_date: String(t), payment_behavior: 'pending_if_incomplete', 'expand[0]': 'latest_invoice' });
+      if (r.pending_update) return responder({ url: r.latest_invoice.hosted_invoice_url });
+      await db.batch(PRODUCTOS[nuevo].map(p => db.prepare(LICENCIA).bind(y.pid, p, hastaDe(r, ahora), r.id)));   // sin esperar al aviso: la web vuelve a mirar el acceso justo después
+      return responder({ ok: true });
     }
     if (ruta === '/desistir') {
       // Corta ya las suscripciones de esa oposición (la otra, si la tiene, sigue); si procede devolver el dinero, Pedro lo hace en Stripe (queda apuntado en `desistimientos`).

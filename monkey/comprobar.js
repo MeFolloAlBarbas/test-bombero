@@ -23,6 +23,12 @@ export function historial(reviews = [], otros = {}) {
   return porTarjeta;
 }
 
+/** Las respuestas de aquí (también las traídas de Anki) y las de los demás aparatos, sin repetir: así la previsión sale igual en todos. */
+export function todas(reviews = [], otros = {}) {
+  const ya = new Set(reviews.map(r => r.cardId + '|' + r.answeredAt));
+  return [...reviews, ...[...historial([], otros).values()].flat().filter(r => !ya.has(r.cardId + '|' + r.answeredAt))];
+}
+
 /** [[tarjeta, cambios]] de las tarjetas atrasadas respecto a su historial. config: los ajustes de Monkey (método, semana, zona). */
 export function atrasadas(cards, porTarjeta, config = {}) {
   const out = [];

@@ -1,7 +1,7 @@
 // Comprobar colección (monkey/comprobar.js): tarjetas con menos progreso que su historial.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {historial,atrasadas} from '../monkey/comprobar.js';
+import {historial,atrasadas,todas} from '../monkey/comprobar.js';
 import {answerCard} from '../monkey/core.js';
 
 const T = Date.UTC(2026, 11, 14, 9), DIA = 864e5, cfg = { timezone: 'Europe/Madrid' };
@@ -46,4 +46,13 @@ test('lo deshecho a propósito («Volver a como estaba», «Repetir demo») no v
   assert.equal(atrasadas([{ id: 'a', phase: 'new', deshechaEn: T + 5 * DIA }], historial(reviews), cfg).length, 0);
   const despues = { ...reviews[1], id: 'z', operationId: 'B:z', answeredAt: T + 6 * DIA };
   assert.equal(atrasadas([{ id: 'a', phase: 'new', deshechaEn: T + 5 * DIA }], historial([...reviews, despues]), cfg).length, 1, 'lo respondido después sí');
+});
+test('la previsión cuenta las respuestas de todos los aparatos y sale igual en cada uno', () => {
+  const r = (cardId, t, grade = 'good') => ({ cardId, answeredAt: t, grade, toPhase: 'review', fromPhase: 'learning', intervalMs: 864e5, dueDay: '2027-01-02', operationId: cardId + t });
+  const fila = x => [x.cardId, x.answeredAt.toString(36), x.grade[0], 'r', x.intervalMs.toString(36), x.dueDay, 'l'];
+  const A = [r('a', 1798000000000), r('b', 1798000060000, 'again')], B = [r('a', 1798100000000, 'hard')], deAnki = { cardId: 'z', answeredAt: 1790000000000, grade: 'good', source: 'anki' };
+  const clave = L => L.map(x => [x.cardId, x.answeredAt, x.grade, x.fromPhase, x.intervalMs].join()).sort();
+  const enA = todas(A, { '2026-12-23|B': B.map(fila) }), enB = todas(B, { '2026-12-22|A': A.map(fila), '2026-12-22|A2': A.map(fila) });
+  assert.deepEqual(clave(enA), clave(enB)); assert.equal(enA.length, 3);
+  assert.equal(todas([...A, deAnki], {}).length, 3, 'las traídas de Anki siguen contando');
 });

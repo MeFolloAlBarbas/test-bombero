@@ -168,8 +168,11 @@ export async function stageAndActivateImport(db,analysis,{mode='merge',onProgres
   const importId=`imp-${Date.now()}-${Math.random().toString(36).slice(2,9)}`,generation=`gen-${importId}`;let activated=false;const report=value=>{try{onProgress(value)}catch{}};
   const record={id:importId,state:'STAGING',generation,sourceKey:analysis.sourceKey,mode,progress:0,counts:{...analysis.sourceCounts,templates:analysis.templates.length},mediaIds:analysis.media.map(m=>m.id),createdAt:Date.now(),updatedAt:Date.now(),errors:[]};await putOne(db,'imports',record);
   try{
-    const [activeGenRow,activeIdsRow,baseCards,genCards]=await Promise.all([getOne(db,'meta','activeGenerationIds'),getOne(db,'meta','activeCollectionIds'),getAll(db,'cards'),getAll(db,'generationCards')]);
+    const [activeGenRow,activeIdsRow]=await Promise.all([getOne(db,'meta','activeGenerationIds'),getOne(db,'meta','activeCollectionIds')]);
     const activeGens=new Set(activeGenRow?.value||[]),activeIds=new Set(activeIdsRow?.value||[]);
+    // Una colección que aún no estaba no tiene tarjetas que conservar: leer todas las demás, mazo a mazo, hacía esperar un minuto a quien compra (1/1/2027).
+    const estrena=activeIds.size>0&&!activeIds.has(analysis.sourceKey)&&analysis.cards.every(c=>c.id.startsWith(makeCardId(analysis.sourceKey,'')));
+    const [baseCards,genCards]=estrena?[[],[]]:await Promise.all([getAll(db,'cards'),getAll(db,'generationCards')]);
     const oldById=new Map();for(const c of [...genCards.filter(x=>activeGens.has(x.generation)),...baseCards])if(activeIds.size===0||activeIds.has(c.collectionId))oldById.set(c.id,c);
     const replacedCards=new Set(),replacedNotes=new Set(),repAt=Date.now(),editedNotes=replaceEdited?new Set((await getAll(db,'notes')).filter(n=>n.localContentOverride).map(n=>n.id)):new Set();
     let importDecks=analysis.decks,importNotes=analysis.notes,importCards=analysis.cards;
@@ -201,7 +204,7 @@ export async function stageAndActivateImport(db,analysis,{mode='merge',onProgres
     record.counts.stagedCards=importCards.length+orphanCount;record.counts.orphans=orphanCount;record.updatedAt=Date.now();await putOne(db,'imports',record);
     for(const m of analysis.media){if(signal?.aborted)throw new DOMException('Importación cancelada','AbortError');const existed=await getOne(db,'media',m.id);if(!existed){await putMedia(db,{...m,collectionId:analysis.sourceKey,importId});}}
     record.state='VERIFYING';record.progress=85;await putOne(db,'imports',record);report({phase:'verifying',percent:90,message:'Verificando integridad…'});
-    const staged=await getAll(db,'generationCards'),valid=staged.filter(c=>c.generation===generation);if(valid.length!==record.counts.stagedCards)throw new Error('La verificación de tarjetas no coincide con el contenido preparado.');
+    const valid=await deGeneracion(db,'generationCards',generation);if(valid.length!==record.counts.stagedCards)throw new Error('La verificación de tarjetas no coincide con el contenido preparado.');
     for(const c of valid)if(!c.noteId)throw new Error(`Tarjeta sin nota: ${c.id}`);
     record.state='READY_TO_ACTIVATE';await putOne(db,'imports',record);
     record.state='ACTIVATING';record.updatedAt=Date.now();await putOne(db,'imports',record);
@@ -224,6 +227,8 @@ export async function stageAndActivateImport(db,analysis,{mode='merge',onProgres
   }
 }
 const IMPORT_GENERATION_STORES=['generationDecks','generationNotes','generationCards','generationTemplates','generationReviews'];
+// Las filas de una generación: su clave es «generación:id».
+const deGeneracion=(db,store,g)=>new Promise((si,no)=>{const q=db.transaction(store).objectStore(store).getAll(IDBKeyRange.bound(g+':',g+';'));q.onsuccess=()=>si(q.result);q.onerror=()=>no(q.error);});
 async function activateImportGeneration(db,record){
   const [activeGenRow,activeIdsRow,oldDecks]=await Promise.all([getOne(db,'meta','activeGenerationIds'),getOne(db,'meta','activeCollectionIds'),getAll(db,'generationDecks')]);
   const priorSourceGenerations=new Set(oldDecks.filter(d=>d.collectionId===record.sourceKey).map(d=>d.generation));

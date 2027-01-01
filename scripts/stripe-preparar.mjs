@@ -10,8 +10,9 @@ export const EVENTOS = ['checkout.session.completed', 'customer.subscription.cre
 
 export async function preparar(stripe, escribirSecreto) {
   for (const [clave, nombre, centimos] of PRECIOS) {
-    if ((await stripe('prices', { 'lookup_keys[]': clave }, 'GET')).data.length) { console.log(`Precio ${clave}: ya estaba`); continue; }
-    await stripe('prices', { currency: 'eur', unit_amount: String(centimos), 'recurring[interval]': 'month', lookup_key: clave, tax_behavior: 'inclusive', 'product_data[name]': nombre });
+    const ya = (await stripe('prices', { 'lookup_keys[]': clave, active: 'true' }, 'GET')).data[0];   // si el importe cambia, se crea otro y pasa a llamarse así: quien ya paga sigue con el suyo
+    if (ya?.unit_amount === centimos) { console.log(`Precio ${clave}: ya estaba`); continue; }
+    await stripe('prices', { currency: 'eur', unit_amount: String(centimos), 'recurring[interval]': 'month', lookup_key: clave, ...(ya && { transfer_lookup_key: 'true' }), tax_behavior: 'inclusive', 'product_data[name]': nombre });
     console.log(`Precio ${clave}: creado (${centimos / 100} € al mes)`);
   }
   // IVA 21 % incluido en el precio: así los recibos separan base e IVA (factura simplificada; el cliente es un particular).
@@ -34,8 +35,8 @@ export async function preparar(stripe, escribirSecreto) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const clave = process.env.STRIPE_SECRET || '';
-  const bueno = process.env.MODO_REAL === 'si' ? 'sk_live_' : 'sk_test_';   // sin STRIPE_SECRET_REAL, «real» recibiría la de prueba: se para aquí
-  if (!clave.startsWith(bueno)) { console.error(`La clave de Stripe tiene que empezar por ${bueno}`); process.exit(1); }
+  const modo = process.env.MODO_REAL === 'si' ? 'live' : 'test';   // sin STRIPE_SECRET_REAL, «real» recibiría la de prueba: se para aquí
+  if (!new RegExp(`^[sr]k_${modo}_`).test(clave)) { console.error(`La clave de Stripe tiene que empezar por sk_${modo}_ o rk_${modo}_`); process.exit(1); }   // rk_: con permisos limitados
   const stripe = async (ruta, datos, metodo = 'POST') => {
     const r = await fetch('https://api.stripe.com/v1/' + ruta + (metodo === 'GET' && datos ? '?' + new URLSearchParams(datos) : ''), {
       method: metodo, headers: { authorization: `Bearer ${clave}`, 'content-type': 'application/x-www-form-urlencoded' }, ...(metodo !== 'GET' && datos ? { body: new URLSearchParams(datos) } : {}) });

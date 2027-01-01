@@ -27,7 +27,7 @@ export function crear(h){
 
   // ----- Portada: como el cartel (Pedro, 18/12: «demasiado cargada» la versión larga)
   // Sale al momento con lo último que se vio (en memoria o guardado) y se rehace al llegar el servidor (Pedro, 18/12: «que cargue más rápido»).
-  async function portada(){vista='portada';const ses=h.sesion(),viejo=D||h.leer('opnD');
+  let pedido=0;async function portada(){vista='portada';pedido=Date.now();const ses=h.sesion(),viejo=D||h.leer('opnD');
     if(viejo?.fecha&&viejo.ses===ses&&!(viejo.estado==='ranking'&&viejo.intento)){D=viejo;pinta();app.querySelectorAll('.opn-pie button').forEach(b=>b.disabled=true)}
     try{const n=ses?await h.api(''):await h.publico();if(!aqui()||vista!=='portada')return;D={...n,ses};h.guardar('opnD',D)}
     catch(e){if(!aqui()||vista!=='portada')return;if(!D)return falla(e,portada)}
@@ -47,7 +47,8 @@ export function crear(h){
       ${h.equipo?.()?`<a class="opn-a" href="#equipo">${h.equipo()}</a>`:''}
       ${D.anterior&&D.estado==='antes'&&h.sesion()?`<button type="button" class="opn-a" id="opAnt">Resultados de ${mes(D.anterior)}</button>`:''}</div>`,'opn');
     llegaViaje(app,app.querySelectorAll('.opn>:not(.opn-t,.opn-f,.cruz)'));
-    const cd=()=>{const e=$('#opCd');if(!e)return clearInterval(reloj);let m=Math.max(0,Math.floor((D.abre-Date.now())/6e4));if(!m&&aqui())return portada();
+    const cd=()=>{const e=$('#opCd');if(!e)return clearInterval(reloj);let m=Math.max(0,Math.floor((D.abre-Date.now())/6e4));if(!m&&aqui()&&Date.now()-pedido>15e3)return portada();   // si se acaba de preguntar, se espera: lo guardado puede seguir diciendo «antes»
+     
       e.innerHTML=[[Math.floor(m/1440),'días'],[Math.floor(m/60)%24,'horas'],[m%60,'minutos']].map(([v,t])=>`<div><b>${dd(v)}</b><span>${t}</span></div>`).join('')};
     clearInterval(reloj);cd();reloj=setInterval(cd,2e4);
     $('#opSh').onclick=comparte;const on=(id,f)=>{const b=$(id);if(b)b.onclick=()=>f(b)};

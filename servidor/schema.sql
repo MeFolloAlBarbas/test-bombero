@@ -28,8 +28,6 @@ CREATE TABLE IF NOT EXISTS bcm_denuncias (id INTEGER NOT NULL, pid TEXT NOT NULL
 -- Mazos de la plataforma (16/12/2026). El contenido va dentro del propio servidor (servidor/publico); aquí solo quién tiene acceso y qué tarjetas se le han dado.
 CREATE TABLE IF NOT EXISTS maz_acceso (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS maz_entregas (pid TEXT NOT NULL, dia TEXT NOT NULL, mazo TEXT NOT NULL, ids TEXT NOT NULL, PRIMARY KEY (pid, dia, mazo));
--- «Antes que nadie»: tarjetas que Pedro ha mirado antes de que les salgan a los demás, y en qué versión (servidor/src/antes.js).
-CREATE TABLE IF NOT EXISTS maz_vistas (mazo TEXT NOT NULL, id TEXT NOT NULL, v TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (mazo, id));
 -- Pedro, en todos sus dispositivos (no solo donde puso el código del Panel): siempre tiene los mazos y sin tope diario.
 CREATE TABLE IF NOT EXISTS maz_duenos (pid TEXT PRIMARY KEY);
 -- Firma de los enlaces de las imágenes: se inventa sola la primera vez y no sale de la base de datos.

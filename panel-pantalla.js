@@ -1,22 +1,38 @@
 // Panel del administrador (salió de index.html el 31/12: lo bajaba todo el mundo y solo lo abre el dueño). Quién lo es lo decide index.html (esAdmin) y lo comprueban
 // las reglas de Firestore y el servidor. h: lo que la web le presta; FS, PID y NAME cambian al conectar o al entrar otra persona, por eso se leen siempre de h.
 export function crear(h){
-const {app,esc,servidorApi,madrid,monday,weekDays,dow,hasDay,hrs,abre,byId,parse,keyOf,cara,qimg,OT,comApi,COM,traeResumen,rkRef,esAdmin,admTag,esq,lsSet,adminTab,aviso,rkFromAgg,RANKING,fsUseHTML,go,entra,elige,testApi,weeklyPopup,expulsar,readmitir,CUENTA,protObligado}=h;
-let PANEL='personas';   // apartado abierto: se conserva al volver a pintar
+const {app,esc,servidorApi,madrid,monday,weekDays,dow,hasDay,hrs,abre,byId,parse,keyOf,cara,qimg,OT,comApi,COM,traeResumen,rkRef,esAdmin,admTag,esq,lsSet,adminTab,aviso,rkFromAgg,RANKING,fsUseHTML,go,entra,elige,testApi,weeklyPopup,expulsar,readmitir,CUENTA,protObligado,pagoApi}=h;
+let PANEL='mando';   // apartado abierto: se conserva al volver a pintar
+// Quién paga (1/1/2027): la etiqueta en cada persona, la cifra de Mando y los cobros que han fallado. El dueño no cuenta. Si el servidor no responde, queda la raya.
+const PLAN=P=>{const o={};for(const bcm of [false,true]){const L=P.filter(p=>p.startsWith('bcm-')===bcm).map(p=>p.replace('bcm-',''));if(L.length)o[bcm]=(bcm?'Comunidad · ':'')+(L.length>1?'Las dos':L[0]==='test'?'Test':'Tarjetas')}return Object.values(o).join(' y ')};
+async function panelPagan(){let r;try{r=(await pagoApi('/suscriptores')).lista}catch(e){return}if(!document.getElementById('panPagan'))return;
+  const P=new Map();for(const x of r)if(x.pid!==h.PID)(P.get(x.pid)||P.set(x.pid,[]).get(x.pid)).push(x);
+  document.getElementById('panPagan').textContent=P.size;
+  let fallan=0;for(const d of app.querySelectorAll('.pan details[data-p]')){const l=P.get(d.dataset.p);if(!l)continue;const mal=l.some(x=>x.impago);fallan+=mal;d.dataset.paga=1;
+    d.querySelector('.pn').insertAdjacentHTML('beforeend',`<span class="paga${mal?' mal':''}">${mal?'Cobro fallido':esc(PLAN(l.map(x=>x.producto)))}</span>`);
+    d.querySelector('.pcu').insertAdjacentHTML('afterbegin',`<p class="note">Paga ${esc(PLAN(l.map(x=>x.producto)))}. Acceso hasta el ${new Date(Math.max(...l.map(x=>x.hasta))).toLocaleDateString('es-ES',{day:'numeric',month:'long'})}.</p>`)}
+  if(fallan)pide('impago',`${fallan} ${fallan>1?'cobros fallidos':'cobro fallido'}`,'personas');filtra()}
+// Lo que pide una decisión, arriba en Mando.
+function pide(k,t,a){const c=document.getElementById('panOjo');if(!c)return;c.querySelector(`[data-k="${k}"]`)?.remove();if(!t)return;
+  c.insertAdjacentHTML('beforeend',`<button type="button" data-k="${k}">${esc(t)}<span aria-hidden="true">›</span></button>`);c.lastElementChild.onclick=()=>app.querySelector(`.pan>.pf-tema [data-s=${a}]`).click()}
+let BUSCA='',SOLO=false;
+function filtra(){const q=BUSCA.trim().toLocaleLowerCase('es');for(const d of app.querySelectorAll('.pan details[data-p]'))d.hidden=(SOLO&&!d.dataset.paga)||!d.querySelector('.pn').firstChild.textContent.toLocaleLowerCase('es').includes(q)}
 // Quién tiene los mazos de la plataforma. Si el servidor no responde, el botón no sale.
 async function panelAccesos(clase,api,que,dado,quitado){let con;try{con=new Set((await api('/acceso')).con)}catch(e){return}
   for(const b of app.querySelectorAll('.'+clase)){const pid=b.closest('details').dataset.p,m=b.closest('details').querySelector('.pmsg'),pinta=()=>{b.textContent=(con.has(pid)?'Quitar ':'Dar ')+que;b.hidden=false};pinta();
     b.onclick=async()=>{b.disabled=true;try{con=new Set((await api('/acceso',{pid,dar:!con.has(pid)})).con);pinta();m.textContent=con.has(pid)?dado:quitado}catch(e){m.textContent=e.message}b.disabled=false}}}
 // Cuánta gente ha probado cada demo (Pedro, 23/12). Si el servidor no responde, no sale.
 async function panelDemos(){let r;try{r=await window.MonkeyMazos('/demos')}catch(e){return}const el=document.getElementById('panDemos');
-  if(el)el.innerHTML=`<h3>Demos<small>Personas que las han probado</small></h3><div class="pf-lista">${[['Test',r.test],['Monkey',r.monkey]].map(([n,x])=>`<div>${n}<span>${x.n}${x.hoy?` (${x.hoy} hoy por primera vez)`:''}</span></div>`).join('')}</div>`}
+  const n=document.getElementById('panDemosHoy');if(n)n.textContent=r.test.hoy+r.monkey.hoy;
+  el.innerHTML=`<h3>Demos<small>Personas que las han probado</small></h3><div class="pf-lista">${[['Test',r.test],['Monkey',r.monkey]].map(([n,x])=>`<div>${n}<span>${x.n}${x.hoy?` (${x.hoy} hoy por primera vez)`:''}</span></div>`).join('')}</div>`}
 // Quién ha llegado cerca del tope diario de tarjetas o preguntas 3 días o más de los últimos 14 (25/12): puede estar llevándoselas, o estudiar mucho.
 async function panelTopes(L){let r;try{r=(await window.MonkeyMazos('/descargas')).lista}catch(e){return}const el=document.getElementById('panTopes');if(!el)return;
   const A=r.filter(x=>x.mazos+x.test>=3);
-  el.innerHTML=`<h3>Cerca del tope diario<small>Días, de 14</small></h3>${A.length?`<div class="pf-lista">${A.map(x=>`<div>${esc((L.find(p=>p.pid===x.pid)||{}).n||x.pid)}<span>${[x.mazos&&'Tarjetas '+x.mazos,x.test&&'Test '+x.test].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`:'<p class="note">Nadie ha llegado 3 días o más.</p>'}`}
+  el.innerHTML=A.length?`<h3>Cerca del tope diario<small>Días, de 14</small></h3><div class="pf-lista">${A.map(x=>`<div>${esc((L.find(p=>p.pid===x.pid)||{}).n||x.pid)}<span>${[x.mazos&&'Tarjetas '+x.mazos,x.test&&'Test '+x.test].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`:''}
 // Juego limpio (31/12): señales de trampas en Hoy y en el último Open. Es para mirar, no una prueba: aquí no se expulsa a nadie.
 async function panelLimpio(){let r;try{r=await servidorApi('/limpio',null,'')}catch(e){return}const el=document.getElementById('panLimpio');if(!el)return;
   const parte=(t,L,no)=>`<p><b>${t}</b></p>${L.length?L.map(x=>`<p>${esc(x.nombre)}<br>${x.por.map(esc).join('<br>')}</p>`).join(''):`<p>${no}</p>`}`;
+  if(!r.hoy.length&&!r.open.length)return;
   el.innerHTML=`<h3>Juego limpio<small>Para mirar, no es una prueba</small></h3><div class="pan-v">${parte('Hoy, últimos 28 días',r.hoy,'Nada raro.')}${r.fecha?parte(`Open del ${+r.fecha.slice(8)}/${+r.fecha.slice(5,7)}`,r.open,'Nada raro.'):''}</div>`}
 // De qué cuenta salió un texto copiado de los mazos (30/12): solo viajan las marcas, no el texto.
 function panelCopia(L){const c=document.getElementById('panCopia'),r=document.getElementById('panCopiaR');if(!c)return;
@@ -52,14 +68,15 @@ function panelAdmin(L,st){
   const temasH=Object.entries(T).map(([k,t])=>[k,t.o/t.n]).sort((a,b)=>a[1]-b[1]).map(([k,v])=>`<div class="ptm"><span>${esc(k)}</span>${barra(v,tono(v))}<b>${pct(v)}</b></div>`).join('');
   const C={chu:0,esc:0,f50:0},inW=k=>k>=m&&k<=wk[5];
   for(const r of L)for(const id in r.e.gasto||{}){const t=r.e.gasto[id];if(!(t in C))continue;const ms=+id.split('-')[1],k=t==='chu'?ms>0&&ms<4e12?keyOf(ms+36e5):'':id.split('-').slice(1,4).join('-');if(inW(k))C[t]++}
-  return {personas:`<h3>Hoy<small>${open?`${hoy} de ${L.length} han entrado`:'No hay preguntas'}</small></h3>${act?`<div class="plis">${act}</div>`:'<p class="note">Todavía no hay participantes. Aparecen cuando entran en la web.</p>'}`,
+  return {hoy:open?`${hoy}<i>/${L.length}</i>`:'—',
+  personas:`${act?`<div class="plis">${act}</div>`:'<p class="note">Todavía no hay participantes. Aparecen cuando entran en la web.</p>'}`,
   preguntas:`<h3>Más falladas<small>Esta semana</small></h3>${failH?`<div class="plis">${failH}</div>`:'<p class="note">Ninguna baja del 70 % de acierto, o aún hay pocas respuestas.</p>'}
   <h3>Aciertos por tema${tot.n?`<small>Media del grupo: ${pct(tot.o/tot.n)}</small>`:''}</h3>${temasH||'<p class="note">Todavía no hay respuestas esta semana.</p>'}
   <h3>Comodines<small>Esta semana</small></h3><div class="pf-lista"><div>Chulitos lanzados<span>${C.chu}</span></div><div>Escudos usados<span>${C.esc}</span></div><div>50/50 usados<span>${C.f50}</span></div></div>`};
 }
 // Preguntas de la Comunidad que alguien ha denunciado: siguen a la vista hasta que el administrador decide.
 async function panelDenuncias(){const c=document.getElementById('comDen');if(!c)return;let L;try{L=(await Promise.all([false,true].map(bcm=>comApi('/denuncias',null,bcm).then(r=>r.denuncias.map(p=>({...p,bcm})))))).flat()}catch(e){c.innerHTML=`<h3>Denuncias</h3><p class="note">${esc(e.message)}</p>`;return}
-  const pinta=()=>{const t=app.querySelector('.pan [data-s="preguntas"]');if(t)t.textContent=L.length?`Preguntas (${L.length})`:'Preguntas';
+  const pinta=()=>{pide('den',L.length&&`${L.length} ${L.length>1?'preguntas denunciadas':'pregunta denunciada'}`,'preguntas');const t=app.querySelector('.pan [data-s="preguntas"]');if(t)t.textContent=L.length?`Preguntas (${L.length})`:'Preguntas';
     c.innerHTML=L.length?`<h3>Denunciadas en la Comunidad</h3><div class="plis">${L.map(p=>`<details data-id="${p.id}"${p.bcm?' data-bcm':''}><summary><b class="ppc">${p.motivos.length}</b><span class="pq">${esc(p.q)}<small>${esc(p.n||'Alguien')}, ${esc([...new Set(p.motivos)].join(', ').toLowerCase())}</small></span></summary><div class="pcu">${p.o.map((o,i)=>`<p class="note"${i===p.c?' style="color:var(--okt)"':''}>${i===p.c?'Correcta: ':''}${esc(o)}</p>`).join('')}<p class="note">Por qué: ${esc(p.porque)}</p>${p.ojo?`<p class="note">Ojo: ${esc(p.ojo)}</p>`:''}<button type="button" class="aex" data-d="borrar">Borrar pregunta</button><button type="button" class="area" data-d="descartar">Está bien, quitar denuncias</button><p class="pmsg" role="status"></p></div></details>`).join('')}</div>`:'';
     c.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const d=b.closest('details'),id=+d.dataset.id;
       if(b.dataset.d==='borrar'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Pulsa otra vez';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Borrar pregunta';b.classList.remove('warn')}},4000);return}
@@ -109,16 +126,8 @@ async function admin(msg){
   const era=ADMC.visto?.de===admTag()&&app.querySelector('.pan>section');ADMC.visto={de:admTag(),a:[L,st,BQ]};if(!msg&&era&&(app.querySelector('.pan details[open]')||JSON.stringify(panelAdmin(L,st))+BQ.length===pintaPanel.de))return;
   pintaPanel(L,st,BQ,msg);
 }
-function pintaPanel(L,st,BQ,msg){
-  const P=panelAdmin(L,st);pintaPanel.de=JSON.stringify(P)+BQ.length;
-  P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
-  P.personas='<div id="panLimpio"></div><div id="panCanales"></div><div id="panDemos"></div><div id="panTopes"></div><h3>De quién es una copia</h3><p class="note">Pega aquí el texto de una tarjeta que haya aparecido fuera. Solo sirve si se copió el texto, no con capturas ni si se escribió a mano.</p><textarea id="panCopia" rows="2" aria-label="Texto de la tarjeta copiada" placeholder="Pega el texto" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);font:16px/1.4 var(--bt);resize:vertical"></textarea><p class="note" id="panCopiaR" role="status"></p>'+P.personas;
-  P.ajustes=`<h3>Ajustes</h3><div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
-  <p class="note">Se ve como lo verá cada uno, con los datos reales. No se envía a nadie.</p>
-  <h3>Consumo de Firebase<small>Este dispositivo</small></h3><p class="note">Lo que ha pedido la web desde aquí, Monkey incluido. El total del proyecto está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}`;
-  P.preguntas=`<div id="comDen"></div>`+P.preguntas;P.hacienda='';   // está en su página: #hacienda
-  // Dónde está alojada cada cosa (Pedro, 19/12). Texto fijo: si cambia la infraestructura, cambiarlo aquí.
-  P.servicios=`<h3>Dónde está cada cosa<small>Al 19/12/2026</small></h3>
+// Dónde está alojada cada cosa (Pedro, 19/12). Texto fijo: si cambia la infraestructura, cambiarlo aquí.
+const SERVICIOS=`<h3>Dónde está cada cosa<small>Al 19/12/2026</small></h3>
   <p class="note">El usuario abre la web en Cloudflare, entra con Firebase y estudia contra el servidor de Cloudflare. GitHub no atiende a nadie: guarda el código, publica y manda los avisos.</p>
   <svg class="pinfra" viewBox="0 0 360 548" role="img" aria-label="Esquema: el usuario abre la web y estudia en Cloudflare, entra con Firebase y guarda copias en Google Drive; GitHub publica" style="display:block;width:100%;max-width:480px;margin:4px auto 20px;font-size:11px">
   <defs><marker id="pinfra-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>
@@ -147,12 +156,25 @@ function pintaPanel(L,st,BQ,msg){
   <p class="note">Repo público <code>test-bombero</code>: web y servidor. Repo privado <code>test-bombero-datos</code>: preguntas, plan y tandas. Actions publica, pasa las pruebas, manda los avisos y hace la copia de los domingos. Pages es la dirección vieja, que solo hace de puente.</p>
   <h3>Fuera de los servidores</h3>
   <p class="note">Cada navegador guarda su copia de Monkey, los ajustes y lo que aún no ha subido. Las copias manuales de Monkey van al Google Drive de cada uno.</p>`;
-  const ap=[['personas','Personas'],['preguntas','Preguntas'],['hacienda','Hacienda'],['ajustes','Ajustes'],['servicios','Servicios']];
+function pintaPanel(L,st,BQ,msg){
+  const P=panelAdmin(L,st);pintaPanel.de=JSON.stringify(P)+BQ.length;
+  P.personas+=BQ.length?`<h3>Expulsados</h3><div class="plis">${BQ.map(r=>`<div class="pfu">${cara(r.pid,r.n)}<span class="pn">${esc(r.n)}<small>${r.k} ${r.k===1?'dispositivo':'dispositivos'}</small></span><button type="button" class="area" data-p="${esc(r.pid)}">Readmitir</button></div>`).join('')}</div>`:'';
+  P.personas=`<input type="search" id="panBusca" class="pan-busca" placeholder="Buscar" aria-label="Buscar persona" autocomplete="off" value="${esc(BUSCA)}"><div class="pf-tema" id="panSolo" role="group" aria-label="Quién">${[[false,'Todos'],[true,'Pagan']].map(([k,n])=>`<button type="button" data-v="${+k}" aria-pressed="${k===SOLO}">${n}</button>`).join('')}</div>`+P.personas;
+  P.mando=`<div class="pan-cifras">${[['panPagan','Pagan','—'],['panHoy','Han entrado hoy',P.hoy],['panDemosHoy','Demos nuevas hoy','—']].map(([id,n,v])=>`<p><b id="${id}">${v}</b>${n}</p>`).join('')}</div>
+  <div id="panOjo" class="pf-lista"></div><div id="panLimpio"></div><div id="panTopes"></div><div id="panCanales"></div><div id="panDemos"></div>`;
+  P.sistema=`<div class="pf-lista"><button type="button" id="avista">Resumen del lunes<span>Vista previa</span></button></div>
+  <h3>De quién es una copia</h3><textarea id="panCopia" class="pan-busca" rows="2" aria-label="Texto de la tarjeta copiada" placeholder="Pega el texto de la tarjeta"></textarea><p class="note" id="panCopiaR" role="status"></p>
+  <details class="pan-mas"><summary>Consumo de Firebase</summary><p class="note">Lo pedido desde este dispositivo. El total está en la consola de Firebase: Firestore, Uso.</p>${fsUseHTML()}</details>
+  <details class="pan-mas"><summary>Dónde está cada cosa</summary>${SERVICIOS}</details>`;
+  P.preguntas=`<div id="comDen"></div>`+P.preguntas;P.hacienda='';   // está en su página: #hacienda
+  const ap=[['mando','Mando'],['personas','Personas'],['preguntas','Preguntas'],['hacienda','Hacienda'],['sistema','Sistema']];
   app.innerHTML=`<div class="pan">${PAN_CAB}<div class="pf-tema" role="group" aria-label="Apartado">${ap.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===PANEL}">${n}</button>`).join('')}</div>
   <p class="pmsg ok" id="amsg" role="status">${esc(msg||'')}</p>${ap.map(([k])=>`<section data-s="${k}"${k===PANEL?'':' hidden'}>${P[k]}</section>`).join('')}</div>`;
   for(const b of app.querySelectorAll('.pan>.pf-tema button'))b.onclick=()=>{if(b.dataset.s==='hacienda')return go('hacienda');PANEL=b.dataset.s;for(const x of app.querySelectorAll('.pan [data-s]'))if(x.tagName==='SECTION')x.hidden=x.dataset.s!==PANEL;entra(app.querySelector('.pan>section:not([hidden])'),0,8);elige(b.parentElement.children,b);document.getElementById('amsg').textContent=''};
   panelDenuncias();panelAccesos('amz',window.MonkeyMazos,'los mazos','Le saldrán en Monkey a partir de mañana. Para tenerlos ya: Sincronización y copias → «Sincronizar ahora».','Dejará de ver los mazos al abrir Monkey con conexión. Su progreso se guarda.');panelAccesos('ats',testApi,'acceso a Test','Le saldrá la pestaña al abrir la web, mañana como muy tarde.','Dejará de verla mañana como muy tarde.');
-  panelLimpio();panelCanales();panelDemos();panelTopes(L);panelCopia(L);
+  panelLimpio();panelCanales();panelDemos();panelTopes(L);panelCopia(L);panelPagan();
+  document.getElementById('panBusca').oninput=e=>{BUSCA=e.target.value;filtra()};filtra();
+  for(const b of app.querySelectorAll('#panSolo button'))b.onclick=()=>{SOLO=!!+b.dataset.v;elige(b.parentElement.children,b);filtra()};
   const av=document.getElementById('avista');if(av)av.onclick=()=>weeklyPopup(true);
   const nom=p=>(L.find(r=>r.pid===p)||BQ.find(r=>r.pid===p)||{}).n||'';
   const ficha=el=>el.closest('details'),quien=el=>L.find(x=>x.pid===ficha(el).dataset.p);

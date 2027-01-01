@@ -26,8 +26,8 @@ const DUDAS = [
 ];
 
 /** config: los ajustes de Monkey. temas: {ahora:[{nombre,bloque}],luego: los siguientes que caben,quedan: cuántos detrás}, o null si no van en orden. plan: {n,dias,fin,semana,julio}, o null si no hay que
- *  proponerlo: entonces acaba con las dudas. abre y cierra: la entrada del historial. Devuelve 'vale', 'cambiar' o null si se cierra. */
-export function abrirGuia(root, { config = {}, max = 16, temas = null, plan = null, abre = () => {}, cierra = () => {} } = {}) {
+ *  proponerlo: entonces acaba con las dudas. elige(sitio): quien estrena escoge ahí por dónde empieza (elige-tema.js), en vez de solo verlo. abre y cierra: la entrada del historial. Devuelve 'vale', 'cambiar' o null si se cierra. */
+export function abrirGuia(root, { config = {}, max = 16, temas = null, plan = null, elige = null, abre = () => {}, cierra = () => {} } = {}) {
   const w = document.createElement('div'), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, L = pasos(max);
   w.className = 'mk-sheet-wrap mk-guia'; w.dataset.noswipe = '';
   const orden = ['tarjeta', 'vuelve', 'hoy', ...(temas?.ahora.length ? ['temas'] : []), plan ? 'plan' : 'dudas'];
@@ -49,7 +49,7 @@ export function abrirGuia(root, { config = {}, max = 16, temas = null, plan = nu
     hoy: () => cabeza('Un día cualquiera', 'Al entrar ves cuántas te tocan. Pulsa Estudiar.')
       + `<div class="mk-b-total"><b>120</b><span class="hoy">para hoy</span><div class="mk-b-n"><span class="new">40</span><span class="learning">50</span><span class="review">30</span></div><button type="button" class="mk-primary mk-b-ir" data-g="estudia">Estudiar</button></div>
       <ul class="mk-g-colores"><li class="new"><b>Nuevas</b><span>No las has visto nunca</span></li><li class="learning"><b>Aprendiendo</b><span>Aún vuelven a menudo</span></li><li class="review"><b>Casi sabidas</b><span>Ya tardan en volver</span></li></ul>` + pie(''),
-    temas: () => cabeza('Los temas se abren solos', 'Empiezas por estos y luego se abren los demás. Lo que aprendes en uno te sirve para los siguientes: primero lo fácil y después lo difícil.')
+    temas: () => elige ? cabeza('¿Por dónde empiezas?', 'Te recomendamos estos. Toca uno si prefieres otro. Al acabarlos se abren los siguientes, solos.') + '<div class="mk-g-elige"></div>' + pie(sigue('Siguiente')) : cabeza('Los temas se abren solos', 'Empiezas por estos y luego se abren los demás. Lo que aprendes en uno te sirve para los siguientes: primero lo fácil y después lo difícil.')
       + `<ul class="mk-g-temas">${temas.ahora.map(t => `<li><b>${esc(t.nombre)}</b><span>${esc(t.bloque)}</span></li>`).join('')}${temas.luego.map((t, k) => `<li class="luego" style="--k:${k}"><b>${esc(t.nombre)}</b><span>${esc(t.bloque)}</span></li>`).join('')}${temas.quedan ? `<li class="luego resto" style="--k:${temas.luego.length}"><b>${temas.quedan === 1 ? '1 tema más' : `${temas.quedan} temas más`}</b></li>` : ''}</ul>` + pie(sigue('Siguiente')),
     plan: () => cabeza('Tu plan ya está hecho', `${plan.julio ? 'Con él las habrás visto todas para julio. ' : ''}Se cambia en «Plan», y esta explicación queda en Ajustes.`)
       + `<div class="mk-cifra"><b>${num(plan.n)}<small>${plan.n === 1 ? 'nueva' : 'nuevas'} al día</small></b></div><dl class="mk-g-plan"><div><dt>Días de estudio</dt><dd>${esc(plan.dias)}</dd></div>${plan.fin ? `<div><dt>Todas vistas</dt><dd>${esc(plan.fin)}</dd></div>` : ''}<div><dt>Al día, en la semana más cargada<small>Las nuevas de ese día y las que vuelven</small></dt><dd>${num(plan.semana)}</dd></div></dl>`
@@ -64,7 +64,7 @@ export function abrirGuia(root, { config = {}, max = 16, temas = null, plan = nu
     cuerpo.innerHTML = PANTALLA[id](); cuerpo.dataset.p = id; cuerpo.scrollTop = 0;
     const p = q('.mk-g-pasos'); p.setAttribute('aria-label', `Paso ${i + 1} de ${orden.length}`); [...p.children].forEach((x, k) => x.classList.toggle('on', k <= i));
     q('[data-g=atras]').style.visibility = i ? '' : 'hidden'; const s = q('.mk-g-salta'); s.textContent = plan ? 'Saltar' : 'Cerrar'; s.style.visibility = plan && fin ? 'hidden' : '';
-    if (id === 'vuelve') marca(null);
+    if (id === 'vuelve') marca(null); if (id === 'temas') elige?.(q('.mk-g-elige'));
     if (!quieto) cuerpo.animate([{ opacity: 0, transform: `translateX(${20 * d}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
     q('h3').focus({ preventScroll: true });
   }
@@ -108,7 +108,7 @@ export function abrirGuia(root, { config = {}, max = 16, temas = null, plan = nu
       else if (a === 'nota') nota(b.dataset.n);
       else if (a === 'estudia') estudia(b);
       else if (a === 'sigue') { i++; pinta(); }
-      else if (a === 'atras') { i--; if (orden[i] === 'vuelve' && !veces) i--; pinta(-1); }
+      else if (a === 'atras') { if (q('.mk-tm-de')) return pinta(-1); i--; if (orden[i] === 'vuelve' && !veces) i--; pinta(-1); }
       else if (a === 'salta') { if (plan) { i = orden.length - 1; pinta(); } else fin(null); }
       else if (a === 'vale' || a === 'cambiar') fin(a); });
     document.addEventListener('keydown', tecla, true); root.append(w); abre(w); pinta(); requestAnimationFrame(() => w.classList.add('in'));

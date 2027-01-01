@@ -216,6 +216,7 @@ dialog.fiesta[open]{display:grid;grid-template-columns:min(100%,430px);place-con
 :root[data-theme=dark]{--nvac:#8fc9cb;--nvacb:rgba(143,201,203,.12)}
 .rkf{color:var(--ink);padding:4px 0 8px;font-family:"Barlow Condensed","Arial Narrow",sans-serif}
 .rkf h2{margin:0 0 14px;text-align:center;font-size:clamp(24px,8vw,34px);white-space:nowrap;font-weight:800;letter-spacing:.02em;line-height:1;color:var(--ink)}
+.rkf:has(.rk-v){position:relative}.rk-v+.hd{box-sizing:border-box;height:26px;align-items:end}.rk-v{display:flex;align-items:flex-end;gap:4px;width:max-content;box-sizing:border-box;height:44px;padding:0 0 6px 8px;color:var(--ink);font:600 clamp(16px,5.4vw,23px)/1 var(--bc);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;--cu:#a3b4b7;--cu2:#7f9195;--luz:#c3d0d2;--bot:#3d4d50;--sue:#1f2a2c;--mus:#f0641e;--ace:#8a999e;--ace2:#5f6d72;--mad:#c99c62}:root[data-theme=dark] .rk-v{--cu:#6d8387;--cu2:#46585c;--luz:#8ea3a6;--bot:#34474c;--sue:#22343a;--mus:#ff8038;--ace:#8d9da2;--ace2:#5b6b70}.rk-v:has(+.hd){position:absolute;z-index:45;left:0;top:-14px}.rk-v svg{flex:none;width:86px;height:68px;margin:-30px 0 -6px;overflow:visible;pointer-events:none}@media(max-width:379px){.rk-v svg{width:74px;height:58px}}@media(max-width:339px){.rk-v{padding-left:0;gap:2px;font-size:15px}.rk-v svg{width:62px;height:49px}}@media(min-width:1000px){.rkf:has(.rk-v+.hd){padding-top:32px}.rk-v:has(+.hd){top:14px}}
 .rkf .hd,.rkf .r{display:grid;grid-template-columns:30px minmax(0,1fr) 78px 44px;align-items:center;gap:6px}
 .rkf .hd{font-size:12px;font-weight:600;color:var(--mut);font-style:italic;padding:0 8px 6px;letter-spacing:.04em}
 .rkf .hd span:nth-child(n+3),.rkf .r>span:nth-child(n+3){text-align:right}
@@ -389,9 +390,14 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 .xp .te small{margin-left:auto;font:15px var(--bt);color:var(--mut)}.xp .te[aria-busy=true]{opacity:.55}
 .xp .cuer{padding:2px 18px 20px;font:17px/1.55 var(--bt);color:var(--ink);text-wrap:pretty}
 .xp .cuer h4{margin:16px 0 3px;font:600 15px var(--bt);letter-spacing:0;text-transform:none;color:var(--mut)}.xp .cuer h4.oj{color:var(--kot)}.xp .cuer .src{margin:14px 0 0;font-size:14px}
-/* Un solo subrayado para la explicación y el temario: el trazo del rotulador, bajo las letras. */
+/* Claves de la explicación en el color de la respuesta, y en «Ojo» en coral; sin subrayar (Pedro, 1/1/2027). El temario sigue con el trazo bajo las letras. */
 :root{--ro:#ffe169}:root[data-theme=dark]{--ro:#8a6a00}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ro:#8a6a00}}
-:root:root :is(.te-h,.xp) mark{padding:0;border-radius:0;color:inherit;font-weight:inherit;box-shadow:none;background:linear-gradient(transparent 74%,var(--ro) 74%) no-repeat 0 0/100% 100%}:root:root .xp mark.k{background:none;font-weight:600}
+:root{--kv:var(--okt);--kr:var(--kot)}:root[data-theme=dark]{--kv:#6fe3a1;--kr:#ff9598}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--kv:#6fe3a1;--kr:#ff9598}}
+:root:root .xp mark{padding:0;border-radius:0;box-shadow:none;background:none;font-weight:600;color:var(--kv)}:root:root .xp .cuer h4.oj~mark{color:var(--kr)}:root:root .xp .cuer h4.oj~h4~mark{color:var(--kv)}:root:root .xp mark.k{color:inherit}:root:root .xp .cuer h4.oj~mark.k{color:var(--kr)}:root:root .xp .cuer h4.oj~h4~mark.k{color:inherit}
+/* La acertada y la fallada, ya respondidas, en el mismo verde y coral */
+#app#app :is(.tt-op,#ops).breve .op.okc{color:var(--kv)}#app#app :is(.tt-op,#ops).breve .op.koc{color:var(--kr)}#app#app :is(.tt-op,#ops).breve .op.okc .ol{background:var(--kv);color:var(--okb)}#app#app :is(.tt-op,#ops).breve .op.koc .ol{background:var(--kr);color:var(--kob)}
+:root:root .xp .cuer h4{color:var(--kv)}:root:root .xp .cuer h4.oj{color:var(--kr)}
+:root:root .te-h mark{padding:0;border-radius:0;color:inherit;font-weight:inherit;box-shadow:none;background:linear-gradient(transparent 74%,var(--ro) 74%) no-repeat 0 0/100% 100%}
 /* Ver en el temario */
 dialog.sus-d:focus{outline:0}
 dialog.sus-d:has(.te-h){overscroll-behavior:contain;padding:26px 24px max(30px,env(safe-area-inset-bottom));background:var(--surf)}
@@ -520,7 +526,7 @@ b.neg{color:var(--kot)}
 #maq button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .asc{flex:none;display:grid;place-items:center;background:#0f1515;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(143,201,203,.22)}.asc>*{display:block}
 .av{display:flex;align-items:center;gap:13px;margin:12px 0 0;padding:10px 14px 10px 10px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--sh1);font-size:15.5px;line-height:1.35;color:var(--ink);text-align:left}
-.av>div{flex:1;min-width:0;overflow-wrap:anywhere}.av small{display:block;color:var(--mut);font-size:14.5px}
+.av>div{flex:1;min-width:0;overflow-wrap:anywhere}.av small{display:block;color:var(--mut);font-size:14.5px}.av a{display:block;color:inherit;text-decoration:none}
 .av .lvis{flex:none;min-height:44px;padding:0 14px;margin:0;border:0;background:var(--nvacb);color:var(--nvac);font:600 15px var(--bt);border-radius:12px;box-shadow:none;cursor:pointer}
 /* Chulito y escudo: una línea dentro del texto que ya hay, sin recuadro ni hueco propio (Pedro, 26/12) */
 .chu{display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:bottom;color:var(--ink);font-weight:500}.chu>span{min-width:0;overflow-wrap:anywhere}.chu strong{font-weight:700}.chu svg{flex:none;width:1.25em;height:1.25em}#avq{display:contents}.qhead2 .meta{flex-wrap:wrap}.meta .chu{margin-left:6px}.chu.sola{display:flex;margin:0 0 12px;font-size:16px}
@@ -574,6 +580,9 @@ html:has(#app>.monkey-app:is([data-view="study"],[data-view="card"]) .mk-card-ar
 --br1:rgba(232,96,52,.50);--br2:rgba(47,111,115,.80);--br3:rgba(143,201,203,.30);--br4:rgba(176,48,40,.32);
 --mt:linear-gradient(100deg,#6c8c8d 0%,#eef8f8 9%,#8fc9cb 17%,#2f5556 27%,#f4fbfb 35%,#ffb486 41%,#6c8c8d 50%,#eef8f8 59%,#8fc9cb 67%,#2f5556 77%,#f4fbfb 85%,#ffb486 91%,#6c8c8d 100%)}
 body{position:relative;isolation:isolate}
+/* Nieve de Navidad: detrás de todo, no recibe toques (Pedro, 1/1/2027; borrar a partir del 7/1) */
+.nieve{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;--copo:#7fb3b8}.nieve i{position:absolute;top:-24px;background:var(--copo);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' fill='none' stroke='%23000' stroke-width='.9' stroke-linecap='round'%3E%3Cpath id='r' d='M0 0V-11M0-3.5L-2.6-5.8M0-3.5L2.6-5.8M0-6.5L-2.2-8.6M0-6.5L2.2-8.6M0-9L-1.2-10.4M0-9L1.2-10.4'/%3E%3Cuse href='%23r' transform='rotate(60)'/%3E%3Cuse href='%23r' transform='rotate(120)'/%3E%3Cuse href='%23r' transform='rotate(180)'/%3E%3Cuse href='%23r' transform='rotate(240)'/%3E%3Cuse href='%23r' transform='rotate(300)'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' fill='none' stroke='%23000' stroke-width='.9' stroke-linecap='round'%3E%3Cpath id='r' d='M0 0V-11M0-3.5L-2.6-5.8M0-3.5L2.6-5.8M0-6.5L-2.2-8.6M0-6.5L2.2-8.6M0-9L-1.2-10.4M0-9L1.2-10.4'/%3E%3Cuse href='%23r' transform='rotate(60)'/%3E%3Cuse href='%23r' transform='rotate(120)'/%3E%3Cuse href='%23r' transform='rotate(180)'/%3E%3Cuse href='%23r' transform='rotate(240)'/%3E%3Cuse href='%23r' transform='rotate(300)'/%3E%3C/svg%3E") center/contain no-repeat}.nieve i.p{-webkit-mask:none;mask:none;background:radial-gradient(closest-side,var(--copo) 45%,transparent)}
+:root[data-theme=dark] .nieve{--copo:#dcebee}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nieve{--copo:#dcebee}}
 body::before{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;/* «brasa» lo mueve un 2 %: sin margen se veía el borde */top:-160px;height:640px;pointer-events:none;filter:blur(40px);
 background:radial-gradient(min(420px,60vw) 230px at calc(50% - min(260px,30vw)) 45%,var(--br1),transparent 70%),radial-gradient(min(400px,58vw) 220px at calc(50% + min(240px,28vw)) 32%,var(--br2),transparent 72%),radial-gradient(min(460px,62vw) 240px at calc(50% + min(60px,8vw)) 72%,var(--br3),transparent 70%),radial-gradient(min(320px,46vw) 180px at calc(50% - min(380px,36vw)) 80%,var(--br4),transparent 70%);
 -webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent);animation:brasa 26s ease-in-out infinite;will-change:transform}
@@ -584,6 +593,8 @@ header .tabs,.terr-seg{border-radius:16px;padding:5px}
 header .tabs a[aria-current],.terr-seg button[aria-selected=true]{background:var(--gl-on);box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 -1px 0 rgba(0,0,0,.18)}
 .terr-seg button[aria-selected=true]{position:relative}
 .stat{border-radius:16px;padding:calc(12px*var(--k,1)) 8px calc(10px*var(--k,1))}
+#msc{position:sticky;bottom:8px;z-index:4;pointer-events:none;flex:none;height:calc(88px*var(--k,1) - 16px);margin-top:auto}
+@media(max-width:999px){#msc{margin-bottom:-18px;bottom:calc(70px + env(safe-area-inset-bottom))}}   /* las patas en la píldora, aunque Hoy no quepa entera (Pedro, 1/1) */
 #homeW .stats{margin-bottom:calc(18px*var(--k,1))}
 #homeW .racha{margin-bottom:calc(14px*var(--k,1))}
 #app:has(#homeW){padding-top:8px}#app:has(#homeW){padding-bottom:calc(var(--barra) + 16px)}
@@ -713,7 +724,7 @@ html.hv-on{overflow:hidden}
 /* Cambio de sección deslizando el dedo: la pantalla nueva entra desde el lado */
 @media(prefers-reduced-motion:reduce){body::before,.cd b,.tira .sig i{animation:none}}
 /* Hoy (13/12): «Tu nota» discreta bajo la tira; pie abajo en una línea (cuenta, tema y Privacidad; sin el botón del minijuego) */
-.minota{margin:calc(26px*var(--k,1)) 0 calc(16px*var(--k,1));font-size:13.5px;color:var(--mut)}
+.tiraw:has(+.minota){margin-bottom:0}.minota{margin:max(8px,calc(12px*var(--k,1))) 0 calc(16px*var(--k,1));font-size:13.5px;color:var(--mut)}
 .minota .mb{position:relative;isolation:isolate;height:2px;border-radius:1px;background:var(--line)}.minota .mb i{display:block;height:100%;background:linear-gradient(90deg,transparent,var(--nvac) 45%,color-mix(in srgb,var(--nvac) 50%,var(--ink)))}
 /* El corte: la brasa del ranking (.rkf .cut). «Corte 7,00» sale con el ratón, el dedo o el teclado; .fijo, siempre (la Comunidad no tiene corte en su ranking) */
 .minota .mb u{position:absolute;left:70%;top:-6px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:linear-gradient(transparent,#ffb486 50%,transparent),var(--cut)}
@@ -768,15 +779,7 @@ a.opn-a{display:inline-grid;place-items:center;padding:0 16px;text-decoration:no
 .hoy-l{margin:calc(24px*var(--k,1)) 0 calc(16px*var(--k,1));border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden}
 .hoy-l a{display:flex;align-items:center;gap:12px;min-height:52px;box-sizing:border-box;padding:8px 14px 8px 16px;color:var(--ink);font:500 17px/1.25 var(--bt);text-decoration:none}.hoy-l a+a{border-top:1px solid var(--line)}
 .hoy-l a>span:first-child{flex:1}.hoy-l small{flex:none;font:400 15px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}.hoy-l a>span small{display:block;margin-top:2px;font-size:14px;line-height:1.3}.hoy-l a>span:first-child{white-space:nowrap}.hoy-l a>span small{white-space:normal}@media(max-width:360px){.hoy-l a{font-size:16px}.hoy-l small{font-size:14px}}.hoy-l svg{flex:none;width:18px;height:18px;color:var(--mut)}
-.hoy-s{display:flex;align-items:center;gap:8px;min-height:44px;margin:calc(12px*var(--k,1)) auto 0;padding:0 14px;border:0;background:none;color:var(--mut);font:500 15px var(--bt);cursor:pointer}.hoy-s svg{width:19px;height:19px}
-#homeW:has(.hoy-v)>div{flex:1;display:flex;flex-direction:column}#homeW:has(.hoy-v) .pushbox{width:100%;box-sizing:border-box}#app:has(#homeW .start){padding-top:20px}
-.hoy-p{flex:1;display:flex;flex-direction:column}.hoy-v{position:relative;display:flex;align-items:flex-end;gap:12px;box-sizing:border-box;height:44px;margin:auto auto 0;padding:0 0 7px;color:var(--ink);font:600 23px/1 var(--bc);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;--cu:#a3b4b7;--cu2:#7f9195;--luz:#c3d0d2;--bot:#3d4d50;--sue:#1f2a2c;--mus:#f0641e;--ace:#8a999e;--ace2:#5f6d72;--mad:#c99c62}:root[data-theme=dark] .hoy-v{--cu:#6d8387;--cu2:#46585c;--luz:#8ea3a6;--bot:#34474c;--sue:#22343a;--mus:#ff8038;--ace:#8d9da2;--ace2:#5b6b70}
-.hoy-v svg{flex:none;width:86px;height:68px;margin:-24px 0 -7px;overflow:visible;pointer-events:none}
-.hoy-p.junto{flex:none;flex-direction:row;align-items:flex-end;justify-content:center;gap:4px;margin-top:auto;padding-top:calc(12px*var(--k,1))}.hoy-p.junto .hoy-s{width:44px;margin:0;padding:0;justify-content:center;font-size:0;gap:0}.hoy-p.junto .hoy-v{margin:0}#homeW:has(.mi-eq) .hoy-p{order:2}
-.justo .rp-k .pie,.justo .hoy-l a>span small,.sin-rp .rp-k,.bajo .hoy-n small,.corto .pushbox span:not(.pe){display:none}#app:has(.justo .start){padding-top:8px}@media(max-width:639px){.bajo .hoy-n a{min-height:46px;justify-content:center;padding-block:0}.bajo .hoy-n a .ic{height:46px}}
-@media(max-width:999px){.hoy-p{position:relative;top:18px}.hoy-p:not(.junto) .hoy-s{position:relative;top:-18px}}   /* el suelo es el borde del menú, 18 px por debajo de la portada */
-@media(min-width:1000px){.hoy-v::after{content:"";position:absolute;left:0;right:-10px;bottom:-1px;height:1px;background:var(--line)}}
-.sug .sus-nota{margin:10px 2px 14px}
+.hoy-s{display:flex;align-items:center;gap:8px;min-height:44px;margin:calc(12px*var(--k,1)) auto 0;padding:0 14px;border:0;background:none;color:var(--mut);font:500 15px var(--bt);cursor:pointer}.hoy-s svg{width:19px;height:19px}.sug .sus-nota{margin:10px 2px 14px}
 @media(hover:hover){.hoy-s:hover{color:var(--ink)}}
 @media(hover:hover){.hoy-l a:hover{background:var(--nvacb)}}.hoy-l a:active{background:var(--nvacb)}.hoy-l a:focus-visible{outline-offset:-3px;border-radius:16px}
 [data-viaja]{display:inline-block}
@@ -907,6 +910,10 @@ button.cara{position:relative;min-height:0;padding:0;margin:0;border:0;backgroun
 .pf-rot{margin:18px 0 6px 4px;font:600 13px var(--bt);color:var(--mut)}   /* como «Avisos» (.pf-et) */
 /* Suscripción encima de la demo de Test o de Monkey (22/12): ventana centrada en el ordenador; en el móvil, hoja desde abajo */
 .vuelve{display:inline-flex;align-items:center;gap:2px;flex:none;min-width:44px;min-height:44px;margin-left:-12px;padding:0 8px 0 4px;color:var(--ink);font:600 16px var(--bt);text-decoration:none;touch-action:manipulation}.vuelve svg{flex:none;margin:0 5px}.pan-cab{display:flex;align-items:center}.pan-cab h2{margin:0!important}.pan-cab{margin-bottom:10px}@media(max-width:600px){.pan>.pf-tema{clear:right}.pan>.pf-tema button{flex:1 1 auto;padding:0 2px;font-size:14px}}
+.pan-cifras{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0}.pan-cifras p{margin:0;padding:0 4px;text-align:center;font:500 13px/1.3 var(--bt);color:var(--mut)}.pan-cifras p+p{border-left:1px solid var(--line)}.pan-cifras b{display:block;margin-bottom:6px;font:300 44px/1 var(--bt);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}.pan-cifras i{font-style:normal;font-size:.5em;color:var(--mut)}
+#panOjo:empty{display:none}#panOjo>*{cursor:pointer}.paga{display:block;margin-top:2px;font:600 13px var(--bt);color:var(--nvac)}.paga.mal{color:var(--kot)}
+.pan-busca{display:block;width:100%;box-sizing:border-box;margin:8px 0 10px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surf);color:var(--ink);font:16px/1.4 var(--bt);resize:vertical}.pan details[data-p][hidden]{display:none}
+.pan .pan-mas{margin:0;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none}.pan .pan-mas>summary{min-height:52px;display:flex;align-items:center;font:600 16px var(--bt);cursor:pointer}
 .pan .plis>details:not([open]){content-visibility:auto;contain-intrinsic-size:auto 60px}
 /* Panel → Hacienda (23/12): cada fila se abre y explica la casilla */
 .pan .hac[hidden]{display:none}.hac-n{margin:18px 0 4px;font:16px/1.5 var(--bt);text-wrap:pretty}.hac-n span{color:var(--mut)}.hac-n b{display:block;margin:6px 0 10px;font:300 52px/1 var(--bt);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
@@ -920,7 +927,7 @@ dialog.sus-d .sus-x{position:absolute;top:8px;right:8px;width:44px;height:44px;m
 dialog.sus-d .pf-rot{margin-top:4px}
 dialog.sus-d.pag{width:min(1240px,calc(100% - 32px));padding:0;background:var(--surf);overflow:hidden}dialog.sus-d.pag .sus-x{z-index:2;top:auto;bottom:10px;right:10px}.pg-v{overflow:auto;max-height:calc(100dvh - 120px);background:#fff;outline-offset:-3px}.pg-h{position:relative;overflow:hidden;aspect-ratio:3/2}.pg-h img{position:absolute;max-width:none}dialog.sus-d.pag.col{width:min(800px,calc(100% - 32px))}.pg-h i{position:absolute;border-radius:4px;background:#ffe25c;mix-blend-mode:multiply;pointer-events:none}.pg-h i.s{background:#fff4bf}.pg-h.alto{max-width:900px;margin:auto}.pg-p{display:flex;align-items:center;gap:4px;min-height:64px;box-sizing:border-box;padding:10px 58px 10px 20px}.pg-p p{flex:1;min-width:0;margin:0;font:15px/1.35 var(--bt);color:var(--mut)}.pg-p b{display:block;font-weight:600;color:var(--ink)}.pg-p button{flex:none;min-height:44px;padding:0 10px;border:0;background:none;color:var(--nvac);font:600 15px var(--bt);box-shadow:none;cursor:pointer}
 @media(max-width:860px){.pg-h{width:max(100%,calc(var(--w,1)*206vw))}.pg-h.alto{width:max(100%,calc(var(--w,1)*150vw))}.pg-v{max-height:min(145vw,calc(100dvh - 130px))}}
-@media(max-width:600px){dialog.sus-d{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+@media(max-width:600px){dialog.sus-d{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom))}dialog.sus-d:is(.pag,.pag.col){width:100%}}
 /* Suscripción con las mismas medidas que Día/Noche y los botones del Perfil (Pedro, 22/12: «armonizar todo este apartado») */
 .sus-seg{display:flex;gap:2px;padding:4px;margin-bottom:12px;border-radius:14px;background:var(--card)}
 .sus-seg button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:var(--mut);font:600 15px var(--bt)}
@@ -937,7 +944,7 @@ dialog.sus-d.pag{width:min(1240px,calc(100% - 32px));padding:0;background:var(--
 .sus-chk input{flex:none;width:19px;height:19px;margin:2px 0 0}
 .sus-chk a{color:var(--nvac);text-underline-offset:2px}
 .sus-va{display:block;width:100%;min-height:48px;border:0;border-radius:11px;background:var(--nvac);color:var(--bg);font:600 16.5px var(--bt);box-shadow:var(--sh1);cursor:pointer}
-.sus-va:disabled{opacity:.45;cursor:default}#susRes{margin-top:14px}#susRes.quita{background:none;color:var(--nvac);border:1px solid var(--line);box-shadow:none}
+.sus-va:disabled{opacity:.45;cursor:default}:is(#susRes,#susEnt){margin-top:14px}#susRes.quita{background:none;color:var(--nvac);border:1px solid var(--line);box-shadow:none}
 .sus-nota{margin:14px 0 0;font:14.5px/1.5 var(--bt);color:var(--mut)}.sus-nota a{color:var(--nvac)}
 .sus-seguro{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px 0 12px;font:13px var(--bt);color:var(--mut)}
 .sus-act{padding-bottom:0;margin-bottom:12px}
@@ -945,13 +952,13 @@ dialog.sus-d.pag{width:min(1240px,calc(100% - 32px));padding:0;background:var(--
 .sus-pill{padding:3px 9px;border-radius:999px;background:var(--okb);color:var(--okt);font:600 12px var(--bt)}.sus-pill.debe{background:var(--wab);color:var(--wat)}
 .sus-ren{margin:6px 0 12px;font:14.5px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}
 .sus-fil{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 14.5px var(--bt);text-align:left}
-.sus-fil.rojo{color:var(--kot)}.sus-fil>span[aria-hidden]{color:var(--mut);font-size:20px}
+.sus-fil.rojo{color:var(--kot)}#susMas{min-height:60px}#masNo{justify-content:center;margin-top:14px;color:var(--mut)}.sus-ficha:has(#masNo){padding-bottom:0}.sus-fil>span[aria-hidden]{color:var(--mut);font-size:20px}
 /* Desistir: hay que mantenerlo pulsado (Pedro, 22/12); el fondo y el anillo se llenan de rojo mientras tanto; si se suelta antes, se vacían y el botón da un toque (24/12) */
 #susDes{position:relative;isolation:isolate;gap:12px;margin:0 -18px;width:calc(100% + 36px);padding:12px 18px;min-height:60px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:0 0 13px 13px}
 #susDes::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--kol) 30%,var(--surf));transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 #susDes.carga::before{transform:scaleX(1);transition:transform 1.5s linear}#susDes.hecho::before{transform:none;transition:none}
 #susDes:is(.carga,.hecho) :is(small,.sus-mp){color:inherit}
-#susDes small{display:block;margin-top:2px;color:var(--mut);font:400 13px/1.35 var(--bt)}
+:is(#susDes,#susMas) small{display:block;margin-top:2px;color:var(--mut);font:400 13px/1.35 var(--bt)}
 #susDes .sus-mp{display:flex;align-items:center;gap:8px;flex:none;color:var(--mut);font:500 13px var(--bt)}.sus-mp span{min-width:96px;text-align:right}
 .sus-mp svg{width:24px;height:24px;order:1;fill:none;stroke:var(--line);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.sus-mp .a,.sus-mp path{stroke:var(--kol);stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.sus-mp .a{transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .35s cubic-bezier(.2,.8,.3,1),opacity 0s .3s}
 #susDes.carga .a{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 1.5s linear}#susDes.hecho :is(.a,path){stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .25s ease-out}
@@ -1117,6 +1124,15 @@ const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWit
 <script src="cuenta.js?v=1"></script>
 <script src="cartas.js?v=1"></script>
 <script src="brasas.js?v=1"></script>
+<script>/* Copos en las pestañas principales hasta Reyes; al estudiar, no */
+(function(){if(new Date()>=new Date(2027,0,7)||matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate)return;
+let c=null;const azar=(a,b)=>a+Math.random()*(b-a),crea=()=>{const d=document.createElement('div');d.className='nieve';d.setAttribute('aria-hidden','true');
+for(let n=0;n<42;n++){const f=document.createElement('i'),punto=n%6>0,z=Math.random(),t=punto?3+z*6:13+z*9,v=azar(10,26),fase=azar(0,6.3),g=punto?0:azar(-90,90),ms=punto?34000-z*14000:26000-z*8000;if(punto)f.className='p';
+f.style.cssText=`left:${azar(0,100)}%;width:${t}px;height:${t}px;opacity:${.3+z*.5}`;d.append(f);
+f.animate(Array.from({length:25},(_,k)=>({transform:`translate(${Math.sin(fase+k/24*12.566)*v}px,${k*4.5}vh) rotate(${k*g/24}deg)`})),{duration:ms,delay:-azar(0,ms),iterations:Infinity})}return d},
+estudia=()=>{try{if(run&&run.mode!=='suelta')return true}catch(e){}return document.body.classList.contains('tt-r')||!!document.querySelector('#app .tt-q,#app .monkey-app:is([data-view="study"],[data-view="card"],[data-view="editor"])')},
+pon=()=>{const si=/^(#((bcm\/)?(hoy|test|ranking|comunidad)|inicio|tarjetas|perfil|bcm\/(monkey|psico))?)?$/.test(location.hash)&&!estudia();if(si&&!c)document.body.append(c=crea());else if(!si&&c){c.remove();c=null}};
+addEventListener('hashchange',pon);new MutationObserver(pon).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-view']});pon()})();</script>
 <script src="viaje.js?v=1"></script>
 <script src="progreso.js?v=1"></script>
 <script src="banco.js?v=1"></script>
@@ -1307,7 +1323,7 @@ async function traeSuelto(){const f=traeSuelto;if(f.va)return;f.va=true;f.mal=fa
   try{const r=await apiFetch('/dia/invitado',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();f.nada=!d.nuevo;if(invitado())ponNuevo(d.nuevo)}catch(e){f.mal=true}
   f.va=false;if(invitado()&&!run&&enInicio())render()}
 // Entrar en un perfil que ya existía: lo respondido sin cuenta no se mezcla con lo suyo. Al conseguirlo se recarga, para que no quede nada del invitado en pantalla.
-async function entraEnSuyo(f){const inv=nuevoAqui(),mio=S;if(inv)S=VACIO();const r=await f();if(!inv)return r;if(r){S=mio;return r}
+async function entraEnSuyo(f){const inv=nuevoAqui(),mio=S;if(inv)S=VACIO();entraEnSuyo.va=inv;const r=await f();if(!inv)return r;if(r){entraEnSuyo.va=false;S=mio;return r}
   lsSet('nuevo','');lsSet('bcm-inv','');save();if(!vuelveA())window.history.replaceState(null,'',location.pathname);location.reload();return new Promise(()=>{})}
 // Los navegadores de dentro de otras aplicaciones: Google no deja entrar desde ellos.
 const EN_APP=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
@@ -1317,7 +1333,7 @@ function salDeApp(){const c=location.hash==='#equipo'&&eqLee('eq-c')?.c,rc=locat
   hoja('Abrir en el navegador',el=>{el.innerHTML=`<h3 class="inv-t">Ábrelo en tu navegador para entrar</h3><p class="inv-p">Google no deja entrar desde dentro de otra aplicación. En el menú de arriba, elige «Abrir en el navegador».</p><p class="inv-p">Si no te sale, copia el enlace y pégalo en Chrome o Safari.</p><button type="button" class="sus-va">Copiar enlace</button>`;
     const b=el.querySelector('.sus-va');b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Enlace copiado'}catch(e){b.textContent=url}}})}
 async function pulsaGoogle(b,mal){if(EN_APP)return salDeApp();b.classList.add('va');b.disabled=true;const r=await entraEnSuyo(()=>CUENTA.entrarConGoogle());b.classList.remove('va');b.disabled=false;
-  if(r==='nuevo')return askName('google');if(r==='cancel')return;if(r)return mal(r);
+  if(r==='nuevo'){const d=document.querySelector('dialog.sus-d[open]');if(d){d.close();window.history.replaceState(null,'','#perfil');render()}return askName('google')}if(r==='cancel')return;if(r)return mal(r);
   go(vuelveA()||oposicion().inicio.slice(1));render()}
 const GARANTIA='<p class="iv-g">Es gratis. No vemos tu contraseña y tu correo no se enseña a nadie.</p>',botonGoogle=(t='Entrar con Google')=>`<button type="button" class="btn gbtn" id="gIn">${GICO}<span>${t}</span></button>`;
 // Lo que ve sin cuenta quien ya no tiene más por hacer. Hechas las 12, que mañana hay otras y hace falta cuenta (Pedro, 26/12); en domingo no hay, así que se dice el lunes.
@@ -1376,7 +1392,7 @@ let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{traeHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(siguePlanes).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{traeHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1437,7 +1453,7 @@ function pushBox(){
   if(st==='ask')return `<div class="pushbox"><div><b>Activa los avisos</b><span id="pe" class="pe"></span></div><button class="btn" id="bPush">Activar</button>${x}</div>`;
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div>${x}</div>`;
 }
-function bindPush(){const br=document.getElementById('bRes');if(br)br.onclick=()=>{const p=lsGet('reserva').split('|')[1];abreSus(p,()=>{lsSet('reserva','');if(!run)render()})};const bd=document.getElementById('bDebe');if(bd)bd.onclick=()=>abreSus('ambos',()=>{if(!run)render()});bindInst();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
+function bindPush(){const bp=document.getElementById('bPlazo');if(bp)bp.onclick=()=>{lsSet('plazo',PLAZO_BCM[1]);if(!run)render()};const br=document.getElementById('bRes');if(br)br.onclick=()=>{const p=lsGet('reserva').split('|')[1];abreSus(p,()=>{lsSet('reserva','');if(!run)render()})};const bd=document.getElementById('bDebe');if(bd)bd.onclick=()=>abreSus('ambos',()=>{if(!run)render()});bindInst();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
 // Antes de borrar lo de este navegador se sube a la cuenta. Sin conexión, Firebase ni contesta ni falla: a los 8 s se pregunta.
 async function logout(b){
   if(lsGet('key')){b.disabled=true;b.textContent='Guardando…';clearTimeout(cloudT);cloudT=null;
@@ -1920,7 +1936,7 @@ function opoTransicion(nombre,cambia){
 // Un marcador antiguo de Madrid sigue abriendo Madrid; uno de Toledo abre Toledo; uno de Asturias, Asturias.
 function syncOpoFromHash(h){
   const tol=opoDeHash(h);
-  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='racha'||h==='viga'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='desempate'||h==='practica'||h==='pregunta';
+  const madrid=h===''||h==='inicio'||h==='hoy'||h==='tarjetas'||h==='ranking'||h==='comunidad'||h==='test'||h==='open'||h==='equipo'||h==='racha'||h==='viga'||h==='cambios'||h==='manuales'||h==='admin'||h==='hacienda'||h==='desempate'||h==='practica'||h==='pregunta'||h==='fallos';
   const want=tol?tol:madrid?'madrid':OPOID;
   if(want!==OPOID){OPOID=want;try{localStorage.setItem(LS+'-'+OPO_KEY,want)}catch(e){}resetMonkey()}
 }
@@ -2008,12 +2024,14 @@ function toledoTerritorio(){
   pre.mod.then(m=>m.mount(el,{usuario:NAME,volver:()=>setOpo('madrid'),nube,paquete:pre.buf,esperarNube:fsListo}))
     .catch(e=>{window.TERR_PRE=null;el.innerHTML='<p class="empty" role="alert">No se ha podido abrir Territorio: '+esc(e&&e.message||e)+'. Recarga la página e inténtalo de nuevo.</p>'});
 }
+const correoA=asunto=>`<a href="mailto:hola@mefollolaviga.es?subject=${encodeURIComponent(asunto)}" style="color:inherit">hola@mefollolaviga.es</a>`;
 function render(){
   if(seMuda())return;
-  if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}
+  if(BLOQ){app.innerHTML='<div class="bloq"><h2>Acceso desactivado</h2><p>El administrador ha desactivado tu acceso a la web. Si crees que es un error, escríbenos a '+correoA('Acceso desactivado')+' con tu nombre de perfil.</p></div>';document.querySelectorAll('nav,header nav,#tabs').forEach(n=>n.style.display='none');return}
   const h=location.hash.slice(1);
   syncOpoFromHash(h);
   syncHeader();
+  if(h==='protege'){lsSet('prot-luego','');go(oposicion().inicio.slice(1));return}   // desde el aviso al móvil (scripts/aviso-proteger.mjs): Hoy, con la ventana
   if(h==='equipo'){equipoPantalla();return}
   if(h==='racha'){rachaPantalla();return}
   if(h==='viga'){vigaPantalla();paintTabs();return}
@@ -2022,7 +2040,7 @@ function render(){
     if(enInicio()&&sinElegir()){portadaOpo();paintTabs();return}
     if(OPOID==='bcm'){bcmRender(h);paintTabs();return}
     if(h==='tarjetas')monkeyVer();else if(h==='test')test();else if(h==='duelo')duelo();else if(h.startsWith('repaso'))repaso();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='pregunta')preguntaSuelta();else home();paintTabs();return}
-  if(OPOID==='madrid'&&FS&&FS.A&&!FS.prot&&protObligado()){protPantalla();return}
+  if(sinProt()&&protObligado()){protPantalla();return}
   if(h==='perfil'){stopRanking();RK.vista=0;if(DSPJ)dspStop();perfil();paintTabs();return}
   if(OPOID==='toledo'){pintaLlama();toledoRender(h);return}
   if(OPOID==='asturias'){pintaLlama();asturiasRender(h);return}
@@ -2030,7 +2048,7 @@ function render(){
   if(!h.startsWith('ranking'))RK.vista=0;
   if(h!=='ranking')stopRanking();
   if(h!=='desempate'&&h!=='practica'&&DSPJ)dspStop();
-  if(h==='hoy'||h==='inicio'||!h)home();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='duelo')duelo();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='hacienda')hacienda();else if(h==='desempate')desempate();else if(h==='practica')practica();else if(h==='pregunta')preguntaSuelta();else home();
+  if(h==='hoy'||h==='inicio'||!h)home();else if(h==='tarjetas')monkeyVer();else if(h.startsWith('repaso'))repaso();else if(h==='fallos')cazaFallos();else if(h==='duelo')duelo();else if(h==='ranking')ranking();else if(h==='comunidad')comunidad();else if(h==='test')test();else if(h==='cambios'||h==='manuales')paginaTemario();else if(h==='admin')admin();else if(h==='hacienda')hacienda();else if(h==='desempate')desempate();else if(h==='practica')practica();else if(h==='pregunta')preguntaSuelta();else home();
   traeNotas();paintTabs();pintaLlama();if(h!=='hacienda'&&h!=='admin'&&h!=='desempate'&&h!=='practica'&&needTirada()&&h!=='test'&&h!=='pregunta'&&h!=='duelo'&&!document.querySelector('dialog.prot[open]'))showMaquina()
 }
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
@@ -2187,10 +2205,14 @@ function comIcons(tipos){const c=comCount(),g=tipos.filter(t=>c[t]>0).map(t=>com
 function bindIcons(fn){document.querySelectorAll('#cw .com-b').forEach(s=>s.onclick=()=>fn(s.dataset.t))}
 const chuFila=()=>{const n=PIDT()?comCount().chu:0;return n?`<div class="cw" id="hcw">${comBoton('chu',`${n} Chulito${n>1?'s':''} por lanzar`)}</div>`:''},ataChu=()=>{const b=document.querySelector('#hcw .com-b');if(b)b.onclick=elegirVictima};
 // luego: mientras Hoy pregunta cómo se va a competir en el Open, los avisos y la instalación esperan (Pedro, 26/12). Lo demás sale siempre.
+// Plazo para echar la solicitud de la Comunidad (Pedro, 1/1/2027): Orden 2787/2026, del 31/12/2026 al 29/1/2027 inclusive según comunidad.madrid. Se va al decir que ya está, o al acabar.
+const PLAZO_BCM=['2026-12-31','2027-01-29'],plazoHtml=()=>{const {key}=madrid(),[de,a]=PLAZO_BCM,d=Math.round((parse(a)-parse(key))/864e5);if(OPOID!=='bcm'||key<de||key>a||lsGet('plazo')===a)return '';
+  return `<div class="av" style="padding-left:16px"><div><a href="https://www.comunidad.madrid/empleo/bomberos-bombero-especialista-c1-27872026" target="_blank" rel="noopener" aria-label="Echa la solicitud, en la web oficial">Echa la solicitud&nbsp;<span aria-hidden="true">›</span><small>${!d?'Hoy acaba el plazo':d===1?'El plazo acaba mañana':d<8?`Quedan ${d} días`:'Hasta el 29 de enero'}</small></a></div><button type="button" class="lvis" id="bPlazo">Ya la he echado</button></div>`};
 function avisoUnico(luego){
-  if(!PID)return pushBox();
+  if(!PID)return plazoHtml()||pushBox();
   const debe=impagoHasta();if(debe)return `<div class="av" style="padding-left:16px"><div>No hemos podido cobrar tu suscripción<small>${debe>Date.now()?`Cambia la tarjeta antes del ${new Date(debe).toLocaleDateString('es-ES',{day:'numeric',month:'long'})}`:'Cambia la tarjeta para volver a entrar'}</small></div><button type="button" class="lvis" id="bDebe">Cambiar</button></div>`;
   if(susAbierta()&&!esAdmin()&&lsGet('reserva').split('|')[0]===PID)return '<div class="av" style="padding-left:16px"><div>Ya puedes contratar<small>Nos pediste que te avisáramos</small></div><button type="button" class="lvis" id="bRes">Ver planes</button></div>';
+  const plazo=plazoHtml();if(plazo)return plazo;
   if(luego)return '';
   return pasosHtml()||instBox()||pushBox();
 }
@@ -2200,20 +2222,21 @@ function pasosHtml(){if(OPOID!=='madrid'||!suNuevo()||testSi())return '';const T
   if(!demo)return fila('Prueba 20 preguntas','En Test. Uno de tus fallos vuelve mañana','#test');if(av)return av;
   return fila(`${mayus(sigDia().t)} a las 9:00`,T[1]==='1'?'Una pregunta nueva y uno de tus fallos de hoy':'Tu primera pregunta nueva')}
 // Desde el 16/1/2027, un perfil sin proteger con Google no puede seguir (Pedro, 18/12: «Jueves 15 de enero» como último día). Las pruebas cambian la fecha con window.__PROT_HASTA.
-const GICO='<svg class="gico" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',PROT_HASTA='2027-01-16',protObligado=()=>madrid().key>=(window.__PROT_HASTA||PROT_HASTA);
+const GICO='<svg class="gico" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',PROT_HASTA='2027-01-16',protHasta=()=>window.__PROT_HASTA||PROT_HASTA,protObligado=()=>madrid().key>=protHasta(),sinProt=()=>(OPOID==='madrid'||OPOID==='bcm')&&!!FS&&!!FS.A&&!FS.prot;
 function protPantalla(){homeBtn.hidden=true;
   app.innerHTML=`<div class="mode" style="max-width:420px;margin:24px auto"><h2>Protege tu perfil</h2><p>Desde el 16 de enero, para seguir hace falta entrar con Google. Conservas todo tu progreso y tu puesto en el ranking.</p>
   <button type="button" class="btn gbtn" id="gProt">${GICO}<span>Proteger con Google</span></button><p class="pe" id="pre" role="status"></p>
   <button type="button" class="btn sec" id="pSal" style="width:100%;margin-top:6px">Cerrar sesión</button></div>`;
   const b=document.getElementById('gProt');b.onclick=async()=>{b.disabled=true;const r=await CUENTA.proteger();b.disabled=false;if(r==='cancel')return;if(r){document.getElementById('pre').textContent=r;return}render()};
   document.getElementById('pSal').onclick=e=>logout(e.currentTarget)}
-// Hasta esa fecha, una ventana al llegar a la portada (Pedro, 23/12: que no ocupe sitio en Hoy). Cerrarla de cualquier forma la aparta 2 días. Nunca sobre otra cosa abierta.
+// Hasta esa fecha, una ventana al llegar a la portada (Pedro, 23/12: que no ocupe sitio en Hoy). Cerrarla de cualquier forma la aparta 2 días; la última semana, hasta el día siguiente (1/1/2027), y dice lo que queda. Nunca sobre otra cosa abierta.
 function protVentana(){
-  if(!FS||!FS.A||FS.prot||OPOID!=='madrid'||Date.now()-(+lsGet('prot-luego')||0)<2*864e5||document.querySelector('.modal,.maq-ov,.vbox,.fiesta,.hv,dialog[open]'))return;
+  const quedan=Math.round((parse(protHasta())-parse(madrid().key))/864e5);   // 1: hoy es el último día
+  if(!sinProt()||Date.now()-(+lsGet('prot-luego')||0)<(quedan<=7?20*36e5:2*864e5)||document.querySelector('.modal,.maq-ov,.vbox,.fiesta,.hv,dialog[open]'))return;
   hoja('Protege tu perfil',(el,d)=>{d.classList.add('prot');
-    el.innerHTML=`<h3 class="inv-t">Protege tu perfil</h3><p class="inv-p">Desde el 16 de enero, para seguir hace falta entrar con Google. Conservas todo tu progreso y tu puesto en el ranking.</p><p class="pe" role="alert"></p><button type="button" class="sus-va prot-va" id="bProt">${GICO}Proteger con Google</button><button type="button" class="hoy-s" id="bProtNo">Ahora no</button>`;
+    el.innerHTML=`<h3 class="inv-t">${quedan>7?'Protege tu perfil':quedan===1?'Hoy es el último día para proteger tu perfil':quedan===2?'Mañana es el último día para proteger tu perfil':`Quedan ${quedan} días para proteger tu perfil`}</h3><p class="inv-p">Desde el 16 de enero, para seguir hace falta entrar con Google. Conservas todo tu progreso y tu puesto en el ranking.</p><p class="pe" role="alert"></p><button type="button" class="sus-va prot-va" id="bProt">${GICO}Proteger con Google</button><button type="button" class="hoy-s" id="bProtNo">Ahora no</button>`;
     el.querySelector('#bProtNo').onclick=()=>d.close();
-    const b=el.querySelector('#bProt');b.onclick=async()=>{b.disabled=true;const r=await CUENTA.proteger();b.disabled=false;if(r==='cancel')return;if(r){el.querySelector('.pe').textContent=r;return}d.close()}},()=>{lsSet('prot-luego',String(Date.now()));if(!run)render()})}
+    const b=el.querySelector('#bProt');b.onclick=async()=>{b.disabled=true;const r=await CUENTA.proteger();b.disabled=false;if(r==='cancel')return;if(r){el.querySelector('.pe').textContent=r;return}d.close()}},()=>{lsSet('prot-luego',String(Date.now()));if(!run)render();if(OPOID==='bcm')bcmTirada()})}
 // ===== Racha: días seguidos contestando las 12 (solo la ve cada uno) =====
 const diaHecho=k=>Dia.diaHecho(S.daily[k],FIXED[k]);
 const racha=hoy=>Dia.racha(hoy,{cuenta:hasDay,hecho:diaHecho});
@@ -2400,11 +2423,12 @@ async function dspFinal(m){const d=S.des[m];
 // Sugerencias y errores (Pedro, 23/12): cualquiera escribe desde la portada y le llega al dueño en «Mis notas» (servidor/src/notas.js).
 const SUGERIR='<button type="button" class="hoy-s" id="bSug"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5Z"/></svg>Sugerencias y errores</button>';
 let sugTexto='';   // lo escrito sigue ahí si se cierra sin querer o falla el envío
-function sugerir(){hoja('Sugerencias y errores',(el,d)=>{
-  el.innerHTML='<h3 class="pf-rot">Sugerencias y errores</h3><form class="sug"><textarea rows="5" maxlength="2000" required aria-label="Qué falla o qué mejorarías" placeholder="Qué falla o qué mejorarías"></textarea><p class="sus-nota">Se envía con tu nombre al administrador.</p><button class="sus-va">Enviar</button></form>';
+// ref: la pregunta de la que se avisa; como manejador de un botón llega el evento y no cuenta.
+function sugerir(ref){const de=typeof ref==='string'?ref:'',titulo=de?'Avisar de un error':'Sugerencias y errores',pide=de?'Qué está mal':'Qué falla o qué mejorarías';hoja(titulo,(el,d)=>{
+  el.innerHTML='<h3 class="pf-rot">${titulo}</h3><form class="sug"><textarea rows="5" maxlength="2000" required aria-label="${pide}" placeholder="${pide}"></textarea><p class="sus-nota">Se envía con tu nombre al administrador.</p><button class="sus-va">Enviar</button></form>';
   const f=el.querySelector('form'),a=f.querySelector('textarea'),b=f.querySelector('button');a.value=sugTexto;a.oninput=()=>{sugTexto=a.value};a.focus();
   f.onsubmit=async e=>{e.preventDefault();const texto=a.value.trim();if(!texto||b.disabled)return;b.disabled=true;b.textContent='Enviando…';
-    try{await servidorApi('/sugerencia',{texto,ctx:`Versión ${APPV} · ${innerWidth}×${innerHeight} · ${navigator.userAgent}`},'No se ha podido enviar. Inténtalo de nuevo.');sugTexto='';d.close();aviso('Enviado. ¡Gracias!',true)}
+    try{await servidorApi('/sugerencia',{texto,ctx:`${de?de+' · ':''}Versión ${APPV} · ${innerWidth}×${innerHeight} · ${navigator.userAgent}`},'No se ha podido enviar. Inténtalo de nuevo.');sugTexto='';d.close();aviso('Enviado. ¡Gracias!',true)}
     catch(x){b.disabled=false;b.textContent='Enviar';const n=f.querySelector('.sus-nota');n.setAttribute('role','alert');n.textContent=x.message}}})}
 // Tu nota (17/12): con la cuenta del ranking (netas sobre las preguntas ya abiertas de la semana), para que el corte coincida.
 function notaHtml(w,max,fijo){if(!(w&&w.resp)||!max)return '';const v=Math.max(0,w.neta)/max*10,es=x=>x.toFixed(2).replace('.',',');return `<div class="minota${fijo?' fijo':''}"><div class="mb"><i style="width:${Math.min(100,v*10)}%"></i><u tabindex="0" role="img" aria-label="Corte ${es(7)}"></u><span class="c" aria-hidden="true">Corte<b>${es(7)}</b></span></div><p>Tu nota de la semana<b>${es(v)}</b></p></div>`}
@@ -2418,8 +2442,8 @@ function home(){
   if(p||sinBajar()){
     if(!alDia&&navigator.onLine){alDiaT??=setTimeout(yaAlDia,4000);if(!app.querySelector('.esq[data-k=hoy]'))app.innerHTML=esq('Cargando preguntas…','hoy');return}
     const {key,hour}=madrid(),n=hrs(key).filter(x=>abre(x)<=hour&&!(S.daily[key]||{})[x]).length;
-    app.innerHTML=`<div id="homeW" style="display:flex;flex-direction:column"><div><div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}${chuHoy()&&'<br>'+chuHoy()}</p>
-      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div>${chuFila()}<div class="hoy-l">${repasoFila()}</div>${avisoUnico()}${vigaPie()}</div></div>`;ataViga();encajarHome();bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
+    app.innerHTML=`<div class="start"><p>Tienes <b>${n} pregunta${n>1?'s':''}</b> pendiente${n>1?'s':''}${chuHoy()&&'<br>'+chuHoy()}</p>
+      <button class="go go2" id="bGo"${irPendiente.va?' disabled':''}>${irPendiente.va?'Cargando…':'Comenzar'}</button></div>${chuFila()}<div class="hoy-l">${repasoFila()}</div>${avisoUnico()}${SUGERIR}`;bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
     document.getElementById('bGo').onclick=irPendiente;protVentana();return}
   const {key,hour}=madrid(),sun=descansa(key),nxt=HOURS.find(x=>x>hour);
   const vals=Object.values(S.stats),ok=vals.reduce((a,s)=>a+s.ok,0),ko=vals.reduce((a,s)=>a+s.ko,0);
@@ -2431,21 +2455,53 @@ function home(){
   <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}</div>
   <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
-  <div id="avs">${avisoUnico(eligeModo())}</div>${vigaPie()}</div>
+  <div id="avs">${avisoUnico(eligeModo())}</div>${SUGERIR}</div>${aPrueba()&&CON_MASCOTA?'<div id="msc"></div>':''}
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
   bindTira();bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
   ataModo();miraModo();miraRacha();diLanzado();ataVispera();
-  pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();ataViga();
+  pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();if(aPrueba()&&CON_MASCOTA)ponMascota();
   encajarHome();protVentana();
 }
+// La mascota (1/1/2027), a prueba: solo la ve Pedro, con la rana, y en su Hoy ocupa el sitio de la moneda del equipo. El resto, igual que antes.
+// Con false no hay mascota y la moneda de equipo sale como a los demás (Pedro, 1/1).
+const CON_MASCOTA=false;
+function aPrueba(){const p=PID||lsGet('pid');return OPOID==='madrid'&&!!p&&(lsGet('adm-si')||'').endsWith('|'+p)}
+let MSC=null;
+async function ponMascota(){try{if(!MSC)MSC=Promise.all([import('./mascota.js?v='+APPV),import('./mascota-datos.js?v='+APPV),import('./mascota-habla.js?v='+APPV)]).then(([{mascota,entra,marcas},{datos,claveErrata,PRUEBAS},habla])=>{MSCH=habla;MSCD={datos,claveErrata,pideMarcas:(m,g)=>marcas(PRUEBAS,m,g)};let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
+    const sorteo=[.99];/* a Pedro, que es quien la prueba, le toca legendaria (1/1); al abrirla a todos, fuera */
+    const guarda=x=>mscPon('bm-mascota',x);m=m?.al?m:{...entra(null,'',()=>sorteo.pop()??Math.random()).m,d:1,al:1};/* huevo nuevo; sin al, es el de la rana fija */
+    if(!m.n){const L=habla.nombres(m.a);m={...m,n:L[Math.floor(Math.random()*L.length)]};guarda(m)}
+    return mascota({m,toque:habla.toque(m.a),abierta:()=>hablaMascota(),img:'img/mascota/',datos:datosMascota,guarda})});
+  const p=await MSC,e=document.getElementById('msc');if(e&&!e.firstChild){p.pon(e);setTimeout(hablaMascota,900)}}catch(e){MSC=null;console.error(e)}}
+// Lo que vigila su animal, cada uno lo suyo (mascota-datos.js). El botón de la ficha pone preguntas o tarjetas, lleva a una pantalla o pide las marcas.
+let MSCD=null,MSCH=null,LOTE=null;
+// Habla si hay novedad desde la última vez (mascota-habla.js).
+async function hablaMascota(){try{const p=await MSC,m=p.estado();if(m.abierto!==3||m.mudo||!p.nacido()||!document.getElementById('msc'))return;
+  const d=await datosMascota(m.a,true),{temaDe}=await import('./test-reglas.js?v='+APPV),r=MSCH.novedad(m.a,{visto:mscLee('bm-mascota-visto'),S,byId,nombre:temaDe,n:m.n,d});
+  if(r&&document.getElementById('msc')){mscPon('bm-mascota-visto',r.visto);p.di(r.texto,r.boton,d.hacer)}}catch(e){console.warn('[mascota]',e)}}
+const porCazar=()=>S.fallos.map(byId).filter(q=>q&&!Dia.sinSolucion(q));
+const mscLee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},mscPon=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const enPlazo=p=>Promise.race([p,new Promise((ok,mal)=>setTimeout(()=>mal(new Error('tarda')),4000))]);
+async function datosMascota(a,sinMarcar){
+  let test={},cartas=null;
+  const {TEMAS,EN_ESPERA,temaDe}=await import('./test-reglas.js?v='+APPV);   // los temas del examen, con el nombre que les da Test
+  if(['sable','oso','tejon','golem','dragon'].includes(a))try{test=(await enPlazo(testApi(''))).temas||{}}catch(e){try{test=JSON.parse(lsGet('test-'+PID)).d.temas||{}}catch(x){}}
+  if(a==='hercules'||a==='cocodrilo')try{cartas=await (await import('./monkey/main.js?v='+APPV)).mascotaCartas()}catch(e){console.warn('[mascota]',e)}
+  const d=MSCD.datos(a,{S,byId,temas:TEMAS.filter(t=>!EN_ESPERA.includes(t)),nombre:temaDe,porCazar:porCazar(),erratas:LAB.err,vistasErr:mscLee('bm-erratas-vistas')||[],test,fechasTest:mscLee('bm-test-fechas')||{},cartas,marcas:mscLee('bm-marcas'),ritmo:mscLee('bm-raptor'),hoy:madrid().key});
+  if(a==='buho'&&!sinMarcar)mscPon('bm-erratas-vistas',LAB.err.map(MSCD.claveErrata));   // al abrir la ficha quedan vistas
+  if(d.ids)d.hacer=()=>{LOTE={ids:d.ids,crono:d.crono};go('fallos')};
+  else if(d.cartas)d.hacer=()=>{window.MK_LISTA={ids:d.cartas,nombre:d.nombre};go('tarjetas')};
+  else if(d.marcas)d.hacer=()=>MSCD.pideMarcas(mscLee('bm-marcas'),m=>{mscPon('bm-marcas',m);aviso('Marcas guardadas')});
+  else if(d.ir)d.hacer=()=>go(d.ir);
+  return d}
+// #fallos: las preguntas que ha pedido su animal, o cinco fallos barajados. El que aciertas deja de contar.
+function cazaFallos(){const l=LOTE;LOTE=null;const qs=!aPrueba()?[]:l?l.ids.map(byId).filter(q=>q&&!Dia.sinSolucion(q)):porCazar().sort(()=>Math.random()-.5).slice(0,5);
+  if(!qs.length)return go('inicio');start('caza',qs,l?.crono?{ms:0,t0:Date.now()}:null)}
 // Inicio sin barra de desplazamiento (10/12): si no cabe, se compacta poco a poco (--k de 1 a 0,45) hasta que quepa en la pantalla
-// La portada cabe siempre sin bajar (Pedro, 31/12): se pone a la viga en la línea de Sugerencias, se aprieta y, si aún no cabe, se quitan las flechas de Repaso, su tarjeta y, lo último, la segunda línea de Temario y Open y la del aviso.
-function encajarHome(){const w=document.getElementById('homeW');if(!w)return;const p=w.querySelector('.hoy-p'),de=document.documentElement,sobra=()=>de.scrollHeight>innerHeight,aprieta=()=>{let k=1;w.style.setProperty('--k',k);while(sobra()&&k>.45){k=Math.round((k-.05)*100)/100;w.style.setProperty('--k',k)}};
-  w.style.minHeight='';w.style.setProperty('--k',1);w.classList.remove('justo','sin-rp','bajo','corto');p?.classList.remove('junto');
-  if(p?.querySelector('.hoy-v')&&(w.querySelector('.mi-eq')||sobra()))p.classList.add('junto');
-  aprieta();if(p)for(const c of ['justo','sin-rp','bajo','corto'])if(sobra()){w.classList.add(c);aprieta()}
+function encajarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';let k=1;w.style.setProperty('--k',k);
+  const de=document.documentElement;while(de.scrollHeight>innerHeight+1&&k>.45){k=Math.round((k-.05)*100)/100;w.style.setProperty('--k',k)}
   ajustarHome()}
-function ajustarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const h=innerHeight-w.getBoundingClientRect().top-scrollY-pb;if(h>0)w.style.minHeight=Math.floor(h)+'px'}
+function ajustarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';const pb=parseFloat(getComputedStyle(app).paddingBottom)||0;const h=innerHeight-w.getBoundingClientRect().top-scrollY-pb;if(h>0)w.style.minHeight=h+'px'}
 function ajustarProx(){const h=document.getElementById('proxH');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>14){f-=1;h.style.fontSize=f+'px'}}
 window.addEventListener('resize',()=>{ajustarProx();encajarHome()});
 try{document.fonts&&document.fonts.ready.then(()=>{if(document.getElementById('homeW'))encajarHome()})}catch(e){}
@@ -2589,38 +2645,53 @@ async function servidorApi(ruta,datos,falla,via){
   const h={authorization:'Bearer '+await FS.auth.currentUser.getIdToken()},ac=APPCHECK&&await APPCHECK().catch(()=>'');let r;if(ac)h['x-firebase-appcheck']=ac;
   try{r=await apiFetch(ruta+(datos?'':(ruta.includes('?')?'&':'?')+'yo='+encodeURIComponent(PID)),datos?{method:'POST',headers:{...h,'content-type':'application/json'},body:JSON.stringify({yo:PID,...datos})}:{headers:h,cache:'no-store'},via)}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||falla),{estado:r.status});return j}
-// ===== Suscripción (18/12): Stripe en modo de prueba, solo la ve el administrador. El acceso lo da el servidor al recibir el aviso firmado de Stripe. =====
+// ===== Suscripción (18/12; abierta a todos el 1/1/2027). El acceso lo da el servidor al recibir el aviso firmado de Stripe. =====
 const pagoApi=(ruta,datos)=>servidorApi('/pago'+ruta,datos,'Los pagos no responden ahora.');
-const SUS={mazos:['Tarjetas','9,90',['Todos los mazos del temario en Monkey','Los temas nuevos, sin pagar más']],
+const SUS={mazos:['Tarjetas','9,90',['Todos los mazos del temario en Monkey','Se abren poco a poco: de 100 a 180 tarjetas nuevas al día, según el mes','Los temas nuevos, sin pagar más']],
   test:['Test','7,90',['Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, sin pagar más']],
-  ambos:['Las dos','14,90',['Todos los mazos del temario en Monkey','Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, sin pagar más'],'Ahorras 2,90&nbsp;€ al mes']};
+  ambos:['Las dos','14,90',['Todos los mazos del temario en Monkey','Se abren poco a poco: de 100 a 180 tarjetas nuevas al día, según el mes','Simulacros de 90 preguntas y preguntas por temas','Los temas nuevos, sin pagar más'],'Ahorras 2,90&nbsp;€ al mes']};
 const I_OK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const I_CANDADO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
 // Cada oposición se paga aparte: se ve y se contrata la de la que está abierta. En el servidor, los de la Comunidad de Madrid llevan «bcm-» delante.
-const T_BCM='Simulacros de 140 preguntas, psicotécnico y preguntas por temas',SUS_BCM={...SUS,test:['Test','7,90',[T_BCM,...SUS.test[2].slice(1)]],ambos:['Las dos','14,90',[SUS.ambos[2][0],T_BCM,...SUS.ambos[2].slice(2)],SUS.ambos[3]]},susDe=()=>OPOID==='bcm'?SUS_BCM:SUS,prodOpo=p=>(OPOID==='bcm'?'bcm-':'')+p,nomSus=p=>(p.startsWith('bcm-')?'Comunidad · ':'')+SUS[p.replace('bcm-','')][0];
+const T_BCM='Simulacros de 140 preguntas, psicotécnico y preguntas por temas',SUS_BCM={...SUS,test:['Test','7,90',[T_BCM,...SUS.test[2].slice(1)]],ambos:['Las dos','14,90',[...SUS.ambos[2].slice(0,2),T_BCM,...SUS.ambos[2].slice(3)],SUS.ambos[3]]},susDe=()=>OPOID==='bcm'?SUS_BCM:SUS,prodOpo=p=>(OPOID==='bcm'?'bcm-':'')+p,nomSus=p=>(p.startsWith('bcm-')?'Comunidad · ':'')+SUS[p.replace('bcm-','')][0];
 const miPago=async()=>{const s=await pagoApi(''),suyo=p=>!!p&&p.startsWith('bcm-')===(OPOID==='bcm'),q=p=>p.replace('bcm-','');return {...s,licencias:s.licencias.filter(l=>suyo(l.producto)).map(l=>({...l,producto:q(l.producto)})),reserva:suyo(s.reserva)?q(s.reserva):null}};
 // Quien ha pagado y no puede entrar necesita a quién decírselo, y aquí es donde mira (30/12).
 const AYUDA_PAGO='<p class="sus-nota">¿Un problema con el pago? Escribe a <a href="mailto:hola@mefollolaviga.es?subject=Pago">hola@mefollolaviga.es</a>.</p>';
 async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'){if(!el)return;const SUS=susDe(),rot=`<h3 class="pf-rot">Suscripción${OPOID==='bcm'?' · Comunidad de Madrid':''}</h3>`;el.innerHTML=rot+'<p class="note">Cargando…</p>';
-  let s;try{s=await miPago()}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`+AYUDA_PAGO;return}
+  const inv=invitado();let s={licencias:[]};if(!inv)try{s=await miPago()}catch(e){el.innerHTML=rot+`<p class="note">${esc(e.message)}</p>`+AYUDA_PAGO;return}
   const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),va=(b,ruta,datos)=>async()=>{b.disabled=true;try{const r=await pagoApi(ruta,datos);if(r.url)location.href=r.url;else{aviso('Suscripción cortada.');olvidaAcceso();pintaSus(prot,el,inicial)}}catch(e){aviso(e.message);b.disabled=false}};
   const L=s.licencias,ps=vePago(s),debe=s.impago;
-  if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta));
+  if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta)),otro=p==='ambos'||debe?'':p==='test'?'mazos':'test';
     el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill${debe?' debe':''}">${debe?'Cobro pendiente':'Activa'}</span></div><p class="sus-ren">${debe?`No hemos podido cobrar la renovación. ${debe>Date.now()?`Cambia la tarjeta antes del ${fecha(debe)} para no perder el acceso.`:'Cambia la tarjeta para volver a entrar. Tu progreso está guardado.'}`:`Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes`}</p>
-      <button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="9" pathLength="1"/><path d="M8 12.3l2.8 2.8L16 9.5" pathLength="1"/></svg><span>Mantén pulsado</span></span></button></div>${AYUDA_PAGO}`;
+      ${otro?`<button type="button" class="sus-fil" id="susMas"><span>Añadir ${SUS[otro][0]}<small>Las dos, por ${SUS.ambos[1]}&nbsp;€ al mes</small></span><span aria-hidden="true">›</span></button>`:''}<button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta la suscripción ahora. Si aún tienes derecho, te devolvemos el dinero.</small></span><span class="sus-mp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="9" pathLength="1"/><path d="M8 12.3l2.8 2.8L16 9.5" pathLength="1"/></svg><span>Mantén pulsado</span></span></button></div>${AYUDA_PAGO}`;
+    const m=el.querySelector('#susMas');if(m)m.onclick=()=>pintaMas(otro,m,el,()=>pintaSus(prot,el,inicial));
     const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
     const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',OPOID==='bcm'?{opo:'bcm'}:{}));return}
-  let elegido=SUS[s.reserva||inicial]?s.reserva||inicial:'ambos';if(OPOID!=='bcm')lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
+  const abierta=susAbierta(),quiere=!abierta&&s.reserva||inicial;let elegido=SUS[quiere]?quiere:'ambos';if(!abierta&&OPOID!=='bcm'&&!inv)lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
   const ficha=()=>{const [,precio,incluye,extra]=SUS[elegido];return `<div class="sus-pr">${precio}&nbsp;€<small>al mes</small></div><p class="sus-iva">IVA incluido${extra?' · '+extra:''}</p>
     <ul class="sus-inc">${incluye.map(x=>`<li>${I_OK}${x}</li>`).join('')}</ul>`};
   el.innerHTML=rot+`<div class="sus-seg" role="radiogroup" aria-label="Qué contratar">${Object.entries(SUS).map(([k,[n,precio]])=>`<button type="button" role="radio" data-p="${k}" aria-checked="${k===elegido}">${n}<small>${precio}&nbsp;€</small></button>`).join('')}</div>
-    <div class="sus-ficha"><div id="susFicha">${ficha()}</div>${!susAbierta()?`<button type="button" class="sus-va${s.reserva?' quita':''}" id="susRes">${s.reserva?'Quitar el aviso':'Avísame'}</button><p class="sus-nota" id="susResN" role="status">${s.reserva?`Apuntado: <b>${SUS[s.reserva][0]}</b>. Te avisaremos en Hoy el 1 de enero.`:'A la venta el 1 de enero. No se cobra nada ni te compromete a contratar.'}</p>`:prot?`<label class="sus-chk"><input type="checkbox" id="susOk"><span>Quiero empezar ya y sé que, al usarlo, pierdo el derecho a desistir en 14 días. <a href="condiciones.html">Condiciones</a></span></label>
+    <div class="sus-ficha"><div id="susFicha">${ficha()}</div>${inv?`<button type="button" class="sus-va prot-va" id="susEnt">${GICO}<span>Entrar con Google</span></button><p class="sus-nota">Entrar es gratis. Después decides si contratas. <a href="condiciones.html">Condiciones de compra</a></p><p class="sus-nota" id="susEntN" role="alert" hidden></p>`:!susAbierta()?`<button type="button" class="sus-va${s.reserva?' quita':''}" id="susRes">${s.reserva?'Quitar el aviso':'Avísame'}</button><p class="sus-nota" id="susResN" role="status">${s.reserva?`Apuntado: <b>${SUS[s.reserva][0]}</b>. Te avisaremos en Hoy el 1 de enero.`:'A la venta el 1 de enero. No se cobra nada ni te compromete a contratar.'}</p>`:prot?`<label class="sus-chk"><input type="checkbox" id="susOk"><span>Quiero el acceso ya y sé que, al activarse, pierdo el derecho a desistir. <a href="condiciones.html">Condiciones</a></span></label>
     <button type="button" class="sus-va" id="susVa" disabled>Contratar</button>`:'<p class="sus-nota">Para contratar, protege antes tu perfil con Google. Conservas todo tu progreso.</p><button type="button" class="sus-va" id="susProt">Proteger con Google</button>'}</div>
-    ${susAbierta()?`<p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>${AYUDA_PAGO}`:''}`;
+    ${susAbierta()?`<p class="sus-seguro">${I_CANDADO}Pago seguro con Stripe · Baja cuando quieras</p>${inv?'':AYUDA_PAGO}`:''}`;
   for(const x of el.querySelectorAll('.sus-seg button'))x.onclick=()=>{elegido=x.dataset.p;for(const y of el.querySelectorAll('.sus-seg button'))y.setAttribute('aria-checked',String(y===x));el.querySelector('#susFicha').innerHTML=ficha();const r=el.querySelector('#susRes');if(s.reserva&&r){const suya=elegido===s.reserva;r.textContent=suya?'Quitar el aviso':'Cambiar a '+SUS[elegido][0];r.classList.toggle('quita',suya)}};
   const rs=el.querySelector('#susRes');if(rs)rs.onclick=async()=>{rs.disabled=true;const producto=s.reserva&&s.reserva===elegido?null:elegido;try{await pagoApi('/reservar',{producto:producto&&prodOpo(producto)});await pintaSus(prot,el,elegido)}catch(e){aviso(e.message);rs.disabled=false}};
+  // Sin cuenta se ven los planes y se entra desde aquí (Pedro, 1/1/2027). Después vuelven solos, con el elegido: siguePlanes.
+  const en=el.querySelector('#susEnt');if(en)en.onclick=async()=>{const n=el.querySelector('#susEntN');n.hidden=true;lsSet('planes',[Date.now(),prodOpo(elegido)].join('|'));await pulsaGoogle(en,m=>{n.textContent=m;n.hidden=false});if(en.closest('dialog[open]'))lsSet('planes','')};
   const pr=el.querySelector('#susProt');if(pr)pr.onclick=async()=>{pr.disabled=true;const r=await CUENTA.proteger();pr.disabled=false;if(r==='cancel')return;if(r){aviso(r);return}pintaSus(true,el,elegido)};
   const b=el.querySelector('#susVa'),ok=el.querySelector('#susOk');if(ok)ok.onchange=()=>{b.disabled=!ok.checked};if(b)b.onclick=()=>{lsSet('pago-va',[PID,Date.now(),prodOpo(elegido)].join('|'));va(b,'/empezar',{producto:prodOpo(elegido),acepto:ok.checked})()}}
+// Añadir lo que le falta en la misma suscripción (Pedro, 1/1/2027: «debe hacerse más fácil desde la web»). Antes de aceptar se ve lo que se cobra hoy, que lo calcula Stripe.
+async function pintaMas(otro,m,el,vuelve){const SUS=susDe(),opo=OPOID==='bcm'?{opo:'bcm'}:{},eur=c=>(c/100).toLocaleString('es-ES',{minimumFractionDigits:2})+'&nbsp;€';m.disabled=true;
+  let x;try{x=await pagoApi('/ampliar',opo)}catch(e){aviso(e.message);m.disabled=false;return}
+  const dia=new Date(x.desde).toLocaleDateString('es-ES',{day:'numeric',month:'long'}),poco=x.hoy<50;   // menos de 0,50 € no se puede cobrar con tarjeta: Stripe lo suma al siguiente
+  el.innerHTML=`<h3 class="pf-rot">Añadir ${SUS[otro][0]}${OPOID==='bcm'?' · Comunidad de Madrid':''}</h3><div class="sus-ficha"><div class="sus-pr">${eur(poco?0:x.hoy)}<small>hoy</small></div><p class="sus-iva">${poco?`Los ${eur(x.hoy)} de lo que queda de mes se suman al próximo cobro`:'Solo la diferencia de lo que queda de mes'} · IVA incluido</p>
+    <ul class="sus-inc"><li>${I_OK}<span>Desde el ${dia}, <b>${SUS.ambos[1]}&nbsp;€ al mes</b> por las dos</span></li>${SUS[otro][2].slice(0,-1).map(t=>`<li>${I_OK}${t}</li>`).join('')}</ul>
+    <label class="sus-chk"><input type="checkbox" id="masOk"><span>Quiero el acceso ya y sé que, al activarse, pierdo el derecho a desistir. <a href="condiciones.html">Condiciones</a></span></label>
+    <button type="button" class="sus-va" id="masVa" disabled>${poco?`Añadir ${SUS[otro][0]}`:`Pagar ${eur(x.hoy)}`}</button><p class="sus-nota">Con la tarjeta de tu suscripción.</p><button type="button" class="sus-fil" id="masNo">Volver</button></div>`;
+  const b=el.querySelector('#masVa'),ok=el.querySelector('#masOk');ok.onchange=()=>{b.disabled=!ok.checked};el.querySelector('#masNo').onclick=vuelve;
+  b.onclick=async()=>{b.disabled=ok.disabled=true;try{const r=await pagoApi('/ampliar',{...opo,acepto:true,t:x.t});
+      if(r.url){lsSet('pago-va',[PID,Date.now(),prodOpo('ambos')].join('|'));location.href=r.url;return}   // el banco pide confirmarlo: se paga en la página de Stripe
+      await olvidaAcceso();aviso(`${SUS[otro][0]}: ya lo tienes`,true);vuelve()}catch(e){aviso(e.message);ok.disabled=false;b.disabled=!ok.checked}}}
 // Botón que hay que mantener pulsado 1,5 s (con el dedo, el ratón, Espacio o Intro); soltarlo antes no hace nada.
 function mantener(b,f,ms=1500){let t=null;const mp=b.querySelector('.sus-mp span'),pon=(cl,txt)=>{b.classList.remove('carga','hecho','suelto');if(cl)b.classList.add(cl);mp.textContent=txt||'Mantén pulsado'};
   const para=()=>{if(!t)return;clearTimeout(t);t=null;pon('suelto')};
@@ -2662,8 +2733,11 @@ function hoja(nombre,pinta,alCerrar){document.querySelector('dialog.sus-d[open]'
   d.onclick=e=>{if(desde&&fuera(e))d.close()};bajaCierra(d);d.onclose=()=>{setTimeout(()=>d.remove(),220);alCerrar?.()};d.querySelector('.sus-x').onclick=()=>d.close();document.body.append(d);d.showModal();
   pinta(d.querySelector('.pf-sus'),d);return d}
 // La suscripción encima de donde se esté (Pedro, 22/12): desde la demo de Test y de Monkey se contrata sin ir al Perfil.
-const abreSus=(producto,alCerrar)=>invitado()?go('perfil'):hoja('Suscripción',el=>pintaSus(FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),el,producto),alCerrar);
+const abreSus=(producto,alCerrar)=>hoja('Suscripción',el=>pintaSus(FS?FS.prot:lsGet('pid')&&lsGet('prot')===lsGet('pid'),el,producto),alCerrar);
 window.abreSus=abreSus;
+// Quien estaba viendo los planes y ha entrado para contratar vuelve a ellos. Con el nombre a medio elegir, o si la página va a recargarse, espera a que acabe.
+function siguePlanes(){const [t,p='']=lsGet('planes').split('|');if(!t||!PID||entraEnSuyo.va||document.getElementById('nf'))return;lsSet('planes','');
+  if(Date.now()-t<18e5&&p.startsWith('bcm-')===(OPOID==='bcm'))abreSus(p.replace('bcm-',''))}
 // Hacienda (25/12): página propia, a un toque desde Perfil; antes iba en el Panel y esperaba a que se leyeran todas las cuentas. La pantalla está en
 // hacienda-pantalla.js. Desde un aviso, con la web recién abierta, sale la copia guardada mientras se conecta.
 const traeHacienda=unaVez(()=>import('./hacienda-pantalla.js?v='+APPV).then(m=>m.crear({api:hacApi,esc,aviso,hoja,entra,elige,nomSus,esq,vib,lee:()=>localStorage.getItem(LS+'-hac'),guarda:v=>lsSet('hac',v),version:APPV})));
@@ -2700,18 +2774,18 @@ addEventListener('load',()=>setTimeout(()=>{if(conTest()||OPOID==='bcm')traeTest
 const olvidaAcceso=()=>{for(const k of ['','-bcm']){lsSet('test-dia'+k,'');try{localStorage.removeItem('mk-mazos-no'+k)}catch(e){}}return miraTest()};
 const apuntaImpago=ms=>lsSet('impago',ms?PID+'|'+ms:''),impagoHasta=()=>{const [p,ms]=lsGet('impago').split('|');return PID&&p===PID?+ms:0};
 // Lo que dice /pago: si debe un cobro y si hay algo pagado que aquí aún no consta (contratado en otro dispositivo, o la tarjeta ya cambiada).
-const vePago=s=>{const P=new Set(s.licencias.map(l=>l.producto));apuntaImpago(s.impago);
+const vePago=s=>{const P=new Set(s.licencias.map(l=>l.producto));apuntaImpago(s.impago);if(P.size&&OPOID!=='bcm')lsSet('reserva','');
   try{if(!s.impago&&(P.has('test')&&!testSi()||P.has('mazos')&&localStorage.getItem('mk-mazos-no'+opK())))olvidaAcceso()}catch(e){}return P};
 // «Ver como alumno» (se activa en Monkey → Herramientas) vale también en Test (Pedro, 23/12): el dueño ve la demo y los precios como alguien sin acceso. Lo suyo va aparte.
 const comoAlumno=()=>{try{return localStorage.getItem('mk-alumno')==='1'&&!!PID&&(MonkeyContext().admin||localStorage.getItem('mk-dueno')===PID)}catch(e){return false}};
-const susAbierta=()=>MonkeyContext().admin&&!comoAlumno();   // la suscripción, solo para el administrador hasta abrir los pagos (4/1/2027): entonces, true
+const susAbierta=()=>true;   // abierta a todos el 1/1/2027
 window.susAbierta=susAbierta;
 // Al volver de Stripe se espera a que su aviso llegue al servidor. Quien pagó y no volvió (se quedó sin conexión) lo tiene al abrir la web.
 async function trasPago(){const [p,t,producto]=lsGet('pago-va').split('|'),vuelve=new URLSearchParams(location.search).has('pago');if(!vuelve&&p!==PID)return;
   if(vuelve)window.history.replaceState(window.history.state,'',location.pathname+location.hash);
   const pide=p===PID?producto.endsWith('ambos')?['mazos','test'].map(x=>producto.replace('ambos',x)):[producto]:[];
   for(let i=0;i<(vuelve?15:1);i++){if(i)await new Promise(r=>setTimeout(r,2000));
-    try{const L=(await pagoApi('')).licencias.map(l=>l.producto);if(L.length&&pide.every(x=>L.includes(x))){lsSet('pago-va','');await olvidaAcceso();traeCartas();if(vuelve){aviso('Suscripción activa',true);if(location.hash==='#perfil'&&!run)render()}return}}catch(e){}}
+    try{const L=(await pagoApi('')).licencias.map(l=>l.producto);if(L.length&&pide.every(x=>L.includes(x))){lsSet('pago-va','');lsSet('reserva','');await olvidaAcceso();traeCartas();if(vuelve){aviso('Suscripción activa',true);if(location.hash==='#perfil'&&!run)render()}return}}catch(e){}}
   if(vuelve)aviso('Tu pago está en camino. Lo tendrás al volver a abrir la web, en unos minutos. Si no, escríbenos desde Perfil → Suscripción.');else if(Date.now()-t>864e5)lsSet('pago-va','')}
 // Una vez al día se mira si el administrador ha dado o quitado el acceso.
 // Una vez al día; al dueño, que siempre tiene Test, se le vuelve a preguntar si aquí no consta (Pedro, 23/12: salió de «Ver como alumno» y Test seguía en la demo).
@@ -2720,7 +2794,7 @@ async function miraTest(){const k=PID+madrid().key,antes=testSi(),K=opK(),copia=
 let TT_DE='',TT_AP='';   // la pantalla de Test que está puesta y el apartado al que se va desde la otra
 // La pantalla de Test de cada quien. También se crea sin abrirla, para mandar lo que se acabó sin conexión (cola.js).
 async function creaTest(clave,{bcm,psi,op,aqui}={}){const m=await traeTest();
-  return TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,expl,explCorta,claves,deslizar,tuError,duelo:()=>psi?null:DUELOS[dueloClave()],probada:mal=>{if(!bcm)lsSet('demo-fin',PIDT()+'|'+ +mal)},votos:pintaVotos,vibra:vib,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
+  return TESTS[clave]||=m.crear({app,esc,...(bcm&&{opo:op,ruta:aqui,otra:k=>{TT_AP=k;location.hash=k==='psi'?'#bcm/psico':'#bcm/test'}}),api:bcm?(ruta,datos)=>testApi(datos?ruta:ruta+'?opo='+op,datos&&{...datos,opo:op}):testApi,nota:notaBtn,avisar:q=>sugerir(`Rápida ${q.id}: ${q.q}`),expl,explCorta,claves,deslizar,tuError,duelo:()=>psi?null:DUELOS[dueloClave()],respondidas:T=>{if(!bcm){const f=mscLee('bm-test-fechas')||{};for(const t of T)if(t)f[t]=madrid().key;mscPon('bm-test-fechas',f)}},probada:mal=>{if(!bcm)lsSet('demo-fin',PIDT()+'|'+ +mal)},votos:pintaVotos,vibra:vib,img:qimg,desc:opDesc,tachada:c=>DESC.has(c),aviso,leer:()=>{try{return JSON.parse(lsGet(clave))||{}}catch(e){return {}}},guardar:x=>lsSet(clave,JSON.stringify(x)),
         premia:(id,x,desde,p)=>{if(bcm)return bcmPon(p?.x,desde);if((S.test||{})[id])return;const antes=cartasHay()?miNivel():null;S.test={...S.test,[id]:x};save();if(desde)subeNivel(antes,desde);else paintTabs()},
         acceso:()=>testSi()&&!comoAlumno(),alumno:comoAlumno,dejaAlumno:()=>{try{localStorage.removeItem('mk-alumno')}catch(e){}resetMonkey();render()},pagar:abreSus,lateral:k=>{ponLateral();window.MkLateral(k)},
         sinAcceso:()=>{lsSet('test-si'+(bcm?'-bcm':''),'');syncHeader();if(location.hash===aqui){if(bcm||conTest())TEST.abrir(true);else{go('inicio');aviso('Ya no tienes acceso a Test')}}}})}
@@ -2737,6 +2811,21 @@ const traeOpen=unaVez(()=>Promise.all([import('./open-pantalla.js?v='+APPV),cssT
 addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#open"]'))traeOpen().catch(()=>{})},{passive:true});   // al pasar por el enlace ya se va trayendo la pantalla
 // Temario (Pedro, 23/12): una tarjeta en Hoy con los manuales y lo que cambia; dentro se elige. Se abre dentro de la web, como el Open. El texto está
 // en un solo sitio, manuales.html y cambios-temario.html, que siguen valiendo como páginas sueltas para quien tenga el enlace.
+// ===== La viga (Pedro, 31/12): técnica, entreno y examen de la prueba de la maza. Pantalla en viga-pantalla.js. =====
+let VG=null;const traeVg=unaVez(()=>import('./viga-pantalla.js?v='+APPV));
+addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#viga"]'))traeVg().catch(()=>{})},{passive:true});
+async function vigaPantalla(){run=null;homeBtn.hidden=true;
+  if(!VG&&!await abrePantalla(async()=>{const m=await traeVg();return VG??=m.crear({app,cruz:CRUZ,comparte})},()=>location.hash==='#viga','Abriendo la viga…','No se ha podido abrir la viga.',vigaPantalla))return;
+  if(location.hash==='#viga')VG.abrir()}
+// Se entra desde lo alto del ranking (Pedro, 1/1: «ahí hay espacio»): el nombre y el bombero en pequeño, de pie sobre la tabla. Da tres golpes la primera vez que se ve y uno al tocarlo.
+const VIGA_RK='<a class="rk-v" href="#viga">Cómo follarte la viga<svg viewBox="0 0 86 68" aria-hidden="true"></svg></a>';
+let FIG=null;const traeFig=unaVez(()=>import('./viga-figura.js?v='+APPV).then(m=>FIG=m));
+function ataViga(){const a=document.querySelector('.rk-v');if(!a||a.onclick)return;if(!FIG){traeFig().then(ataViga,()=>{});return}
+  const s=a.lastElementChild,FIN=2.9995,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;let id=0;
+  const pon=U=>{const x=FIG.estado(U),n=Math.floor(U),z=FIG.estado(FIN),dx=x.d*(2+z.paso-n-x.paso);s.innerHTML=`<g transform="translate(${-36+.38*dx} -21.100) scale(.38)">${FIG.golpe(x,undefined,'',U<FIN)}</g>`},
+    va=(de,a,ms,fin)=>{const k=++id,t0=performance.now(),f=t=>{if(k!==id||!s.isConnected)return;const u=Math.min(1,Math.max(0,(t-t0)/ms));pon(de+(a-de)*u);u<1?requestAnimationFrame(f):fin?.()};requestAnimationFrame(f)};
+  pon(FIN);if(!quieto&&!ataViga.vista){ataViga.vista=true;va(.6,FIN,1920)}
+  a.onclick=e=>{if(quieto||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();va(1.8,2.08,190,()=>{location.hash='#viga'})}}
 const PAGT={'#manuales':['manuales.html','Manuales'],'#cambios':['cambios-temario.html','Qué cambia'],'#bcm/manuales':['manuales-comunidad.html','Manuales'],'#bcm/cambios':['cambios-comunidad.html','Qué cambia']},pagV={},pagsOpo=()=>Object.keys(PAGT).filter(u=>u.startsWith('#bcm/')===(OPOID==='bcm'));
 // «Compartir» del Temario (Pedro, 25/12): manda /manuales, que tiene su propia tarjeta (img/temario-og.jpg)
 app.addEventListener('click',e=>{if(e.target.closest('.cam .comp'))comparte({title:'Temario gratis',text:'Temario gratis de Bombero Especialista de Madrid, con los temas nuevos:',url:'https://mefollolaviga.es/manuales'})});
@@ -2821,7 +2910,7 @@ function cogeMoneda(b){const m=b.firstElementChild,CARA=new DOMMatrix('rotateX(1
     m.style.transform='';const vuelo=m.animate(F,{duration:ms+300});[...golpes.map(([t,f])=>[t,Math.round(entre(f*12,6,30))]),[ms,[22,60,10]]].forEach(([t,q])=>setTimeout(()=>{if(vuelo.playState==='running')V(q)},t))}}
 // En Hoy: a quien no ha elegido, los tres modos; a quien tiene el equipo a medias, lo que le falta; completo, sus caras. A quien va solo, nada: se cambia desde el Open.
 function modoHtml(){if(OPOID!=='madrid')return '';const e=eqDato(),n=e?.gente.length||0;
-  if(e)return n===e.n?equipoHoy(e):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.busca===1?`Buscando ${e.n===2?'dúo':n>1?'a uno más para el trío':'trío'}`:e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
+  if(e)return n===e.n?(aPrueba()&&CON_MASCOTA?'':equipoHoy(e)):`<a class="vot-eq" href="#equipo"><svg viewBox="0 0 24 24" aria-hidden="true">${(e.n===2?['M11 3a9 9 0 0 0 0 18Z','M13 3a9 9 0 0 1 0 18Z']:['M12 12 4.2 16.5A9 9 0 0 1 12 3Z','M12 12V3a9 9 0 0 1 7.8 13.5Z','M12 12l7.8 4.5a9 9 0 0 1-15.6 0Z']).map((d,i)=>`<path d="${d}"${i<n?' class="si"':''}/>`).join('')}</svg>${e.busca===1?`Buscando ${e.n===2?'dúo':n>1?'a uno más para el trío':'trío'}`:e.n===2?'Te falta uno para el dúo':n===2?'Os falta uno para el trío':'Te faltan dos para el trío'}</a>`;
   const d=modDato();return d&&!d.n&&!suNuevo()&&!(descansa(madrid().key)&&dow(madrid().key)&&(!openDato()?.apuntado||openDato().intento||madrid().hour>19&&!Dia.vispera(madrid().key)))?modosHtml():''}   // el primer día, no: ya tiene bastante
 const eligeModo=()=>modoHtml().includes('mod-q');
 function pintaModo(){const e=document.getElementById('modo');if(!e)return;e.innerHTML=modoHtml();ataModo();document.getElementById('avs').innerHTML=avisoUnico(eligeModo());bindPush();encajarHome()}
@@ -2847,12 +2936,6 @@ async function rachaPantalla(){run=null;homeBtn.hidden=true;
       // El toque pasa por la función de Firebase, que manda el aviso al móvil; si no contesta, va directo al servidor y se ve al abrir la web.
       api:(r,d)=>r==='/toque'?h.api(r,d,'/api').catch(()=>h.api(r,d)):h.api(r,d)})},()=>location.hash==='#racha','Abriendo la racha…','No se ha podido abrir la racha.',rachaPantalla))return;
   if(location.hash==='#racha')RD.abrir()}
-// ===== La viga (Pedro, 31/12): técnica, entreno y examen de la prueba de la maza. Pantalla en viga-pantalla.js. =====
-let VG=null;const traeVg=unaVez(()=>import('./viga-pantalla.js?v='+APPV));
-addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#viga"]'))traeVg().catch(()=>{})},{passive:true});
-async function vigaPantalla(){run=null;homeBtn.hidden=true;
-  if(!VG&&!await abrePantalla(async()=>{const m=await traeVg();return VG??=m.crear({app,cruz:CRUZ,comparte})},()=>location.hash==='#viga','Abriendo la viga…','No se ha podido abrir la viga.',vigaPantalla))return;
-  if(location.hash==='#viga')VG.abrir()}
 // En Hoy, donde estaba el regalo (Pedro, 25/12, 17:41): la llama con las dos medias caras y los días. Con varias, la que más prisa tiene. Lo del día solo vale si es de hoy.
 function rachaIcono(){return '';/* fuera de Hoy mientras se arregla (Pedro, 25/12, 18:11) */if(OPOID!=='madrid'||!haySesion())return '';const d=rdDato(),hoy=madrid().key,v=d?.hoy===hoy,he=heHecho(),desc=dow(hoy)===0||!hasDay(hoy);
   const L=(d?.rachas||[]).filter(r=>r.otro).map(r=>{const yo=v&&r.yo||he,el=v&&r.el;return {...r,yo,el,me:v&&r.me&&!yo,n:r.n+(v&&yo&&!r.yo&&el?1:0)}}),prisa=r=>r.me?0:!r.yo?1:!r.el?2:3,r=L.sort((a,b)=>prisa(a)-prisa(b)||b.n-a.n)[0],si=r?.yo&&r.el;
@@ -3017,7 +3100,7 @@ function adminTab(){if(location.hash==='#perfil'&&!document.getElementById('tabA
 (()=>{let n=0,t0=0;const m=document.querySelector('header .masc');if(!m)return;m.addEventListener('click',()=>{const now=Date.now();if(now-t0>2000)n=0;t0=now;if(++n>=5){n=0;location.hash='#admin'}})})();
 // La pantalla está en panel-pantalla.js. A quien ya puso el código en este dispositivo se le baja de fondo, para que salga al tocar.
 let PANP=null;
-const traePanel=unaVez(()=>import('./panel-pantalla.js?v='+APPV).then(m=>m.crear({app,esc,servidorApi,madrid,monday,weekDays,dow,hasDay,hrs,abre,byId,parse,keyOf,cara,qimg,OT,comApi,COM,traeResumen,rkRef,esAdmin,admTag,esq,lsSet,adminTab,aviso,rkFromAgg,RANKING,fsUseHTML,go,entra,elige,testApi,weeklyPopup,expulsar,readmitir,CUENTA,protObligado,get FS(){return FS},get PID(){return PID},get NAME(){return NAME}})));
+const traePanel=unaVez(()=>import('./panel-pantalla.js?v='+APPV).then(m=>m.crear({app,esc,servidorApi,madrid,monday,weekDays,dow,hasDay,hrs,abre,byId,parse,keyOf,cara,qimg,OT,comApi,COM,traeResumen,rkRef,esAdmin,admTag,esq,lsSet,adminTab,aviso,rkFromAgg,RANKING,fsUseHTML,go,entra,elige,testApi,weeklyPopup,expulsar,readmitir,CUENTA,protObligado,pagoApi,get FS(){return FS},get PID(){return PID},get NAME(){return NAME}})));
 addEventListener('load',()=>setTimeout(()=>{if(lsGet('adm-si'))traePanel().catch(()=>{})},1500));
 async function admin(){run=null;homeBtn.hidden=true;const aqui=()=>location.hash==='#admin';
   if(!PANP&&!(PANP=await abrePantalla(traePanel,aqui,'Cargando panel…','No se ha podido abrir el Panel.',admin)))return;
@@ -3041,13 +3124,13 @@ const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.
 const HB={d:null,pid:0,hora:0,q:false,el:null,ok:false,t:0,f:'',vista:null},enBcmHoy=()=>location.hash==='#bcm/hoy'&&HB.pid===PIDT();
 const RKB={d:null,pid:'',t:0,el:null,pinta:null};
 let BCMP=null;
-const traeBcm=unaVez(()=>import('./hoy-bcm.js?v='+APPV).then(m=>BCMP=m.crear({madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos,get FS(){return FS},get PID(){return PID},get OPOID(){return OPOID},get RK(){return RK},get syncNote(){return syncNote},get run(){return run},set run(v){run=v},get CDF(){return CDF},set CDF(v){CDF=v}})));
+const traeBcm=unaVez(()=>import('./hoy-bcm.js?v='+APPV).then(m=>BCMP=m.crear({madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,plazoHtml,protVentana,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos,get FS(){return FS},get PID(){return PID},get OPOID(){return OPOID},get RK(){return RK},get syncNote(){return syncNote},get run(){return run},set run(v){run=v},get CDF(){return CDF},set CDF(v){CDF=v}})));
 if(OPOID==='bcm')setTimeout(()=>traeBcm().catch(()=>{}));   // detrás de esta página, que aún no ha acabado de definirlo todo
 // Abre una de sus pantallas (hoy, ranking, desempate o repaso). k: la silueta mientras se baja.
 async function abreBcm(cual,k){if(BCMP)return BCMP[cual]();const donde=location.hash;if(!app.querySelector('.esq'))app.innerHTML=esq('Cargando…',k);
   try{await traeBcm()}catch(e){console.error(e);if(location.hash===donde)noAbre('No se ha podido abrir. Comprueba tu conexión.',render);return}
   if(location.hash===donde&&OPOID==='bcm')BCMP[cual]()}
-const bcmAlDia=()=>{if(OPOID==='bcm')traeBcm().then(b=>b.alDia()).catch(()=>{})};
+const bcmAlDia=()=>{if(OPOID==='bcm'&&sinProt()&&protObligado())render();else if(OPOID==='bcm')traeBcm().then(b=>b.alDia()).catch(()=>{})};
 const estrenoBcm=()=>estrenoBcm.va||=(PID&&lsGet('bcm-estreno')===PID?traeBcm().then(b=>b.estreno()).catch(()=>{}):Promise.resolve()).finally(()=>{estrenoBcm.va=null});   // al crear la cuenta se pide desde dos sitios: un solo envío
 // La tabla del ranking, la misma en las dos oposiciones (31/12). Quien la pide pone los datos: filas (ya ordenadas), docs (para el nombre de quien ha escrito y no está en la
 // tabla), carta y nivel de cada uno, rayas (semanas ganadas) y qué se abre al tocar su carta. Mantener pulsada una fila la marca como favorita, y la foto se ve en grande al tocarla.
@@ -3098,7 +3181,7 @@ function drawRanking(){
   const cde=d=>d.id===PID&&cartasHay()?miCarta():d.c,cartas=new Map(docs.map(d=>[d.id,Cartas.leer(cde(d))])),niveles=new Map(docs.map(d=>[d.id,Cartas.nivelDe(cde(d))]));
   tablaRk(RK,{filas:rows,docs:RK.docs,yo:PID,corona,rayas,corte:max?cut:null,vacio:live?'Todavía nadie ha respondido esta semana.':'Nadie respondió preguntas esa semana.',
     carta:id=>cartas.get(id)?.p,nivel:id=>niveles.get(id),abre:(id,n)=>({...cartas.get(id),id,n,v:rayas.get(id)||0}),
-    cab:!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:''});
+    cab:!RK_SOLO_ACTUAL&&weeksAll.length>1?`<select id="wk" aria-label="Semana" style="margin:0 0 14px">${weeksAll.map(w=>`<option value="${w}" ${w===m?'selected':''}>${w===cur?'Semana actual':'Semana del '+nice(w)}</option>`).join('')}</select>`:VIGA_RK});ataViga();
   const wk=document.getElementById('wk');if(wk)wk.onchange=()=>{RK.sel=wk.value;drawRanking()};
 }
 
@@ -3153,20 +3236,23 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-te]'
   finally{b.ariaBusy='false'}});
 // «Ver en el temario» de una tarjeta de Monkey (Pedro, 30/12: «para tener una imagen global»). v: preguntas con ese texto, de mejor a peor, o «manual:página:dato:trozo», cada uno x,y,ancho,alto (el dato, uno por renglón si hace falta: scripts/subraya.py)
 // (milésimas de la página) en los manuales que se pueden enseñar enteros. Los del CEIS van siempre con nuestro texto: su licencia no deja repartir sus imágenes y su PDF, de 220 páginas, tardaba mucho (Pedro, 30/12). Lo saca scripts/enlaza_tarjetas.py del repo de datos.
-const AYTO='Ayto. de Madrid, CC BY-NC-SA',BCM='Bomberos de la Comunidad de Madrid, CC BY-NC-SA',CTE='Ministerio de Vivienda y Agenda Urbana',MANU={'04':['Buceo en humos',46],10:['Himenópteros',24],11:['Ascensores',45],15:['Consolidación de estructuras',43],25:['Protección respiratoria',19],
+const AYTO='Ayto. de Madrid, CC BY-NC-SA',BCM='Bomberos de la Comunidad de Madrid, CC BY-NC-SA',CTE='Ministerio de Vivienda y Agenda Urbana',CEIS='Grupo Tragsa y CEIS Guadalajara, CC BY-NC-SA',MANU={'01':['Teoría del fuego',43,CEIS],'02':['Incendios de interior',66,CEIS],'05':['Hidráulica',20,CEIS],13:['Edificaciones',132,CEIS],18:['Riesgo NRBQ',68,CEIS],'09a':['Rescate en accidentes de tráfico I',50,'DGT y APRAT'],'09b':['Rescate en accidentes de tráfico II',46,'DGT y APRAT'],L01:['Constitución y Estatuto de Madrid',10,'BOE'],L02:['Ley de Bases de Régimen Local',18,'BOE'],L03:['Ley de Haciendas Locales',9,'BOE'],L04:['Estatuto Básico del Empleado Público',29,'BOE'],L06:['Procedimiento Administrativo Común',27,'BOE'],L07:['Ley de Igualdad',12,'BOE'],L08:['Prevención de Riesgos Laborales',21,'BOE'],L29:['Sistema Nacional de Protección Civil',4,'BOE'],R29:['Reglamento del Cuerpo de Bomberos',26,'Ayuntamiento de Madrid'],24:['NTP de trabajos verticales',32,'INSST'],32:['Vehículos del SEI',31,'Ayuntamiento de Madrid'],'25g':['Equipos de protección individual',30,'INSST'],'07':['Trabajos verticales',125,'ANETVA'],'04':['Buceo en humos',46],10:['Himenópteros',24],11:['Ascensores',45],15:['Consolidación de estructuras',43],25:['Protección respiratoria',19],
   16:['Accesos forzados',48],17:['Arbolado urbano',41],19:['Electricidad',33],20:['Infraestructuras eléctricas',47],21:['Agua caliente sanitaria',48],22:['Gas natural',22],23:['Agua fría',29],26:['Corte térmico y soldadura',24],27:['Soporte vital básico',25,BCM],'27u':['Urgencias',44,BCM],28:['Politraumatizado',53,BCM],30:['CTE: DB-SI',92,CTE]};
-window.abreTemario=async v=>{
-  if(typeof v==='string'){const [m,p,...r]=v.split(':');return hojaPagina(m,+p,...r.map(x=>x.split(',').map(Number)))}
+window.abreTemario=async(v,sigue)=>{
+  if(typeof v==='string'){const [m,p,...r]=v.split(':');return hojaPagina(sigue,m,+p,...r.map(x=>x.split(',').map(Number)))}
   let e;for(const id of v){if(TEXTOS.has(id))return hojaTexto(TEXTOS.get(id));
     try{const r=await testApi('/texto',{id});if(r.texto){TEXTOS.set(id,r.texto);return hojaTexto(r.texto)}return hojaGastado(r.gastado)}
     catch(x){e=x;if(x.estado!==403&&x.estado!==404)break}}   // el de una pregunta de Hoy que aún no ha salido no se enseña: se prueba con el siguiente
   aviso(e?.estado===403?'Este trozo contesta una pregunta de Hoy que aún no ha salido':e?.estado?e.message:'Sin conexión: inténtalo en un momento')};
 // s (31/12): de qué fila y columna es el dato de una tabla, en un amarillo más flojo.
 // Solo el trozo del dato (Pedro, 30/12: «no necesito que me lleve a todas las paginas»); z: x, y, ancho y alto en milésimas, de scripts/recorta_paginas.py. Sin trozo, la página.
-function hojaPagina(m,p,c,z,s=[]){const [tit,,aut=AYTO]=MANU[m],M=[...(c||[]),...s];
-  hoja('Temario: '+tit,(el,d)=>{d.classList.add('pag');d.tabIndex=-1;d.focus();el.innerHTML=`<div class="pg-v" tabindex="0"><div class="pg-h"><img alt="Página ${p} del manual de ${tit}">${'<i hidden></i>'.repeat(M.length/4)}</div></div><div class="pg-p"><p><b>${esc(tit)}</b><span>Página ${p} · ${aut}</span></p>${z?'<button type="button">Página entera</button>':''}</div>`;
-    const v=el.querySelector('.pg-v'),h=el.querySelector('.pg-h'),im=el.querySelector('img'),mar=el.querySelectorAll('.pg-h i'),b=el.querySelector('button');
-    const pinta=([x,y,w,a])=>{const W=im.naturalWidth,H=im.naturalHeight;h.style.aspectRatio=`${W*w}/${H*a}`;h.style.setProperty('--w',w<600?0:w/1000);h.classList.toggle('alto',H>W);d.classList.toggle('col',W*w/1000<800&&w<1000);
+// La hoja se abre con la página ya descargada y a su tamaño: abrirla vacía y encajarla después daba un tirón (Pedro, 31/12). sigue: si aún está en esa tarjeta.
+async function hojaPagina(sigue,m,p,c,z,s=[]){const [tit,,aut=AYTO]=MANU[m],M=[...(c||[]),...s],im=new Image();im.alt=`Página ${p} del manual de ${tit}`;
+  try{await new Promise((va,no)=>{im.onload=va;im.onerror=no;im.src=`img/temario/${m}/${p}.webp`});await im.decode().catch(()=>{})}catch{return aviso('Sin conexión: inténtalo en un momento')}
+  if(sigue&&!sigue())return;
+  hoja('Temario: '+tit,(el,d)=>{d.classList.add('pag');d.tabIndex=-1;d.focus();el.innerHTML=`<div class="pg-v" tabindex="0"><div class="pg-h">${'<i hidden></i>'.repeat(M.length/4)}</div></div><div class="pg-p"><p><b>${esc(tit)}</b><span>Página ${p} · ${aut}</span></p>${z?'<button type="button">Página entera</button>':''}</div>`;
+    const v=el.querySelector('.pg-v'),h=el.querySelector('.pg-h'),mar=el.querySelectorAll('.pg-h i'),b=el.querySelector('button');
+    h.prepend(im);const pinta=([x,y,w,a])=>{const W=im.naturalWidth,H=im.naturalHeight;h.style.aspectRatio=`${W*w}/${H*a}`;h.style.setProperty('--w',w<600?0:w/1000);h.classList.toggle('alto',H>W);d.classList.toggle('col',W*w/1000<800&&w<1000);
       Object.assign(im.style,{width:1e5/w+'%',left:-x/w*100+'%',top:-y/a*100+'%'});
       if(c){mar.forEach((o,i)=>{const [q,r,t,u]=M.slice(i*4);o.hidden=false;o.classList.toggle('s',i>=c.length/4);Object.assign(o.style,{left:(q-x)/w*100+'%',top:(r-y)/a*100+'%',width:t/w*100+'%',height:u/a*100+'%'})});
         // Que todo lo marcado se vea sin arrastrar: la letra se achica como mucho un 20 % (30 % en las tablas), y solo si con eso cabe; si no, se empieza por el principio de la frase.
@@ -3174,7 +3260,7 @@ function hojaPagina(m,p,c,z,s=[]){const [tit,,aut=AYTO]=MANU[m],M=[...(c||[]),..
         if(w>=600)h.style.setProperty('--w',w/1000*f);const L=[...mar].map(o=>[o.offsetLeft,o.offsetTop,o.offsetLeft+o.offsetWidth,o.offsetTop+o.offsetHeight]);
         const va=(k,lado)=>{const A=Math.min(...L.map(o=>o[k])),B=Math.max(...L.map(o=>o[k+2]));return B-A<=lado?(A+B-lado)/2:Math.max(A-8,Math.min(L[0][k+2],L[0][k]+lado-16)+8-lado)};
         v.scrollTo(va(0,v.clientWidth),va(1,v.clientHeight))}};
-    im.onload=()=>pinta(z||[0,0,1000,1000]);im.src=`img/temario/${m}/${p}.webp`;if(b)b.onclick=()=>{b.remove();v.focus();pinta([0,0,1000,1000])}})}
+    pinta(z||[0,0,1000,1000]);if(b)b.onclick=()=>{b.remove();v.focus();pinta([0,0,1000,1000])}})}
 
 // La intervención de las 20:00 (24/12): cuatro decisiones con dibujos en vez de una pregunta. La pantalla, en intervencion.js.
 // Sin cuenta, las decisiones tomadas se quedan aquí: si se sale a medias, sigue donde iba y no puede cambiarlas.
@@ -3283,17 +3369,6 @@ function repasoLista(){
     repasoLista.L=L;repasoLista.falta=falta}
   return [...tarjetasLista().map(x=>({c:'tj',id:'q:'+x.q.id,tema:x.q.t,t:caraFallo(x),img:!!qimg(x.q),ver:()=>verFallo(x)})),...repasoLista.L];
 }
-// La viga en la portada (Pedro, 31/12): sin caja, en una línea y sin que haya que bajar. El nombre y el bombero en pequeño, de pie sobre el menú.
-// Da tres golpes la primera vez que se ve y uno al tocarla. Si no sobra sitio (encajarHome), comparte línea con Sugerencias, que se queda en su icono.
-const vigaPie=()=>`<div class="hoy-p">${SUGERIR}${OPOID==='madrid'?'<a class="hoy-v" href="#viga">Cómo follarte la viga<svg viewBox="0 0 86 68" aria-hidden="true"></svg></a>':''}</div>`;
-const traeFig=unaVez(()=>import('./viga-figura.js?v='+APPV));
-function ataViga(){const a=document.querySelector('.hoy-v');if(!a)return;traeFig().then(F=>{
-  const s=a.lastElementChild,FIN=2.9995,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;let id=0;
-  const pon=U=>{const x=F.estado(U),n=Math.floor(U),z=F.estado(FIN),dx=x.d*(2+z.paso-n-x.paso);s.innerHTML=`<g transform="translate(${-36+.38*dx} -21.100) scale(.38)">${F.golpe(x,undefined,'',U<FIN)}</g>`},
-    va=(de,a,ms,fin)=>{const k=++id,t0=performance.now(),f=t=>{if(k!==id||!s.isConnected)return;const u=lim01((t-t0)/ms);pon(de+(a-de)*u);u<1?requestAnimationFrame(f):fin?.()};requestAnimationFrame(f)};
-  if(quieto||ataViga.vista)pon(FIN);else{ataViga.vista=true;va(.6,FIN,1920)}
-  a.onclick=e=>{if(quieto||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();va(1.8,2.08,190,()=>{location.hash='#viga'})}}).catch(()=>{})}
-const lim01=v=>Math.min(1,Math.max(0,v));
 const repasoFila=()=>`<a href="#repaso"><span>Repaso<small>Erratas, parecidos, normas y lo que guardas</small></span><small>${repasoLista().length||''}</small>${FLE}</a>`;
 // Una de Repaso en la portada, en un orden distinto cada día. Las que llevan imagen, solo en la lista: aquí no caben.
 // Las cortas primero (Pedro, 23/12: «las largas hacen que quede todo feo»); las largas, en medio: hacia delante o hacia atrás, se ven antes todas las cortas.
@@ -3476,13 +3551,14 @@ function answerYa(o,ent,del){
     if(run.sab)marcarSabotaje(run.sab,q.id,blank?'bl':run.escFail?'esc':ok?'ok':'ko');
     apuntaFiesta(k);
   }
-  const suelta=run.mode==='suelta';if(suelta){canal('responde');lsSet('muestra',madrid().key)}
+  const suelta=run.mode==='suelta',caza=run.mode==='caza',mas=caza&&run.i+1<run.qs.length;if(suelta){canal('responde');lsSet('muestra',madrid().key)}
   if(!blank&&!suelta)record(q,ok);
-  save();if(run.mode==='dia')flushCloud();
-  const pts=suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
+  save();if(run.mode==='dia'||caza)flushCloud();
+  const crono=caza&&run.ctx;if(crono){crono.ms+=Date.now()-crono.t0;if(!mas){const s=Math.round(crono.ms/1000/run.qs.length),r=mscLee('bm-raptor');mscPon('bm-raptor',{mejor:Math.min(s,r?.mejor??s),ultimo:s,previo:r?.ultimo??null});aviso(`${s} segundos por pregunta. ${!r?'En el examen tienes 60.':s<r.mejor?'Tu mejor marca.':'Tu mejor: '+r.mejor+'.'}`)}}
+  const pts=caza?blank?'En blanco':ok?'Cazado':'Se te ha escapado':suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   pintaResp(q,o,{texto:pts,res:run.escFail?chu(`<strong>El escudo te ha salvado</strong>. ${pts}`,'manc','sola'):undefined,
-    votos:els=>{if(!suelta)(run.mode==='dia'&&!blank?votar(q.id,o):Promise.resolve()).finally(()=>votosEn(els,q.id,o,del))},
-    boton:suelta?'Seguir':pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sigue:()=>{location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')}});
+    votos:els=>{if(!suelta&&!caza)(run.mode==='dia'&&!blank?votar(q.id,o):Promise.resolve()).finally(()=>votosEn(els,q.id,o,del))},
+    boton:caza?mas?'Siguiente':'Volver a Hoy':suelta?'Seguir':pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sigue:()=>{if(mas){run.i++;if(crono)crono.t0=Date.now();return show()}location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')}});
   subeNivel(antes);
 }
 
@@ -3502,7 +3578,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   ${!change?`${avisoG?`<p class="note" style="margin:0">${avisoG==='pin'?'Tu PIN o tu nombre han cambiado. Entra con los nuevos.':'Tu perfil está protegido con Google.'}</p>`:''}${botonGoogle()}${nuevoAqui()?GARANTIA:''}${ne}<details id="nPin"${nuevoAqui()?'':' open'}><summary>Entrar con nombre y PIN</summary><div class="iv-p"><p>Solo si ya tenías perfil.</p>${cNombre}${cPin}${ok}</div></details>`
   :gn?`${cNombre}${ne}${ok}<details id="nPin"><summary>Ya tenía perfil</summary><div class="iv-p"><p>Escribe arriba tu nombre de siempre y aquí tu PIN.</p>${cPin}</div></details><p class="note" style="margin:0;text-align:center">${correo?esc(correo)+' · ':''}<a href="#" id="gOut">Usar otra cuenta</a></p>`
   :`${cn?'<p>Conservas tu progreso y tu puesto en el ranking.</p>'+cNombre:''}${pinOk?cPin:''}${ne}${ok}<button type="button" class="btn sec" id="nc">Cancelar</button>`}</form>${!change?'<p class="legal">Preguntas tipo test cada día, repaso y ranking semanal para preparar la oposición.<br><a href="manuales.html">Manuales oficiales, gratis</a><br><a href="privacidad.html">Privacidad</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="aviso-legal.html#nombre">El nombre</a></p>':''}`;
-  const $n=document.getElementById('ne'),err=msg=>{$n.textContent=msg;$n.hidden=false},gIn=document.getElementById('gIn');if(gIn)gIn.onclick=()=>pulsaGoogle(gIn,err);
+  const $n=document.getElementById('ne'),err=msg=>{$n.innerHTML=esc(msg).replace('hola@mefollolaviga.es',correoA('No puedo entrar'));$n.hidden=false},gIn=document.getElementById('gIn');if(gIn)gIn.onclick=()=>pulsaGoogle(gIn,err);
   const gOut=document.getElementById('gOut');if(gOut)gOut.onclick=async e=>{e.preventDefault();if(!nuevoAqui())return salir();await CUENTA.salir();location.reload()};   // sin cuenta aún: se cambia de Google sin perder lo respondido
   const nm=document.getElementById('nm'),pn=document.getElementById('pn'),nb=document.getElementById('nb'),sp=document.getElementById('sp'),dp=document.getElementById('nPin');
   if(cn)nm.value=NAME;if(gn)nm.value=propone;
@@ -3520,7 +3596,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
     else r=cn?await CUENTA.cambiarNombre(name,pin):change?await CUENTA.cambiarPin(pin):await entraEnSuyo(()=>CUENTA.entrar(name,pin));
     nb.disabled=false;nb.classList.remove('va');
     if(r){if(dia){S=mio;lsSet('inv-dia','')}return err(r)}if(gn&&!pin){resetMonkey();lsSet('estreno',PID);if(lsGet('bcm-inv'))lsSet('bcm-estreno',PID);await Promise.race([estrenoDia().then(estrenoBcm),new Promise(z=>setTimeout(z,4000))])}   // antes de pintar, para que la primera ya sea la suya
-    if(gn&&!pin)canal('cuenta');go(change&&!gn?'perfil':vuelveA()||oposicion().inicio.slice(1));render()};
+    if(gn&&!pin)canal('cuenta');go(change&&!gn?'perfil':vuelveA()||oposicion().inicio.slice(1));render();siguePlanes()};
 }
 let lastPend=null,lastHora=null;
 // Al cambiar la hora se vuelven a pedir al servidor el calendario y las preguntas (por si el calendario ha cambiado)

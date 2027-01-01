@@ -2,12 +2,13 @@
 // estudiar sin conexión y qué se hace si el servidor falla. Cómo se pone cada mazo está en plataforma.js. No pinta: avisa a la pantalla. Pruebas en tests/aldia.test.js.
 import { localDayKey } from './core.js?v=1';
 import { getOne } from './storage.js?v=1';
-import { TOPE_NUEVAS, faltaTexto, mazosPuestos, ponerseAlDia, rellenar } from './plataforma.js?v=1';
+import { topeDia } from './abiertos.js?v=1';
+import { faltaTexto, mazosPuestos, ponerseAlDia, rellenar } from './plataforma.js?v=1';
 
-const RESERVA = 100;   // cuentan para el tope del día (TOPE_NUEVAS): con más, el primer día no quedaría sitio para el mazo que se estudia
+const RESERVA = 30;   // cuentan para el tope del día (topeDia): con más, el primer día no quedaría sitio para el mazo que se estudia
 const CADA = 6e5;   // al volver a la página o a la biblioteca se pregunta otra vez, como mucho cada 10 minutos
 const FALLO = 'El servidor de los mazos no responde. Puedes seguir con las tarjetas que ya tienes; se volverá a intentar solo.';
-const TOPES = { orden: 'Faltan por llegar tarjetas anteriores de este mazo. Vuelve a intentarlo.', tema: 'Este tema aún no toca. Los temas se abren poco a poco, en el mismo orden para todos.', estudiar: 'Tienes muchas tarjetas nuevas sin estudiar. Cuando las estudies, llegarán más.' };
+const TOPES = { orden: 'Faltan por llegar tarjetas anteriores de este mazo. Vuelve a intentarlo.', tema: 'Este tema aún no toca. Los temas se abren poco a poco; en «Tu plan» puedes elegir cuál va después.', estudiar: 'Tienes muchas tarjetas nuevas sin estudiar. Cuando las estudies, llegarán más.' };
 
 // base(): la base de datos abierta. servidor(): {mazos, lista, tarjetas, paquete} de la oposición abierta, o null si no hay. todas(): también las tarjetas apartadas.
 // persona(): {id, puede, lista}: puede, si en este dispositivo se pueden traer mazos sin Monkey abierto; lista, si ya ha conectado. fuera(): no tiene mazos de esta oposición que pedir.
@@ -29,7 +30,7 @@ export function crearMazosAlDia({ cache, deHoy, arbol, base, servidor, todas, pe
     const d = base();
     let r; try { r = await rellenar(d, servidor(), L, new Map(cache.notes.map(n => [n.id, n])), f => { if (d === base()) pantalla.fotos(f); }); } catch (e) { pausa(); throw e; }
     sinPausa(); pantalla.textos(d === base());
-    if (r.tope) pantalla.tope(TOPES[r.tope] || `Hoy ya has recibido ${TOPE_NUEVAS} tarjetas nuevas. Mañana, más.`);
+    if (r.tope) pantalla.tope(TOPES[r.tope] || `Hoy ya has recibido ${topeDia(deHoy.hoy())} tarjetas nuevas. Mañana, más.`);
     return r;
   }
   function pideTexto(cartas) {
@@ -54,6 +55,7 @@ export function crearMazosAlDia({ cache, deHoy, arbol, base, servidor, todas, pe
     if (!falta.length) return [];
     const rep = falta.filter(c => c.phase !== 'new' && (todo || (c.dueDay || hoy) <= semana)).sort((a, b) => (a.dueDay || hoy) < (b.dueDay || hoy) ? -1 : 1);
     if (todo) return [...rep, ...falta.filter(c => c.phase === 'new')];
+    if (deHoy.porElegir()) return rep;   // quien estrena aún no ha dicho por dónde empieza: traerlas ya lo decidiría por él
     const plan = deHoy.mazosDelPlan() || new Set(), sueltas = arbol.sinEnchufar(), por = new Map(), si = deHoy.permite();
     for (const c of L) if (c.phase === 'new' && si(c)) { if (!por.has(c.deckId)) por.set(c.deckId, []); por.get(c.deckId).push(c); }
     // Con plan, las que van a salir antes: solo hay unos pocos temas abiertos (rondas.js).
