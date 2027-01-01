@@ -17,8 +17,8 @@ const DIA=[
 
 const NOCHE='--cu:#6d8387;--cu2:#46585c;--luz:#8ea3a6;--pan:#54696d;--bot:#34474c;--sue:#22343a;--ace:#8d9da2;--ace2:#5b6b70;--mus:#ff8038;--fu:#ffa468';
 const CSS=`.vg{--c1:var(--nvac);position:relative;max-width:720px;margin:0 auto;font:16px/1.5 var(--bt);--cu:#b4c2c4;--cu2:#8fa0a3;--luz:#cdd8d9;--pan:#6f8286;--bot:#3d4d50;--sue:#1f2a2c;--mus:#f0641e;--fu:#c2410c;--ace:#7c8b90;--ace2:#5f6d72;--mad:#c99c62;--cas:#e9b93a;--gu:#3b4a4c}:root[data-theme=dark] .vg{${NOCHE}}
-.vg h2{margin:0;padding:8px 172px 0 0;font:500 clamp(26px,7vw,34px)/1.12 var(--bt);letter-spacing:-.015em}.vg button{font-family:var(--bt);cursor:pointer;touch-action:manipulation}
-.vg-n{display:flex;gap:4px;margin:18px 0 22px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surf)}.vg-n button{flex:1;min-height:44px;border:0;border-radius:999px;background:none;color:var(--mut);font-size:16px;font-weight:600}.vg-n [aria-selected=true]{background:var(--nvac);color:var(--bg)}
+.vg button{font-family:var(--bt);cursor:pointer;touch-action:manipulation}
+.vg .vg-t{margin:26px 0 0;font-size:clamp(25px,6.6vw,32px);font-weight:500;letter-spacing:-.015em}.vg-n{display:flex;gap:22px;margin:8px 0 20px;border-bottom:1px solid var(--line)}.vg-n button{min-height:48px;padding:0;border:0;border-radius:0;background:none;color:var(--mut);font-size:17px}.vg-n [aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--nvac)}
 .vg h3{margin:40px 0 0;font:600 21px/1.2 var(--bt);letter-spacing:-.01em;text-transform:none}.vg h3+p{margin:6px 0 14px;color:var(--mut)}
 .vg-lam{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--surf)}.vg-lam svg{display:block;width:100%;height:auto}.vg-lam text{font:500 11px var(--bt);fill:var(--ink)}.vg-lam .gr text{font-size:13.5px}.vg-lam .q{stroke:var(--line);stroke-width:.5;opacity:.55}.vg-lam .c{fill:none;stroke:var(--nvac);stroke-width:1}.vg-lam .p{fill:var(--nvac)}.vg-lam .t{fill:var(--nvac);font-weight:600}
 .vg-pl{position:absolute;left:10px;top:10px;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:var(--nvac);color:var(--bg)}.vg-pl.der{left:auto;right:8px;top:8px}.vg-pl svg{width:22px;height:22px;margin-left:3px}
@@ -73,7 +73,7 @@ const COTAS_MAL=[
 
 const seg=v=>v.toLocaleString('es-ES',{maximumFractionDigits:1}),TRI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.500v17L20 12z"/></svg>',PLAY=t=>`<button type="button" class="vg-pl" aria-label="${t}">${TRI}</button>`;
 
-// h: app, cruz (html para salir) y comparte (el menú de compartir del móvil o, si no hay, copiar el enlace).
+// h: app y cab (la cabecera del Temario: cerrar, compartir y sus pestañas).
 export function crear(h){
   const {app}=h,$=s=>app.querySelector('.vg '+s),$$=s=>app.querySelectorAll('.vg '+s),aqui=()=>location.hash==='#viga'&&!!app.querySelector('.vg'),quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   let tab='tecnica',fase=0,mal=0,blo=0,nota=10,quien=1,vez=0;
@@ -82,8 +82,7 @@ export function crear(h){
   addEventListener('hashchange',()=>{if(location.hash!=='#viga')vez++});
   function abrir(){tab='tecnica';fase=mal=blo=0;nota=10;quien=1;pinta();scrollTo(0,0)}
   function pinta(){vez++;
-    app.innerHTML=`<style>${CSS}</style><section class="vg"><button type="button" class="comp">Compartir</button>${h.cruz}<h2>Cómo follarte la viga</h2><div class="vg-n" role="tablist" aria-label="Cómo follarte la viga">${[['tecnica','Técnica'],['entreno','Entreno'],['examen','Examen']].map(([k,t])=>`<button type="button" role="tab" id="vg-${k}" aria-controls="vgP" aria-selected="${tab===k}"${tab===k?'':' tabindex="-1"'}>${t}</button>`).join('')}</div><div id="vgP" role="tabpanel" aria-labelledby="vg-${tab}">${{tecnica,entreno,examen}[tab]()}</div></section>`;
-    $('.comp').onclick=()=>h.comparte({title:'Cómo follarte la viga',text:'Cómo follarte la viga: técnica y entreno para la prueba de la maza.',url:'https://mefollolaviga.es/#viga'});
+    app.innerHTML=`<style>${CSS}</style><section class="vg"><div class="cam">${h.cab()}</div><h3 class="vg-t">Cómo follarte la viga</h3><div class="vg-n" role="tablist" aria-label="Cómo follarte la viga">${[['tecnica','Técnica'],['entreno','Entreno'],['examen','Examen']].map(([k,t])=>`<button type="button" role="tab" id="vg-${k}" aria-controls="vgP" aria-selected="${tab===k}"${tab===k?'':' tabindex="-1"'}>${t}</button>`).join('')}</div><div id="vgP" role="tabpanel" aria-labelledby="vg-${tab}">${{tecnica,entreno,examen}[tab]()}</div></section>`;
     const T=[...$$('[role=tab]')];T.forEach((b,i)=>{b.onclick=()=>{tab=b.id.slice(3);pinta();$('#vg-'+tab).focus({preventScroll:true})};b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d)T[(i+d+3)%3].click()}});
     ({tecnica:ataTecnica,entreno:ataEntreno,examen:ataExamen})[tab]()}
   const mandos=(L,k,v)=>`<div class="vg-f" style="--n:${L.length}" role="group">${L.map((t,i)=>`<button type="button" data-${k}="${i}" aria-pressed="${i===v}">${t}</button>`).join('')}</div>`,marca=(q,v)=>$$(q).forEach((b,i)=>b.setAttribute('aria-pressed',i===v));
