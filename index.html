@@ -2445,14 +2445,16 @@ function home(){
   <div class="hoy-n"><a class="cambios" href="#manuales"><b><span data-viaja="t">Temario</span></b><small>Manuales y novedades</small>${escena('temario')}</a>${openLinea(key)}</div>
   <div id="hoyR">${repasoHoy(key)}</div>
   <div id="dsp"></div>
-  <div id="avs">${avisoUnico(eligeModo())}</div>${SUGERIR}</div>${aPrueba()?'<div id="msc"></div>':''}
+  <div id="avs">${avisoUnico(eligeModo())}</div>${SUGERIR}</div>${aPrueba()&&CON_MASCOTA?'<div id="msc"></div>':''}
 ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNote}</p>`:''}</div>`;
   bindTira();bindPush();ataChu();document.getElementById('bSug').onclick=sugerir;
   ataModo();miraModo();miraRacha();diLanzado();ataVispera();
-  pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();if(aPrueba())ponMascota();
+  pintaDsp();cuentaTick();bindRepaso(key);ponDuelo();if(aPrueba()&&CON_MASCOTA)ponMascota();
   encajarHome();protVentana();
 }
 // La mascota (1/1/2027), a prueba: solo la ve Pedro, con la rana, y en su Hoy ocupa el sitio de la moneda del equipo. El resto, igual que antes.
+// Pedro, 1/1: probar su Hoy sin mascota y sin moneda. Con true vuelve la mascota.
+const CON_MASCOTA=false;
 function aPrueba(){const p=PID||lsGet('pid');return OPOID==='madrid'&&!!p&&(lsGet('adm-si')||'').endsWith('|'+p)}
 let MSC=null;
 async function ponMascota(){try{if(!MSC)MSC=Promise.all([import('./mascota.js?v='+APPV),import('./mascota-datos.js?v='+APPV)]).then(([{mascota,entra,marcas},{datos,claveErrata,PRUEBAS}])=>{MSCD={datos,claveErrata,pideMarcas:(m,g)=>marcas(PRUEBAS,m,g)};let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
