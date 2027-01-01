@@ -1,4 +1,4 @@
-// Cómo funciona Test, para quien lo acaba de pagar (Pedro, 1/1/2027). Sale sola la primera vez y queda en un enlace de la portada. La pregunta de ejemplo es inventada y nada se guarda.
+// Cómo funciona Test, para quien lo acaba de pagar (Pedro, 1/1/2027). Sale sola la primera vez, sin enlace para volver (Pedro, 1/1). La pregunta de ejemplo es inventada y nada se guarda.
 const O=[['Echarle agua','El agua se hace vapor de golpe y lanza el aceite ardiendo.'],['Taparla y apagar el fuego',''],['Llevarla al fregadero','Al moverla derramas el aceite ardiendo.']];
 const ej=()=>`<div class="tg-q"><p>Arde el aceite de una sartén. ¿Qué haces?</p>${O.map((o,i)=>`<button type="button" data-o="${i}"><b>${'ABC'[i]}</b><span>${o[0]}</span></button>`).join('')}</div>`;
 const filas=L=>`<ul>${L.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>`;

@@ -86,7 +86,7 @@ const ids=r=>r.preguntas.map(q=>q.id);
 
 test('servidor: sin acceso no sale ni una pregunta; lo da y lo quita el administrador',async()=>{
   assert.deepEqual(await pide(1,''),{acceso:false});sq.exec("INSERT INTO impagos VALUES ('p1','sub_1',5)");assert.equal((await pide(1,'')).impago,5+14*DIA,'la web se entera del cobro fallido aunque no tenga Test');sq.exec('DELETE FROM impagos');await pide(1,'/empezar',{tipo:'sim'},AHORA,403);await pide(1,'/acceso',{pid:'p1',dar:true},AHORA,403);
-  assert.deepEqual(await pide(9,'/acceso',{pid:'p1',dar:true}),{con:['p1']});assert.deepEqual(await pide(1,''),{acceso:true,temas:{},rap:{},antes:[]});
+  assert.deepEqual(await pide(9,'/acceso',{pid:'p1',dar:true}),{con:['p1']});const{banco,...resto}=await pide(1,'');assert.deepEqual(resto,{acceso:true,temas:{},rap:{},antes:[]});assert.deepEqual(Object.keys(banco).length,TEMAS.length);assert.ok(Object.values(banco).every(x=>x[0]===0&&x[1]>=0),'nada visto y cuántas hay de cada tema');
   await pide(9,'/acceso',{pid:'p2',dar:true});assert.deepEqual(await pide(9,'/acceso',{pid:'p2',dar:false}),{con:['p1']});assert.equal((await pide(9,'')).acceso,true,'el administrador entra siempre');});
 test('servidor: nunca da las de Hoy que no han salido ni la reserva; al pasar su día, sí',async()=>{
   const vistas=new Set();for(let i=0;i<25;i++)for(const x of ids(await pide(9,'/empezar',{tipo:'tema',temas:['ACS'],n:20})))vistas.add(x);
