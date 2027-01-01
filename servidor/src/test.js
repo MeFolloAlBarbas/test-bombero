@@ -70,6 +70,12 @@ function conNuevos(temas, F, n) {
   const a = fijas(A.map(F), A.length * 2), b = fijas(B.map(F), n - a.length);
   return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(x => x !== undefined);
 }
+// El porqué de cada rápida es el de su pregunta del banco, que tiene el mismo id (Pedro, 1/1/2027). Solo viaja con la rápida, que ya lleva la respuesta.
+async function conPorque(db, L) {
+  const r = await db.prepare("SELECT id, json_extract(j, '$.rec') AS rec, json_extract(j, '$.porque') AS porque, json_extract(j, '$.ojo') AS ojo FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))").bind(JSON.stringify(L.map(q => q.id))).all();
+  const de = new Map(r.results.map(({ id, ...x }) => [id, x]));
+  return L.map(q => ({ ...q, ...de.get(q.id) }));
+}
 async function demo(env, b, fecha, ahora) {
   const temas = [...new Set(Array.isArray(b.temas) ? b.temas : [])], suya = b.opo === 'bcm' ? TEMA_BCM : b.opo === 'psi' ? TEMA_PSI : null, rap = b.tipo === 'rap' && !suya, F = suya || (rap ? RAP : TEMA), suyos = suya ? EXAMENES[b.opo].TEMAS : TEMAS;
   if (!rap && b.tipo !== 'tema' || !temas.length || !temas.every(t => suyos.includes(t))) throw new Fallo(400, 'Elige algún tema.');
@@ -79,7 +85,7 @@ async function demo(env, b, fecha, ahora) {
   const r = await env.DB.prepare(`SELECT id, j FROM ${rap ? 'rapidas' : 'preguntas'} WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, JSON.parse(x.j)]));
   const L = ids.filter(id => de.has(id)).map(id => { const q = de.get(id), t = tema.get(id); if (rap) return { id, t, q: q.q, o: q.o, c: q.c }; for (const k of NO_VIAJAN) delete q[k]; if (q.te) q.te[2] = 1; return { ...q, t }; });   // te[2]: su texto se abre siempre
   if (!L.length) throw new Fallo(404, 'Todavía no hay preguntas de esos temas.');
-  return L;
+  return rap ? conPorque(env.DB, L) : L;
 }
 
 // «Ver en el temario»: quien paga (Test o Tarjetas), en todas. Las de la demo y las 12 de bienvenida, siempre y a cualquiera. Quien no paga, en todas hasta TEXTO_LIMITE y luego
@@ -214,7 +220,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const r = await db.prepare('SELECT id, j FROM rapidas WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).all(), de = new Map(r.results.map(x => [x.id, x.j]));
       if (!await db.prepare(`INSERT INTO rap_vistas (pid, j, dia, n) VALUES (?1, '{}', ?2, ?3) ON CONFLICT (pid) DO UPDATE SET n = CASE WHEN dia = excluded.dia THEN n ELSE 0 END + excluded.n, dia = excluded.dia
         WHERE ?4 OR CASE WHEN dia = excluded.dia THEN n ELSE 0 END + excluded.n <= ?5 RETURNING n`).bind(y.pid, fecha, ids.length, dueno ? 1 : 0, TOPE_RAP).first()) throw new Fallo(429, 'Has llegado al máximo de rápidas de hoy. Mañana puedes seguir.');
-      return responder({ preguntas: ids.map(id => { const { q, o, c } = JSON.parse(de.get(id)); return { id, t: tema.get(id), q, o, c }; }) });
+      return responder({ preguntas: await conPorque(db, ids.map(id => { const { q, o, c } = JSON.parse(de.get(id)); return { id, t: tema.get(id), q, o, c }; })) });
     }
     if (ruta === '/rapidas/vistas') {
       const v = b.v && typeof b.v === 'object' && !Array.isArray(b.v) ? Object.entries(b.v) : [];

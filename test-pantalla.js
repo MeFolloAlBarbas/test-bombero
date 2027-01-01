@@ -141,24 +141,32 @@ export function crear(h){
   // ----- Rápidas: se responde, se ve la buena y pasa sola. Cada una sale una vez: la fallada se apunta y sale al acabar, en «Para repasar» (Pedro, 23/12). No se guardan a medias.
   let RP=null;
   async function rapidas(b){if(ocup)return;ocup=true;b.disabled=true;const demo=!h.acceso(),temas=MO?elegidos():[],n=M.aj.nr;
-    try{const r=await(demo?h.api('/demo',{tipo:'rap',temas:elegidos()}):h.api('/rapidas',{temas,n,peor:MO===1}));RP={demo,temas,qs:r.preguntas,cola:r.preguntas.map((_,i)=>i),v:{},ord:[0,1,2]};if(aqui()){vista='rap';otra()}}
+    try{const r=await(demo?h.api('/demo',{tipo:'rap',temas:elegidos()}):h.api('/rapidas',{temas,n,peor:MO===1}));RP={demo,temas,qs:r.preguntas,cola:r.preguntas.map((_,i)=>i),v:{},ord:[0,1,2],hist:[],atras:0};if(aqui()){vista='rap';otra()}}
     catch(e){h.aviso(e.message);b.disabled=false}ocup=false}
   const RAP=()=>RP.qs[RP.cola[0]],bien=()=>RP.qs.filter(q=>RP.v[q.id]===1).length;
   function otra(){if(!RP.cola.length)return finRap();RP.ya=null;RP.ord=baraja();pintaRap();scrollTo(0,0)}
-  function pintaRap(){const q=RAP(),n=RP.qs.length,hechas=n-new Set(RP.cola).size,ya=RP.ya!==null;
-    raiz(`<div class="tt-q"><div class="tt-rt"><button type="button" id="ttX" aria-label="Salir">${X}</button><b aria-label="${hechas} de ${n}">${hechas} <span>/ ${n}</span></b><span></span></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
-      <div class="tt-en"><p class="enun">${esc(q.q)}</p></div><div class="tt-op" id="ttOp">${RP.ord.map((o,k)=>`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===RP.ya?' koc':''):''}" data-o="${o}" ${ya?'aria-disabled="true"':''}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
-      <p class="sr" role="status">${ya?(RP.ya===q.c?'Correcta':'La buena es '+esc(q.o[q.c])):''}</p></div>`,'ra');document.body.classList.add('tt-r');
-    $('#ttX').onclick=dejaRap;$$('#ttOp .op').forEach(b=>b.onclick=e=>{e.stopPropagation();RP.ya===null?elige(+b.dataset.o):sigue()});if(ya)$('.tt-q').onclick=sigue}
+  // Se puede ir atrás (solo para mirar), y adelante sin contestar deja la pregunta en blanco: no se apunta como vista (Pedro, 1/1/2027).
+  const porque=q=>{if(!q.porque&&!q.rec&&!q.ojo)return '';return `<details class="tt-pq"><summary>Ver por qué</summary>${q.rec?`<p class="rec">${q.rec}</p>`:''}${q.porque?`<p>${q.porque}</p>`:''}${q.ojo?`<div><h4>Ojo</h4>${q.ojo}</div>`:''}</details>`};
+  const avisa=q=>RP.demo?'':`<button type="button" class="tt-av" data-av="${q.id}">Avisar de un error</button>`;
+  const ataAvisos=()=>$$('[data-av]').forEach(b=>b.onclick=e=>{e.stopPropagation();h.avisar(RP.qs.find(q=>q.id===+b.dataset.av))});
+  function pintaRap(){const w=RP.atras?RP.hist[RP.hist.length-RP.atras]:null,q=w?w.q:RAP(),n=RP.qs.length,hechas=RP.hist.length-RP.atras+1,ya=!!w||RP.ya!==null,marca=w?w.o:RP.ya,ord=w?w.ord:RP.ord;
+    raiz(`<div class="tt-q"><div class="tt-rt"><span class="tt-ri"><button type="button" id="ttX" aria-label="Salir">${X}</button>${RP.hist.length>RP.atras?`<button type="button" id="ttAn" aria-label="Pregunta anterior">${IZ}</button>`:''}</span><b aria-label="${hechas} de ${n}">${hechas} <span>/ ${n}</span></b><span class="tt-ri d"><button type="button" id="ttSg" aria-label="${ya?'Siguiente':'Dejar en blanco'}">${DE}</button></span></div><div class="tt-rp" aria-hidden="true"><i style="transform:scaleX(${hechas/n})"></i></div>
+      <div class="tt-en"><p class="enun">${esc(q.q)}${w?h.nota(q):''}</p></div><div class="tt-op" id="ttOp">${ord.map((o,k)=>`<button type="button" class="op${ya?' rv'+(o===q.c?' okc':o===marca?' koc':''):''}" data-o="${o}" ${ya?'aria-disabled="true"':''}><span class="ol" aria-hidden="true">${L[k]}</span><span class="ot">${esc(q.o[o])}</span></button>`).join('')}</div>
+      ${w?porque(q)+avisa(q):''}<p class="sr" role="status">${ya?(marca===q.c?'Correcta':'La buena es '+esc(q.o[q.c])):''}</p></div>`,'ra');document.body.classList.add('tt-r');
+    $('#ttX').onclick=dejaRap;$$('#ttOp .op').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!w)RP.ya===null?elige(+b.dataset.o):sigue()});if(ya&&!w)$('.tt-q').onclick=sigue;
+    const an=$('#ttAn');if(an)an.onclick=e=>{e.stopPropagation();atras()};$('#ttSg').onclick=e=>{e.stopPropagation();adelante()};ataAvisos()}
+  function atras(){if(RP.hist.length<=RP.atras)return;clearTimeout(RP.t);RP.atras++;pintaRap()}
+  function adelante(){if(RP.atras){RP.atras--;if(RP.atras||RP.ya===null)return pintaRap()}if(RP.ya!==null)return sigue();rapPasa(null)}
+  function rapPasa(o){RP.hist.push({q:RAP(),ord:RP.ord,o});RP.cola.shift();otra()}
   // Acertada, pasa casi al momento; fallada, da tiempo a leer la buena. Un toque o cualquier atajo la adelanta.
   function elige(o){const q=RAP(),ok=o===q.c;RP.ya=o;RP.v[q.id]=ok?1:0;pintaRap();RP.t=setTimeout(sigue,ok?450:1800)}
-  function sigue(){clearTimeout(RP?.t);if(!RP||vista!=='rap'||RP.ya===null)return;RP.cola.shift();otra()}
+  function sigue(){clearTimeout(RP?.t);if(!RP||vista!=='rap'||RP.ya===null||RP.atras)return;rapPasa(RP.ya)}
   function apunta(){if(!RP||RP.demo||RP.enviada||!Object.keys(RP.v).length)return;RP.enviada=true;envia({v:RP.v})}
   function dejaRap(){apunta();clearTimeout(RP.t);RP=null;deja();portada();scrollTo(0,0)}
-  function finRap(){apunta();vista='fin';const demo=RP.demo,n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]===0);if(demo)h.probada?.(false);
+  function finRap(){apunta();vista='fin';const demo=RP.demo,n=RP.qs.length,b=bien(),mal=RP.qs.filter(q=>RP.v[q.id]!==1);if(demo)h.probada?.(false);
     raiz(`<button type="button" class="tt-vu" id="ttVolver">${IZ}Volver a Test</button><section class="tt-hr"><div>${cifra(String(b),true)}<p class="tt-su">de ${n} acertadas</p></div><div class="tt-co"><button type="button" class="btn" id="ttEm">${demo?'Repetir':'Otras '+n}</button></div></section>${demo?pago(true):''}
-      ${mal.length?`<h3 class="tt-h">Para repasar</h3><ul class="tt-rl">${mal.map(q=>`<li><span>${esc(q.q)}</span><b>${esc(q.o[q.c])}</b></li>`).join('')}</ul>`:''}`);document.body.classList.remove('tt-r');scrollTo(0,0);
-    $('#ttVolver').onclick=()=>{RP=null;portada();scrollTo(0,0)};$('#ttEm').onclick=e=>rapidas(e.currentTarget);conPago()}
+      ${mal.length?`<h3 class="tt-h">Para repasar</h3><ul class="tt-rl">${mal.map(q=>`<li><span>${esc(q.q)}${q.id in RP.v?'':'<small>En blanco</small>'}</span><b>${esc(q.o[q.c])}</b>${porque(q)?porque(q).replace('</details>',avisa(q)+'</details>'):avisa(q)}</li>`).join('')}</ul>`:''}`);document.body.classList.remove('tt-r');scrollTo(0,0);
+    $('#ttVolver').onclick=()=>{RP=null;portada();scrollTo(0,0)};$('#ttEm').onclick=e=>rapidas(e.currentTarget);ataAvisos();conPago()}
 
   // ----- Respondiendo
   function abre(r){R=r;vista='resp';anda();pregunta()}
@@ -204,7 +212,7 @@ export function crear(h){
   const pasa=k=>vista==='fin'?salta(k):ir(R.i+k);
   // Atajos: los números responden; las flechas cambian de pregunta.
   document.addEventListener('keydown',e=>{if(vista==='portada'||!aqui()||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.repeat&&!e.key.startsWith('Arrow'))return;
-    if(vista==='rap'){if(RP.ya!==null){if(/^(1|2|3|Enter| |ArrowRight)$/.test(e.key)){e.preventDefault();sigue()}}else if(/^[123]$/.test(e.key)){e.preventDefault();elige(RP.ord[e.key-1])}return}if(RP)return;
+    if(vista==='rap'){if(e.key==='ArrowLeft'){e.preventDefault();atras()}else if(RP.atras||RP.ya===null&&e.key==='ArrowRight'){if(/^(Enter| |ArrowRight)$/.test(e.key)){e.preventDefault();adelante()}}else if(RP.ya!==null){if(/^(1|2|3|Enter| |ArrowRight)$/.test(e.key)){e.preventDefault();sigue()}}else if(/^[123]$/.test(e.key)){e.preventDefault();elige(RP.ord[e.key-1])}return}if(RP)return;
     if(e.key==='ArrowLeft')pasa(-1);else if(e.key==='ArrowRight')pasa(1);else if(vista==='fin')return;else if(/^[1-4]$/.test(e.key)&&e.key<=opciones)responde(R.ord[R.i][e.key-1]);else return;e.preventDefault()});
   let t0=null;app.addEventListener('touchstart',e=>{t0=aqui()&&e.target.closest('.tt-q')&&e.touches.length===1?e.touches[0]:null},{passive:true});
   app.addEventListener('touchend',e=>{if(!t0||vista==='portada'||RP)return;const t=e.changedTouches[0],x=t.clientX-t0.clientX;if(Math.abs(x)>70&&Math.abs(t.clientY-t0.clientY)<45)pasa(x<0?1:-1)},{passive:true});
