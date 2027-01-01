@@ -389,9 +389,14 @@ input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var
 .xp .te small{margin-left:auto;font:15px var(--bt);color:var(--mut)}.xp .te[aria-busy=true]{opacity:.55}
 .xp .cuer{padding:2px 18px 20px;font:17px/1.55 var(--bt);color:var(--ink);text-wrap:pretty}
 .xp .cuer h4{margin:16px 0 3px;font:600 15px var(--bt);letter-spacing:0;text-transform:none;color:var(--mut)}.xp .cuer h4.oj{color:var(--kot)}.xp .cuer .src{margin:14px 0 0;font-size:14px}
-/* Un solo subrayado para la explicación y el temario: el trazo del rotulador, bajo las letras. */
+/* Claves de la explicación en el color de la respuesta, y en «Ojo» en coral; sin subrayar (Pedro, 1/1/2027). El temario sigue con el trazo bajo las letras. */
 :root{--ro:#ffe169}:root[data-theme=dark]{--ro:#8a6a00}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ro:#8a6a00}}
-:root:root :is(.te-h,.xp) mark{padding:0;border-radius:0;color:inherit;font-weight:inherit;box-shadow:none;background:linear-gradient(transparent 74%,var(--ro) 74%) no-repeat 0 0/100% 100%}:root:root .xp mark.k{background:none;font-weight:600}
+:root{--kv:var(--okt);--kr:var(--kot)}:root[data-theme=dark]{--kv:#6fe3a1;--kr:#ff9598}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--kv:#6fe3a1;--kr:#ff9598}}
+:root:root .xp mark{padding:0;border-radius:0;box-shadow:none;background:none;font-weight:600;color:var(--kv)}:root:root .xp .cuer h4.oj~mark{color:var(--kr)}:root:root .xp .cuer h4.oj~h4~mark{color:var(--kv)}:root:root .xp mark.k{color:inherit}:root:root .xp .cuer h4.oj~mark.k{color:var(--kr)}:root:root .xp .cuer h4.oj~h4~mark.k{color:inherit}
+/* La acertada y la fallada, ya respondidas, en el mismo verde y coral */
+#app#app :is(.tt-op,#ops).breve .op.okc{color:var(--kv)}#app#app :is(.tt-op,#ops).breve .op.koc{color:var(--kr)}#app#app :is(.tt-op,#ops).breve .op.okc .ol{background:var(--kv);color:var(--okb)}#app#app :is(.tt-op,#ops).breve .op.koc .ol{background:var(--kr);color:var(--kob)}
+:root:root .xp .cuer h4{color:var(--kv)}:root:root .xp .cuer h4.oj{color:var(--kr)}
+:root:root .te-h mark{padding:0;border-radius:0;color:inherit;font-weight:inherit;box-shadow:none;background:linear-gradient(transparent 74%,var(--ro) 74%) no-repeat 0 0/100% 100%}
 /* Ver en el temario */
 dialog.sus-d:focus{outline:0}
 dialog.sus-d:has(.te-h){overscroll-behavior:contain;padding:26px 24px max(30px,env(safe-area-inset-bottom));background:var(--surf)}
