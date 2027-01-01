@@ -2458,9 +2458,9 @@ let MSC=null;
 async function ponMascota(){try{if(!MSC)MSC=import('./mascota.js?v='+APPV).then(({mascota})=>{let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
     return mascota({m:m?.a==='rana'?m:{a:'rana',d:1},img:'img/mascota/',datos:datosMascota,guarda:x=>{try{localStorage.setItem('bm-mascota',JSON.stringify(x))}catch(e){}}})});
   const p=await MSC,e=document.getElementById('msc');if(e&&!e.firstChild)p.pon(e)}catch(e){MSC=null;console.error(e)}}
-// Lo que cuenta su ficha, todo de Hoy.
-function datosMascota(){let ok=0,ko=0;for(const s of Object.values(S.stats)){ok+=s.ok;ko+=s.ko}const n=racha(madrid().key),p=ok+ko?Math.round(100*ok/(ok+ko)):null;
-  return [['Racha',n+(n===1?' día':' días'),'Seguidos haciendo Hoy.'],['Puntería',p===null?'—':p+' %','De lo que contestas en Hoy, lo que aciertas.',p],['Preguntas',Object.keys(S.stats).length,'Distintas de Hoy que ya has contestado.'],['Fallos',S.fallos.length,'Las de Hoy que aún no has acertado.']]}
+// Lo que vigila su animal. La rana, que caza moscas, tus fallos de Hoy; cada uno de los demás tendrá lo suyo.
+function datosMascota(){const n=S.fallos.length;
+  return {vigila:'Vigila tus fallos',cifra:n,que:n===1?'fallo de Hoy sin acertar':'fallos de Hoy sin acertar',consejo:n?'Cuando te los proponga, no los dejes pasar: son los puntos que tienes más cerca.':'Ninguno pendiente. Sigue así.'}}
 // Inicio sin barra de desplazamiento (10/12): si no cabe, se compacta poco a poco (--k de 1 a 0,45) hasta que quepa en la pantalla
 function encajarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';let k=1;w.style.setProperty('--k',k);
   const de=document.documentElement;while(de.scrollHeight>innerHeight+1&&k>.45){k=Math.round((k-.05)*100)/100;w.style.setProperty('--k',k)}
