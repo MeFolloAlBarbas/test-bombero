@@ -53,16 +53,25 @@
       }
     }
 
-    // Si no se ha podido leer la cuenta no se escribe: taparía lo respondido en otro dispositivo.
+    // Leer, juntar y escribir, en una sola operación (2/1/2027): si otro dispositivo guarda entre medias, Firebase la repite con lo suyo. Antes se
+    // escribía sobre lo leído hasta 2 minutos antes y se tapaba. Si no se puede leer, tampoco se escribe.
     async function guardar() {
-      await leer();
-      if (servidor === undefined) throw new Error('cuenta sin leer');
-      const estado = foto(progreso.ver());
-      if (servidor && estable(estado) === estable(servidor)) return;
-      const d = { estado, pid: yo.pid, nombre: yo.nombre, actualizado: Date.now() };
-      try { await (servidor ? nube().fs.updateDoc(perfil(), d) : nube().fs.setDoc(perfil(), d)); }   // updateDoc conserva la marca «movido»
-      catch (e) { if (e && e.code === 'permission-denied') await leer(true); throw e; }   // ha cambiado el PIN en otro sitio: leerlo lo dice y pide entrar
-      servidor = estado; copiar();
+      const igual = e => !!e && estable(foto(progreso.ver())) === estable(e);
+      if (!yo.key) throw new Error('cuenta sin leer');
+      if (igual(servidor)) await leer();
+      if (igual(servidor)) return;
+      const r = perfil(), { pid, nombre } = yo;
+      try {
+        servidor = await nube().fs.runTransaction(nube().db, async tr => {
+          const s = await tr.get(r), v = s.exists() ? s.data() : null;
+          if (v && v.movido) throw Object.assign(new Error('movido'), { code: 'permission-denied' });
+          if (v) progreso.juntar(v.estado || {});
+          const estado = foto(progreso.ver()), d = { estado, pid, nombre, actualizado: Date.now() };
+          if (!v) tr.set(r, d); else if (!igual(v.estado)) tr.update(r, d);   // update conserva la marca «movido»
+          return estado;
+        });
+      } catch (e) { if (e && e.code === 'permission-denied') await leer(true); throw e; }   // ha cambiado el PIN en otro sitio: leerlo lo dice y pide entrar
+      leido = Date.now(); copiar();
     }
 
     // Copia (sirve para restablecer el PIN y es de donde el Panel saca la «Actividad de hoy»): se escribe cuando cambia la actividad

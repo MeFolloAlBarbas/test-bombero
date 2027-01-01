@@ -16,6 +16,9 @@ function nube(){const D=new Map(),n={D,cae:null,cuentasGoogle:new Set()};
     getDoc:async k=>{red(k);return snap(k,D.get(k))},setDoc:async(k,v)=>{red('w:'+k);D.set(k,structuredClone(v))},updateDoc:async(k,v)=>{red('w:'+k);upd(D,k,v)},deleteDoc:async k=>{D.delete(k)},
     getDocs:async({c,w:[f,v]})=>({docs:[...D].filter(([k,d])=>k.startsWith(c+'/')&&d[f]===v).map(([k,d])=>snap(k,d))}),
     writeBatch:()=>{const L=[];return {set:(k,v)=>L.push(['set',k,v]),update:(k,v)=>L.push(['upd',k,v]),commit:async()=>{const M=new Map(D);for(const [t,k,v] of L){red('w:'+k);t==='set'?M.set(k,structuredClone(v)):upd(M,k,v)}D.clear();M.forEach((v,k)=>D.set(k,v))}}}};
+  // Como Firestore: si lo leído ha cambiado al ir a escribir, la operación se repite. n.enMedio: lo que hace otro dispositivo justo entonces.
+  n.fs.runTransaction=async(_,f)=>{for(let i=0;i<5;i++){const L=[],leido=new Map(),r=await f({get:async k=>{red(k);leido.set(k,JSON.stringify(D.get(k)));return snap(k,D.get(k))},set:(k,v)=>L.push(['set',k,v]),update:(k,v)=>L.push(['upd',k,v])});
+    const m=n.enMedio;n.enMedio=null;if(m)await m();if(L.length&&[...leido].some(([k,v])=>JSON.stringify(D.get(k))!==v))continue;for(const [t,k,v] of L){red('w:'+k);t==='set'?D.set(k,structuredClone(v)):upd(D,k,v)}return r}throw new Error('aborted')};
   perfilAntiguo(D,'Ana Prueba','1111');perfilAntiguo(D,'Otra Persona','4444');   // los de las pruebas ya existían con PIN
   return n}
 // El mismo Firestore visto por un dispositivo: cada operación pasa por firestore.rules.
@@ -23,6 +26,7 @@ function vigilado(N,quien){const exige=(q,k,v,D=N.D)=>{if(!permite(D,quien(),q,k
   const pon=(k,v)=>exige(N.D.has(k)?'update':'create',k,v),cambia=(k,v)=>exige('update',k,{...N.D.get(k),...v});
   return {...N.fs,getDoc:async k=>{exige('get',k);return N.fs.getDoc(k)},setDoc:async(k,v)=>{pon(k,v);return N.fs.setDoc(k,v)},updateDoc:async(k,v)=>{if(N.D.has(k))cambia(k,v);return N.fs.updateDoc(k,v)},
     deleteDoc:async k=>{exige('delete',k);return N.fs.deleteDoc(k)},getDocs:async q=>{const r=await N.fs.getDocs(q);r.docs.forEach(d=>exige('list',q.c+'/'+d.id));return r},
+    runTransaction:(db,f)=>N.fs.runTransaction(db,t=>f({get:async k=>{exige('get',k);return t.get(k)},set:(k,v)=>{pon(k,v);t.set(k,v)},update:(k,v)=>{cambia(k,v);t.update(k,v)}})),
     writeBatch:()=>{const b=N.fs.writeBatch(),L=[];return {set:(k,v)=>{L.push(()=>pon(k,v));b.set(k,v)},update:(k,v)=>{L.push(()=>cambia(k,v));b.update(k,v)},commit:async()=>{L.forEach(f=>f());return b.commit()}}}}}
 // Un dispositivo: su sesión de Firebase, su navegador y su progreso. google: uid de la cuenta de Google que se elige en la ventana.
 function aparato(N,uid,dias=[],google){const ls={},v={recargas:0,renombres:[]},hora=d=>({[d]:{9:{id:'q',a:0}}});let S={stats:{},fallos:[],daily:Object.assign({},...dias.map(hora)),start:null};
@@ -54,6 +58,9 @@ test('si falla la lectura o el envío, el cambio se cancela y no se toca nada',a
     assert.equal(JSON.stringify([...N.D]),antes);assert.deepEqual({...a.quien()},{...yo});}});
 test('sin leer la cuenta no se escribe encima de lo de otro dispositivo',async()=>{const N=nube(),a=aparato(N,'u1',['d1']);await a.entrar('Ana Prueba','1111');
   const k=a.quien().key,antes=JSON.stringify(N.D.get('perfiles/'+k));N.cae=x=>x==='perfiles/'+k;await assert.rejects(a.guardar());assert.equal(JSON.stringify(N.D.get('perfiles/'+k)),antes);});
+test('dos dispositivos que guardan en menos de 2 minutos: no se pierde lo de ninguno, ni aunque guarden a la vez',async()=>{const {N,a,b}=await dos(),dias=()=>Object.keys(perfil(N,a).estado.daily).sort().join();
+  b.responde('d3');await b.guardar();a.responde('d4');await a.guardar();assert.equal(dias(),'d1,d2,d3,d4','a había leído antes de que b guardara');assert.equal(a.dias(),'d1,d2,d3,d4');
+  a.responde('d5');b.responde('d6');N.enMedio=()=>b.guardar();await a.guardar();assert.equal(dias(),'d1,d2,d3,d4,d5,d6','b guarda entre la lectura y la escritura de a');});
 test('restablecer el PIN desde el Panel: junta lo último y el antiguo deja de valer, también en sus dispositivos',async()=>{const {N,a,b}=await dos();
   N.D.set('copias/'+a.quien().pid,{estado:{daily:{d0:{9:{id:'q',a:1}}}}});
   assert.equal(await aparato(N,'adm').restablecer(a.quien().pid,'Ana Prueba','3333'),'');
