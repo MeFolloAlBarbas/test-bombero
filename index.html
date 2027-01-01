@@ -1112,14 +1112,15 @@ const h=location.hash.slice(1),t=h.startsWith('tarjetas')?'tarjetas':h.startsWit
 <script src="cuenta.js?v=1"></script>
 <script src="cartas.js?v=1"></script>
 <script src="brasas.js?v=1"></script>
-<script>/* Copos en Hoy hasta Reyes */
+<script>/* Copos en las pestañas principales hasta Reyes; al estudiar, no */
 (function(){if(new Date()>=new Date(2027,0,7)||matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate)return;
 let c=null;const azar=(a,b)=>a+Math.random()*(b-a),crea=()=>{const d=document.createElement('div');d.className='nieve';d.setAttribute('aria-hidden','true');
 for(let n=0;n<42;n++){const f=document.createElement('i'),punto=n%6>0,z=Math.random(),t=punto?3+z*6:13+z*9,v=azar(10,26),fase=azar(0,6.3),g=punto?0:azar(-90,90),ms=punto?34000-z*14000:26000-z*8000;if(punto)f.className='p';
 f.style.cssText=`left:${azar(0,100)}%;width:${t}px;height:${t}px;opacity:${.3+z*.5}`;d.append(f);
 f.animate(Array.from({length:25},(_,k)=>({transform:`translate(${Math.sin(fase+k/24*12.566)*v}px,${k*4.5}vh) rotate(${k*g/24}deg)`})),{duration:ms,delay:-azar(0,ms),iterations:Infinity})}return d},
-pon=()=>{const hoy=/^(#(inicio|hoy|bcm\/hoy)?)?$/.test(location.hash);if(hoy&&!c)document.body.append(c=crea());else if(!hoy&&c){c.remove();c=null}};
-addEventListener('hashchange',pon);pon()})();</script>
+estudia=()=>{try{if(run&&run.mode!=='suelta')return true}catch(e){}return document.body.classList.contains('tt-r')||!!document.querySelector('#app .tt-q,#app .monkey-app:is([data-view="study"],[data-view="card"],[data-view="editor"])')},
+pon=()=>{const si=/^(#((bcm\/)?(hoy|test|ranking|comunidad)|inicio|tarjetas|perfil|bcm\/(monkey|psico))?)?$/.test(location.hash)&&!estudia();if(si&&!c)document.body.append(c=crea());else if(!si&&c){c.remove();c=null}};
+addEventListener('hashchange',pon);new MutationObserver(pon).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-view']});pon()})();</script>
 <script src="viaje.js?v=1"></script>
 <script src="progreso.js?v=1"></script>
 <script src="banco.js?v=1"></script>
