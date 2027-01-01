@@ -165,7 +165,8 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       const suma = (v, ok) => { const r = {}; for (const id in v) { const t = tema.get(+id); if (t) { const x = r[t] ||= [0, 0]; x[0] += ok(v[id]); x[1]++; } } return r; };
       // banco: por tema, [cuántas ha respondido, hace cuántos días fue la última (null si ninguna)].
       const hoy = dias(fecha), banco = Object.fromEntries(examen.TEMAS.map(t => { const L = (porTema.get(t) || []).filter(id => id in v); return [t, [L.length, L.length ? hoy - Math.max(...L.map(id => v[id][1])) : null]]; }));
-      return responder({ acceso: true, banco, temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
+      const mes = Object.fromEntries(Object.entries(v).filter(x => x[1][1] >= hoy - 30));
+      return responder({ acceso: true, banco, mes: suma(mes, x => x[0]), temas: suma(v, x => x[0]), rap: suma(JSON.parse(g?.j || '{}'), x => x), antes: antes.results, ...sinPagar });
     }
     if (req.method !== 'POST') throw new Fallo(404, 'no encontrado');
     if (ruta === '/empezar') {

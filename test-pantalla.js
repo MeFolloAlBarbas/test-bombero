@@ -75,10 +75,12 @@ export function crear(h){
     return `<section class="tt-hr"><div>${cifra(String(n),gira)}<p class="tt-su">de ${r.qs.length} contestadas${sim?`, quedan <b id="ttQ">${reloj(queda(r))}</b>`:''}</p>${sim?'':`<p class="tt-su">${esc(nombre(r))}</p>`}</div><div class="tt-co"><button type="button" class="btn" id="ttSigue">Seguir</button><button type="button" class="btn sec" id="ttTira">Descartar</button></div></section>${bloques(F.map(([g,n,v])=>[g,`${n} ${n===1?'pregunta':'preguntas'}`,v*100/n,v+'/'+n]))}`};
   // Los fallos de hoy (el duelo), en una línea: en grande solo salen en Hoy.
   const ponFallos=()=>{const e=$('#ttFa'),n=h.duelo?.()?.pendientes()||0;if(!e)return;e.hidden=!n;e.innerHTML=`<b>${n}</b>${n===1?'fallo':'fallos'} por aclarar${CH}`};
-  const pct=(T,D=M.d?.temas)=>{let ok=0,n=0;for(const t of T){const x=D?.[t];if(x){ok+=x[0];n+=x[1]}}return n?Math.round(ok*100/n):null};
-  const datos=()=>ap==='rap'?M.d?.rap:M.d?.temas,elegidos=()=>{const F=MO===1?flojos(datos(),BLOQUES):null;return MO===0?TEMAS:TEMAS.filter(t=>F?F.some(g=>t in BLOQUES[g]):SEL.has(t))};
+  const pct=(T,D=al())=>{let ok=0,n=0;for(const t of T){const x=D?.[t];if(x){ok+=x[0];n+=x[1]}}return n?Math.round(ok*100/n):null};
+  const datos=()=>ap==='rap'?M.d?.rap:al(),elegidos=()=>{const F=MO===1?flojos(datos(),BLOQUES):null;return MO===0?TEMAS:TEMAS.filter(t=>F?F.some(g=>t in BLOQUES[g]):SEL.has(t))};
   const brillo=T=>{const d=Math.min(...T.map(t=>M.d?.banco?.[t]?.[1]??99));return d<=3?'':d<=7?.7:.45};
-  const porBloques=()=>GR.map(([,T])=>pct(T,M.d?.temas));
+  // Aciertos de los últimos 30 días; un bloque con menos de 20 respuestas en ese tiempo sigue con todo lo contestado.
+  function al(){const todo=M.d?.temas,mes=M.d?.mes;if(!mes)return todo;const d={};for(const [,T] of GR){const S=T.reduce((n,t)=>n+(mes[t]?.[1]||0),0)>=20?mes:todo;for(const t of T)d[t]=S?.[t]}return d}
+  const porBloques=()=>GR.map(([,T])=>pct(T));
   // Al acabar, los arcos de lo que se ha trabajado: salen como estaban y se mueven a como quedan cuando contesta el servidor.
   function premio(r){if(r.demo||PS||!r.antes)return '';const D=r.desp||r.antes;
     return `<svg class="tt-an tt-pr" viewBox="-26 0 412 250" role="img" aria-label="Tus bloques">${GR.map(([g,T],i)=>{const w=2*Math.PI/GR.length,m=i*w,d=`d="M${en(94,m-w/2+.075)}A94 94 0 0 1 ${en(94,m+w/2-.075)}"`,[x,y]=en(105,m),toca=r.qs.some((q,k)=>T.includes(q.t)&&r.a[k]!=null),a=r.antes[i],b=D[i],n=b!=null&&a!=null?b-a:0;
@@ -91,7 +93,7 @@ export function crear(h){
     $$('[data-mo]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mo===MO));
     // Círculo vivo (Pedro, 1/1): cada arco se llena con los aciertos del bloque y se apaga si se deja. Nunca dice cuánto falta.
     const vivo=!demo&&pct(TEMAS,D)!==null;
-    $$('.tt-an g').forEach((e,i)=>{const [g,T]=GR[i],c=cu(T),p=MO===1?pct(T,D):null,f=e.querySelector('.f'),v=vivo&&(!c||c===T.length);e.setAttribute('aria-pressed',c===T.length?'true':c?'mixed':'false');e.setAttribute('aria-label',g+(p===null?'':`, ${p} % de aciertos`));
+    $$('.tt-an g').forEach((e,i)=>{const [g,T]=GR[i],c=cu(T),p=vivo||MO===1?pct(T,D):null,f=e.querySelector('.f'),v=vivo&&(!c||c===T.length);e.setAttribute('aria-pressed',c===T.length?'true':c?'mixed':'false');e.setAttribute('aria-label',g+(p===null?'':`, ${p} % de aciertos`));
       e.classList.toggle('no',!c&&p===null&&!vivo);if(v&&!f.style.strokeDasharray){f.style.strokeDasharray='0 200';f.getBoundingClientRect()}
       f.style.strokeDasharray=`${v?Math.max(pct(T,D)||0,3):p??(c?c*100/T.length:100)} 200`;f.style.opacity=v?brillo(T):'';e.querySelector('.p').textContent=p===null?'':p+' %'});
     const ce=$('.tt-ce>div');if(ce.dataset.n!==N+''){ce.dataset.n=N+'';ce.innerHTML=N.map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('');ce.querySelectorAll('button').forEach(b=>b.onclick=()=>{M.aj[k]=+b.dataset.n;guarda();ponTemas()})}
@@ -109,6 +111,11 @@ export function crear(h){
   // Lo que cae en el examen, por bloques, con tu porcentaje de aciertos.
   // «19 de 90»: lo que cae de cada bloque en el examen (Pedro, 18/12: «no se explica sola»).
   // Cuánto llevas de un bloque, solo al tocar su fila y sin total: un «de 175» es una meta que se acaba, y al acabarla se deja de pagar (Pedro, 1/1).
+  // Al tocar un porcentaje, o pasar el ratón, el centro del círculo dice qué es.
+  function queEs(){const ce=$('.tt-ce');let t;const quita=()=>{clearTimeout(t);ce.classList.remove('dice')};
+    $$('.tt-an .p').forEach(p=>{const di=()=>{if(!p.textContent)return false;clearTimeout(t);ce.dataset.dice=`${p.textContent} de aciertos\nen ${p.parentNode.dataset.g}`;ce.classList.add('dice');return true};
+      p.onpointerenter=e=>{if(e.pointerType==='mouse')di()};p.onpointerleave=e=>{if(e.pointerType==='mouse')quita()};
+      p.onclick=e=>{if(!di())return;e.stopPropagation();if(e.pointerType!=='mouse')t=setTimeout(quita,2500)}})}
   const porTema=()=>$$('.tt-ex li').forEach((li,i)=>{const n=Object.keys(Object.values(BLOQUES)[i]).reduce((s,t)=>s+(M.d?.banco?.[t]?.[0]||0),0);if(!n)return;li.setAttribute('role','button');li.tabIndex=0;li.setAttribute('aria-expanded','false');
     li.onclick=()=>{const ya=li.querySelector('small');$$('.tt-ex li small').forEach(x=>{x.closest('li').setAttribute('aria-expanded','false');x.closest('em').replaceWith(x.closest('em').firstChild)});if(ya)return;
       li.firstChild.replaceWith(Object.assign(document.createElement('em'),{innerHTML:`${li.firstChild.textContent}<small>Llevas ${n.toLocaleString('es-ES')} ${n===1?'pregunta':'preguntas'}</small>`}));li.setAttribute('aria-expanded','true')};
@@ -152,7 +159,7 @@ export function crear(h){
     if(!demo&&RUTA==='#test'&&sinVer())guia();
     conPago();dejaAlu();if(M.d||demo)gira=false;const re=s=>{const y=scrollY;portada();scrollTo(0,y);$(s)?.focus({preventScroll:true})},con=(a,f)=>$$(`[${a}]`).forEach(b=>b.onclick=()=>f(b.getAttribute(a),b));
     const al=$('#ttAl');if(al)al.onclick=()=>{M.que=!M.que;guarda();gira=false;re('#ttAl')};con('data-ap',k=>{if(k==='psi')return h.otra(k);const de=ap;ap=k;ELI=false;re(`[data-ap=${k}]`);scrollTo(0,0);pasaAp(de)});
-    if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));ponTemas()}
+    if($('.tt-an')){$$('.tt-an g').forEach(e=>{e.onclick=()=>toca(e.dataset.g);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toca(e.dataset.g)}}});con('data-mo',m=>modo(+m));queEs();ponTemas()}
     const e=$('#ttEm');if(e)e.onclick=()=>rap?rapidas(e):sim?empieza(e,true):(ELI=true,re('[data-v]'));con('data-v',(v,b)=>{M.aj.modo=v;empieza(b,false)});const at=$('#ttAtr');if(at)at.onclick=()=>{ELI=false;re('#ttEm');window.entra?.($('.tt-pt'),-28)};if(r)conMedias(r)}
   async function empieza(b,sim,solo){if(ocup)return;ocup=true;b.disabled=true;
     const aj=solo?{modo:'practica',n:10}:{...M.aj},temas=sim?[]:solo||elegidos(),demo=!h.acceso();
