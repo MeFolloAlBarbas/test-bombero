@@ -14,8 +14,6 @@ export function entra(m,hoy,azar=Math.random){
   if(!m||!ANIMALES[m.a]){let r=azar()*100,n=0;while(n<3&&r>=PESOS[n])r-=PESOS[n++];const k=Object.keys(ANIMALES).filter(a=>RAREZA[a]===n);m={a:k[Math.floor(azar()*k.length)],d:0,u:''}}
   return m.u===hoy?{m,come:false}:{m:{...m,d:m.d+1,u:hoy},come:true};
 }
-// Lo que hará cada una; la rana ya lo hace.
-const FUNCION={dragon:'Te dirá qué estudiar hoy para ganar más puntos',fenix:'Recuperará lo que sabías y has olvidado',sable:'Atacará tu tema más flojo',ptero:'Te dirá si te compensa dejar en blanco o arriesgar',raptor:'Medirá tu ritmo de examen',golem:'Calculará si acabas el temario a tiempo',mamut:'Cargará con las preguntas que repites mal',oso:'Despertará el tema que tienes abandonado',tejon:'Se meterá en lo que aún no has empezado',cobra:'Te preguntará cifras y tablas',hercules:'Traerá preguntas de exámenes reales',cocodrilo:'Vigilará tus tarjetas de Monkey de hoy',buho:'Avisará de los cambios en el temario',murcielago:'Te dará un repaso antes de dormir',lobo:'Te enseñará trucos para memorizar',bisonte:'Te repasará plazos y fechas',gorila:'Seguirá tus pruebas físicas'};
 const CSS=`.msc{position:absolute;left:0;bottom:0;border:0;pointer-events:auto;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform-origin:50% 100%;zoom:max(.65,var(--k,1))}
 .msc i{display:block;background-repeat:no-repeat;transform-origin:50% 100%}
 .msc>u{position:absolute;width:6px;height:5px;border-radius:50%;background:#77858c;box-shadow:-3px -3px 0 -1px #cfe4f0,3px -3px 0 -1px #cfe4f0;pointer-events:none}.msc .h{position:relative;width:48px;height:58.67px;transform-origin:50% 100%}.msc .h b{position:absolute;inset:0;background-repeat:no-repeat}.msc .h u{position:absolute;left:21px;top:30px;width:6px;height:6px}
@@ -41,7 +39,7 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
   // La ficha, como la del Buddy de Claude: cada animal vigila una cosa tuya y te aconseja sobre ella.
   function ficha(){
     if(!datos||document.querySelector('.msc-f'))return;const d=document.createElement('dialog'),n=.5;d.className='msc-f';const [rareza,tono]=RAREZAS[RAREZA[m.a]];d.style.setProperty('--r',tono);d.setAttribute('aria-labelledby','msc-t');
-    const q=FUNCION[m.a]?{vigila:FUNCION[m.a],consejo:'Todavía la estoy preparando.'}:datos();
+    const q=datos(m.a);
     d.innerHTML=`<i aria-hidden="true" style="width:${w*n}px;height:${h*n}px;background-image:url(${img}${m.a}.webp);background-size:${w*8*n}px ${h*n}px"></i><em>${rareza}</em><h2 id="msc-t">Te ha tocado ${ARTICULO[m.a]||'un'} ${nombre.toLowerCase()}</h2><p class="v">${q.vigila}</p>${q.que?`<strong>${q.cifra}</strong><p class="v">${q.que}</p>`:''}<p>${q.consejo}</p>${q.boton?`<button type="button" class="si">${q.boton}</button><button type="button" class="no">Ahora no</button>`:'<button type="button" class="si">Vale</button>'}`;
     document.body.append(d);d.querySelectorAll('button').forEach(x=>x.onclick=()=>{d.close();if(x.className==='si')q.hacer?.()});d.onclose=()=>d.remove();d.showModal();
   }

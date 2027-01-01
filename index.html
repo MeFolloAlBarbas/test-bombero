@@ -2455,16 +2455,21 @@ ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNo
 // La mascota (1/1/2027), a prueba: solo la ve Pedro, con la rana, y en su Hoy ocupa el sitio de la moneda del equipo. El resto, igual que antes.
 function aPrueba(){const p=PID||lsGet('pid');return OPOID==='madrid'&&!!p&&(lsGet('adm-si')||'').endsWith('|'+p)}
 let MSC=null;
-async function ponMascota(){try{if(!MSC)MSC=import('./mascota.js?v='+APPV).then(({mascota,entra})=>{let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
+async function ponMascota(){try{if(!MSC)MSC=Promise.all([import('./mascota.js?v='+APPV),import('./mascota-datos.js?v='+APPV)]).then(([{mascota,entra},{datos}])=>{MSCD=datos;let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
     const sorteo=[.99];/* a Pedro, que es quien la prueba, le toca legendaria (1/1); al abrirla a todos, fuera */
     return mascota({m:m?.al?m:{...entra(null,'',()=>sorteo.pop()??Math.random()).m,d:1,al:1}/* huevo nuevo; sin al, es el de la rana fija */,img:'img/mascota/',datos:datosMascota,guarda:x=>{try{localStorage.setItem('bm-mascota',JSON.stringify(x))}catch(e){}}})});
   const p=await MSC,e=document.getElementById('msc');if(e&&!e.firstChild)p.pon(e)}catch(e){MSC=null;console.error(e)}}
-// Lo que vigila su animal. La rana, que caza moscas, tus fallos de Hoy, y te pone a cazarlos; cada uno de los demás tendrá lo suyo.
+// Lo que vigila su animal, cada uno lo suyo (mascota-datos.js). El botón de la ficha pone preguntas, lleva a una pantalla o apunta un entreno.
+let MSCD=null,LOTE=null;
 const porCazar=()=>S.fallos.map(byId).filter(q=>q&&!Dia.sinSolucion(q));
-function datosMascota(){const n=porCazar().length;
-  return {vigila:'Vigila tus fallos',cifra:n,que:n===1?'fallo de Hoy sin acertar':'fallos de Hoy sin acertar',consejo:n?'Son los puntos que tienes más cerca.':'Ninguno pendiente. Sigue así.',...(n&&{boton:n>5?'Cazar 5':n===1?'Cazarlo':'Cazarlos',hacer:()=>go('fallos')})}}
-// #fallos: de cinco en cinco, barajados. El que aciertas deja de contar.
-function cazaFallos(){const qs=aPrueba()?porCazar():[];if(!qs.length)return go('inicio');start('caza',qs.sort(()=>Math.random()-.5).slice(0,5))}
+const entrenos=()=>{try{return JSON.parse(localStorage.getItem('bm-entrenos'))||[]}catch(e){return []}};
+function datosMascota(a){const d=MSCD(a,{S,byId,temas:Temas.COMUNIDAD,porCazar:porCazar(),erratas:LAB.err,entrenos:entrenos(),hoy:madrid().key,proximoOpen:Dia.proximoOpen});
+  if(d.ids)d.hacer=()=>{LOTE={ids:d.ids,crono:d.crono};go('fallos')};else if(d.ir)d.hacer=()=>go(d.ir);
+  else if(d.entrena)d.hacer=()=>{try{localStorage.setItem('bm-entrenos',JSON.stringify([...entrenos(),madrid().key].slice(-60)))}catch(e){}aviso('Entreno apuntado')};
+  return d}
+// #fallos: las preguntas que ha pedido su animal, o cinco fallos barajados. El que aciertas deja de contar.
+function cazaFallos(){const l=LOTE;LOTE=null;const qs=!aPrueba()?[]:l?l.ids.map(byId).filter(q=>q&&!Dia.sinSolucion(q)):porCazar().sort(()=>Math.random()-.5).slice(0,5);
+  if(!qs.length)return go('inicio');start('caza',qs,l?.crono?{ms:0,t0:Date.now()}:null)}
 // Inicio sin barra de desplazamiento (10/12): si no cabe, se compacta poco a poco (--k de 1 a 0,45) hasta que quepa en la pantalla
 function encajarHome(){const w=document.getElementById('homeW');if(!w)return;w.style.minHeight='';let k=1;w.style.setProperty('--k',k);
   const de=document.documentElement;while(de.scrollHeight>innerHeight+1&&k>.45){k=Math.round((k-.05)*100)/100;w.style.setProperty('--k',k)}
@@ -3489,10 +3494,11 @@ function answerYa(o,ent,del){
   const suelta=run.mode==='suelta',caza=run.mode==='caza',mas=caza&&run.i+1<run.qs.length;if(suelta){canal('responde');lsSet('muestra',madrid().key)}
   if(!blank&&!suelta)record(q,ok);
   save();if(run.mode==='dia'||caza)flushCloud();
+  const crono=caza&&run.ctx;if(crono){crono.ms+=Date.now()-crono.t0;if(!mas)aviso(`${Math.round(crono.ms/1000/run.qs.length)} segundos por pregunta. En el examen tienes 60.`)}
   const pts=caza?blank?'En blanco':ok?'Cazado':'Se te ha escapado':suelta?blank?'En blanco':ok?'Correcta':'Incorrecta':blank||run.escFail?'0 netas':ok?'+1 neta':'−0,33 netas';
   pintaResp(q,o,{texto:pts,res:run.escFail?chu(`<strong>El escudo te ha salvado</strong>. ${pts}`,'manc','sola'):undefined,
     votos:els=>{if(!suelta&&!caza)(run.mode==='dia'&&!blank?votar(q.id,o):Promise.resolve()).finally(()=>votosEn(els,q.id,o,del))},
-    boton:caza?mas?'Siguiente':'Volver a Hoy':suelta?'Seguir':pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sigue:()=>{if(mas){run.i++;return show()}location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')}});
+    boton:caza?mas?'Siguiente':'Volver a Hoy':suelta?'Seguir':pending()?'Siguiente pregunta':invitado()?'Ver resultado':'Continuar',sigue:()=>{if(mas){run.i++;if(crono)crono.t0=Date.now();return show()}location.hash==='#inicio'||!location.hash||location.hash==='#hoy'?home():go('inicio')}});
   subeNivel(antes);
 }
 
