@@ -2456,7 +2456,8 @@ ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNo
 function aPrueba(){const p=PID||lsGet('pid');return OPOID==='madrid'&&!!p&&(lsGet('adm-si')||'').endsWith('|'+p)}
 let MSC=null;
 async function ponMascota(){try{if(!MSC)MSC=import('./mascota.js?v='+APPV).then(({mascota,entra})=>{let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
-    return mascota({m:m?.al?m:{...entra(null,'').m,d:1,al:1}/* huevo nuevo, ya al azar; sin al, es el de la rana fija */,img:'img/mascota/',datos:datosMascota,guarda:x=>{try{localStorage.setItem('bm-mascota',JSON.stringify(x))}catch(e){}}})});
+    const sorteo=[.99];/* a Pedro, que es quien la prueba, le toca legendaria (1/1); al abrirla a todos, fuera */
+    return mascota({m:m?.al?m:{...entra(null,'',()=>sorteo.pop()??Math.random()).m,d:1,al:1}/* huevo nuevo; sin al, es el de la rana fija */,img:'img/mascota/',datos:datosMascota,guarda:x=>{try{localStorage.setItem('bm-mascota',JSON.stringify(x))}catch(e){}}})});
   const p=await MSC,e=document.getElementById('msc');if(e&&!e.firstChild)p.pon(e)}catch(e){MSC=null;console.error(e)}}
 // Lo que vigila su animal. La rana, que caza moscas, tus fallos de Hoy, y te pone a cazarlos; cada uno de los demás tendrá lo suyo.
 const porCazar=()=>S.fallos.map(byId).filter(q=>q&&!Dia.sinSolucion(q));
