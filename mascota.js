@@ -30,7 +30,7 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
   if(!document.getElementById('msc-css'))document.head.insertAdjacentHTML('beforeend',`<style id="msc-css">${CSS}</style>`);
   const [nombre,w,h]=ANIMALES[m.a],e=etapa(m.d),k=TAM[e]/3,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const b=document.createElement('button');b.type='button';b.className='msc';
-  let s,x=0,dir=1,fin=0,turno=0,ocupada=false,saltando=false,vivo=true,ultimo=Date.now(),T;
+  let s,x=0,dir=1,fin=0,cazada=0,turno=0,ocupada=false,saltando=false,vivo=true,ultimo=Date.now(),T;
   const pose=n=>{s.style.backgroundPosition=`${-n*w*k}px 0`};
   const mira=()=>{b.style.transform=`translateX(${x}px)`;if(s)s.style.transform=dir<0?'scaleX(-1)':''};
   const anim=(f,ms,o)=>quieto?Promise.resolve():s.animate(f,{duration:ms,...o}).finished.catch(()=>{});
@@ -68,13 +68,13 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
       if(tope&&(x+dir*44<0||x+dir*44>tope))dir=-dir;x=Math.max(0,Math.min(tope,x+dir*44));mira();pose(2);
       if(!quieto)await b.animate([{transform:`translate(${de}px,0)`},{transform:`translate(${(de+x)/2}px,-26px)`},{transform:`translate(${x}px,0)`}],{duration:460,easing:'ease-in-out'}).finished.catch(()=>{});
       pose(4);await anim([0,-2,2,-2,2,0].map(v=>({transform:`translateX(${v}px) ${dir<0?'scaleX(-1)':''}`})),600);saltando=false}
-    else if(q==='croa'){for(let i=0;i<3&&sigue();i++){pose(4);await anim([{transform:t+'scale(1)'},{transform:t+'scale(1.05,.97)'},{transform:t+'scale(1)'}],320);if(sigue()){pose(0);await espera(140)}}}
+    else if(q==='croa'){pose(4);await anim([{transform:t+'scale(1)'},{transform:t+'scale(1.07,.96)',offset:.35},{transform:t+'scale(1.07,.96)',offset:.75},{transform:t+'scale(1)'}],1500,{easing:'ease-in-out'})}
     else if(q==='gira'){dir=-dir;mira();pose(6);await espera(900)}
     else if(q==='mosca')await mosca(sigue)
     else if(q==='duerme'){pose(7);return void(ocupada=false)}
     if(!sigue())return;ocupada=false;sentado();
   }
-  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada){if(justo()&&x){x=0;mira()}const r=Math.random();if(Date.now()-ultimo>18e4)hace('duerme');else if(m.a==='rana')hace(r<.4?'croa':r<.7?'mosca':r<.85?'gira':'zarpazo');else hace(r<.5?'zarpazo':'ruge')}ciclo()},3500+Math.random()*3500)}
+  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada){if(justo()&&x){x=0;mira()}const r=Math.random();if(Date.now()-ultimo>18e4)hace('duerme');else if(m.a==='rana'){/* entre una mosca y otra, minuto y medio como poco */const q=r<.4?'croa':r<.55?'mosca':r<.8?'gira':'zarpazo';if(q!=='mosca')hace(q);else if(Date.now()-cazada>9e4){cazada=Date.now();hace(q)}}else hace(r<.5?'zarpazo':'ruge')}ciclo()},3500+Math.random()*3500)}
   let nacido=false;
   const empieza=()=>{nacido=true;nace();if(come&&!guarda)hace('come');else sentado();if(!quieto)ciclo()};
   let larga=false,dedo;const toca=()=>{ultimo=Date.now();if(larga){larga=false;return}if(s)hace('toca')};b.onclick=toca;
