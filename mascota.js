@@ -18,6 +18,10 @@ const CSS=`.msc{position:absolute;left:0;bottom:0;border:0;pointer-events:auto;b
 .msc i{display:block;background-repeat:no-repeat;transform-origin:50% 100%}
 .msc>u{position:absolute;width:6px;height:5px;border-radius:50%;background:#77858c;box-shadow:-3px -3px 0 -1px #cfe4f0,3px -3px 0 -1px #cfe4f0;pointer-events:none}.msc .h{position:relative;width:48px;height:58.67px;transform-origin:50% 100%}.msc .h b{position:absolute;inset:0;background-repeat:no-repeat}.msc .h u{position:absolute;left:21px;top:30px;width:6px;height:6px}
 .msc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.msc-d{position:absolute;right:0;pointer-events:none;color:color-mix(in srgb,var(--r) 70%,var(--ink,#eef3f1));font:600 15px/1.35 var(--bt,system-ui);text-align:left;transition:opacity .4s}
+.msc-d::before{content:'';position:absolute;left:-20px;bottom:-4px;width:18px;height:2px;border-radius:2px;background:var(--r);transform:rotate(-38deg)}
+.msc-d button{pointer-events:auto;border:0;background:none;color:var(--ink,#eef3f1);font:inherit;text-decoration:underline;text-underline-offset:4px;min-height:32px;padding:0 4px;cursor:pointer}
+.msc-d .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .msc-f{width:min(320px,calc(100% - 40px));box-sizing:border-box;padding:20px;border:3px solid var(--r);box-shadow:0 0 28px -6px var(--r);border-radius:24px;background:var(--bg,#0f1514);color:var(--ink,#eef3f1);text-align:center;font-family:var(--bt,system-ui)}
 .msc-f::backdrop{background:#000a}.msc-f i{display:block;margin:0 auto;background-repeat:no-repeat}
 .msc-f em{display:block;margin-top:8px;font:700 13px var(--bt,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--r)}
@@ -40,11 +44,11 @@ export function marcas(PRUEBAS,antes,guarda){
   <button class="si" value="si">Guardar</button><button class="no" value="no">Cancelar</button></form>`;
   document.body.append(d);d.onclose=()=>{if(d.returnValue==='si'){const f=d.querySelector('form'),t={};for(const p of PRUEBAS){const s=lee(f['p'+p[0]].value);if(s)t[p[0]]=s}guarda({sexo:f.sexo.value,t})}d.remove()};d.showModal();
 }
-export function mascota({m,come,img='img/mascota/',guarda,datos}){
+export function mascota({m,come,img='img/mascota/',guarda,datos,toque=4,abierta}){
   if(!document.getElementById('msc-css'))document.head.insertAdjacentHTML('beforeend',`<style id="msc-css">${CSS}</style>`);
   const [nombre,w,h]=ANIMALES[m.a],e=etapa(m.d),k=TAM[e]/3,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const b=document.createElement('button');b.type='button';b.className='msc';
-  let s,x=0,dir=1,fin=0,cazada=0,turno=0,ocupada=false,saltando=false,vivo=true,ultimo=Date.now(),T;
+  let dicho=null,globo=null,hablando=0,s,x=0,dir=1,fin=0,cazada=0,turno=0,ocupada=false,saltando=false,vivo=true,ultimo=Date.now(),T;
   const pose=n=>{s.style.backgroundPosition=`${-n*w*k}px 0`};
   const mira=()=>{b.style.transform=`translateX(${x}px)`;if(s)s.style.transform=dir<0?'scaleX(-1)':''};
   const anim=(f,ms,o)=>quieto?Promise.resolve():s.animate(f,{duration:ms,...o}).finished.catch(()=>{});
@@ -53,8 +57,8 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
   async function ficha(){
     if(!datos||document.querySelector('.msc-f'))return;const d=document.createElement('dialog'),n=.5;d.className='msc-f';const [rareza,tono]=RAREZAS[RAREZA[m.a]];d.style.setProperty('--r',tono);d.setAttribute('aria-labelledby','msc-t');
     const q=await datos(m.a);if(document.querySelector('.msc-f'))return;
-    d.innerHTML=`<i aria-hidden="true" style="width:${w*n}px;height:${h*n}px;background-image:url(${img}${m.a}.webp);background-size:${w*8*n}px ${h*n}px"></i><em>${rareza}</em><h2 id="msc-t">Te ha tocado ${ARTICULO[m.a]||'un'} ${nombre.toLowerCase()}</h2><p class="v">${q.vigila}</p>${q.que?`<strong>${q.cifra}</strong><p class="v">${q.que}</p>`:''}<p>${q.consejo}</p>${q.boton?`<button type="button" class="si">${q.boton}</button><button type="button" class="no">Ahora no</button>`:'<button type="button" class="si">Vale</button>'}`;
-    document.body.append(d);d.querySelectorAll('button').forEach(x=>x.onclick=()=>{d.close();if(x.className==='si')q.hacer?.()});d.onclose=()=>d.remove();d.showModal();
+    d.innerHTML=`<i aria-hidden="true" style="width:${w*n}px;height:${h*n}px;background-image:url(${img}${m.a}.webp);background-size:${w*8*n}px ${h*n}px"></i><em>${rareza}</em><h2 id="msc-t">${m.n?m.n+', tu '+nombre.toLowerCase():'Te ha tocado '+(ARTICULO[m.a]||'un')+' '+nombre.toLowerCase()}</h2><p class="v">${q.vigila}</p>${q.que?`<strong>${q.cifra}</strong><p class="v">${q.que}</p>`:''}<p>${q.consejo}</p>${q.boton?`<button type="button" class="si">${q.boton}</button><button type="button" class="no">Ahora no</button>`:'<button type="button" class="si">Vale</button>'}<button type="button" class="no mudo">${m.mudo?'Que hable':'Que se calle'}</button>`;
+    document.body.append(d);d.querySelectorAll('button').forEach(x=>x.onclick=()=>{d.close();if(x.className==='si')q.hacer?.();else if(x.classList.contains('mudo')){m={...m,mudo:!m.mudo};guarda?.(m);if(m.mudo)calla()}});d.onclose=()=>d.remove();d.showModal();
   }
   function nace(){
     b.innerHTML='';s=document.createElement('i');Object.assign(s.style,{width:w*k+'px',height:h*k+'px',backgroundImage:`url(${img}${m.a}.webp)`,backgroundSize:`${w*8*k}px ${h*k}px`});b.append(s);
@@ -87,7 +91,7 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
       const max=tope(),de=x;dir=-dir;
       if(max&&(x+dir*44<0||x+dir*44>max))dir=-dir;x=Math.max(0,Math.min(max,x+dir*44));mira();pose(2);
       if(!quieto)await b.animate([{transform:`translate(${de}px,0)`},{transform:`translate(${(de+x)/2}px,-26px)`},{transform:`translate(${x}px,0)`}],{duration:460,easing:'ease-in-out'}).finished.catch(()=>{});
-      pose(4);await anim([0,-2,2,-2,2,0].map(v=>({transform:`translateX(${v}px) ${dir<0?'scaleX(-1)':''}`})),600);saltando=false}
+      pose(toque);await anim([0,-2,2,-2,2,0].map(v=>({transform:`translateX(${v}px) ${dir<0?'scaleX(-1)':''}`})),600);saltando=false;if(dicho&&!m.mudo)return void di(...dicho)}
     else if(q==='croa'){pose(4);await anim([{transform:t+'scale(1)'},{transform:t+'scale(1.07,.96)',offset:.35},{transform:t+'scale(1.07,.96)',offset:.75},{transform:t+'scale(1)'}],1500,{easing:'ease-in-out'})}
     else if(q==='gira'){dir=-dir;mira();pose(6);await espera(900)}
     else if(q==='mosca')await mosca(sigue)
@@ -95,7 +99,19 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
     else if(q==='duerme'){pose(7);return void(ocupada=false)}
     if(!sigue())return;ocupada=false;sentado();
   }
-  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada&&!apretado){if(x>tope()){x=tope();mira()}const r=Math.random();if(Date.now()-ultimo>18e4)hace('duerme');else if(m.a==='rana'){/* entre una mosca y otra, minuto y medio como poco */const q=r<.4?'paseo':r<.65?'croa':r<.8?'mosca':r<.93?'gira':'zarpazo';if(q!=='mosca')hace(q);else if(Date.now()-cazada>9e4){cazada=Date.now();hace(q)}}else hace(r<.4?'paseo':r<.7?'zarpazo':'ruge')}ciclo()},3500+Math.random()*3500)}
+  // Lo dice él: la frase sale de su boca y se escribe mientras gesticula. Sin recuadro, y se apaga sola.
+  function calla(){hablando++;globo?.remove();globo=null}
+  async function di(texto,boton,hacer){
+    if(!nacido||m.mudo||!b.parentNode)return;dicho=[texto,boton,hacer];calla();const yo=hablando,sigue=()=>vivo&&yo===hablando;
+    turno++;ocupada=true;saltando=false;s.getAnimations().forEach(a=>a.cancel());b.getAnimations().forEach(a=>a.cancel());b.querySelector(':scope>u')?.remove();x=0;dir=1;mira();
+    const g=globo=document.createElement('div');g.className='msc-d';g.style.setProperty('--r',RAREZAS[RAREZA[m.a]][1]);g.style.left=b.offsetWidth*1+22+'px';g.style.bottom=Math.round(h*k*.7)+'px';
+    g.innerHTML='<span class="sr" role="status"></span><span aria-hidden="true"></span>';const [oido,ve]=g.children;b.parentNode.append(g);oido.textContent=texto;
+    if(!quieto)for(let i=2;i<texto.length&&sigue();i+=2){ve.textContent=texto.slice(0,i);pose(i%8<4?toque:0);await espera(70)}
+    if(!sigue())return;ve.textContent=texto;pose(0);
+    if(hacer&&boton){const v=document.createElement('button');v.type='button';v.textContent='Vamos';v.onclick=()=>{calla();hacer()};g.append(' ',v)}
+    ocupada=false;sentado();await espera(boton?12000:8000);if(!sigue())return;g.style.opacity=0;await espera(400);if(sigue())calla();
+  }
+  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada&&!apretado&&!globo){if(x>tope()){x=tope();mira()}const r=Math.random();if(Date.now()-ultimo>18e4)hace('duerme');else if(m.a==='rana'){/* entre una mosca y otra, minuto y medio como poco */const q=r<.4?'paseo':r<.65?'croa':r<.8?'mosca':r<.93?'gira':'zarpazo';if(q!=='mosca')hace(q);else if(Date.now()-cazada>9e4){cazada=Date.now();hace(q)}}else hace(r<.4?'paseo':r<.7?'zarpazo':'ruge')}ciclo()},3500+Math.random()*3500)}
   let nacido=false;
   const empieza=()=>{nacido=true;nace();if(come&&!guarda)hace('come');else sentado();if(!quieto)ciclo()};
   let larga=false,dedo,apretado=false;/* con el dedo encima no se mueve: si salta, la pulsación larga se pierde */const toca=()=>{ultimo=Date.now();if(larga){larga=false;return}if(s)hace('toca')};b.onclick=toca;
@@ -127,9 +143,9 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
         await Promise.all(salen);await ani(c,[{opacity:1},{opacity:0}],{duration:250});
       }catch(e){}
       if(!vivo)return;abre();
-      await hace('ruge');if(vivo)ficha()};
+      await hace('ruge');if(vivo){await ficha();document.querySelector('.msc-f')?.addEventListener('close',()=>abierta?.())}};
   }
   let puesta=false;
   const pon=donde=>{donde.append(b);if(!puesta){puesta=true;arranca();requestAnimationFrame(()=>{x=tope()/2;mira()})}else if(nacido&&!ocupada){mira();sentado()}};
-  return {pon,quita(){vivo=false;clearTimeout(T);b.remove()},hace};
+  return {pon,di,estado:()=>m,nacido:()=>nacido,quita(){calla();vivo=false;clearTimeout(T);b.remove()},hace};
 }

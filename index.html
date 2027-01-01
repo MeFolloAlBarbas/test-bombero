@@ -2453,26 +2453,32 @@ ${syncNote?`<p class="note" style="margin:auto auto 0;padding-top:14px">${syncNo
   encajarHome();protVentana();
 }
 // La mascota (1/1/2027), a prueba: solo la ve Pedro, con la rana, y en su Hoy ocupa el sitio de la moneda del equipo. El resto, igual que antes.
-// Pedro, 1/1: probar su Hoy sin mascota y sin moneda. Con true vuelve la mascota.
-const CON_MASCOTA=false;
+// La moneda de equipo no sale en el Hoy de prueba (Pedro, 1/1). Con false tampoco la mascota.
+const CON_MASCOTA=true;
 function aPrueba(){const p=PID||lsGet('pid');return OPOID==='madrid'&&!!p&&(lsGet('adm-si')||'').endsWith('|'+p)}
 let MSC=null;
-async function ponMascota(){try{if(!MSC)MSC=Promise.all([import('./mascota.js?v='+APPV),import('./mascota-datos.js?v='+APPV)]).then(([{mascota,entra,marcas},{datos,claveErrata,PRUEBAS}])=>{MSCD={datos,claveErrata,pideMarcas:(m,g)=>marcas(PRUEBAS,m,g)};let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
+async function ponMascota(){try{if(!MSC)MSC=Promise.all([import('./mascota.js?v='+APPV),import('./mascota-datos.js?v='+APPV),import('./mascota-habla.js?v='+APPV)]).then(([{mascota,entra,marcas},{datos,claveErrata,PRUEBAS},habla])=>{MSCH=habla;MSCD={datos,claveErrata,pideMarcas:(m,g)=>marcas(PRUEBAS,m,g)};let m=null;try{m=JSON.parse(localStorage.getItem('bm-mascota'))}catch(e){}
     const sorteo=[.99];/* a Pedro, que es quien la prueba, le toca legendaria (1/1); al abrirla a todos, fuera */
-    return mascota({m:m?.al?m:{...entra(null,'',()=>sorteo.pop()??Math.random()).m,d:1,al:1}/* huevo nuevo; sin al, es el de la rana fija */,img:'img/mascota/',datos:datosMascota,guarda:x=>{try{localStorage.setItem('bm-mascota',JSON.stringify(x))}catch(e){}}})});
-  const p=await MSC,e=document.getElementById('msc');if(e&&!e.firstChild)p.pon(e)}catch(e){MSC=null;console.error(e)}}
+    const guarda=x=>mscPon('bm-mascota',x);m=m?.al?m:{...entra(null,'',()=>sorteo.pop()??Math.random()).m,d:1,al:1};/* huevo nuevo; sin al, es el de la rana fija */
+    if(!m.n){const L=habla.nombres(m.a);m={...m,n:L[Math.floor(Math.random()*L.length)]};guarda(m)}
+    return mascota({m,toque:habla.toque(m.a),abierta:()=>hablaMascota(),img:'img/mascota/',datos:datosMascota,guarda})});
+  const p=await MSC,e=document.getElementById('msc');if(e&&!e.firstChild){p.pon(e);setTimeout(hablaMascota,900)}}catch(e){MSC=null;console.error(e)}}
 // Lo que vigila su animal, cada uno lo suyo (mascota-datos.js). El botón de la ficha pone preguntas o tarjetas, lleva a una pantalla o pide las marcas.
-let MSCD=null,LOTE=null;
+let MSCD=null,MSCH=null,LOTE=null;
+// Habla si hay novedad desde la última vez (mascota-habla.js).
+async function hablaMascota(){try{const p=await MSC,m=p.estado();if(m.abierto!==3||m.mudo||!p.nacido()||!document.getElementById('msc'))return;
+  const d=await datosMascota(m.a,true),{temaDe}=await import('./test-reglas.js?v='+APPV),r=MSCH.novedad(m.a,{visto:mscLee('bm-mascota-visto'),S,byId,nombre:temaDe,n:m.n,d});
+  if(r&&document.getElementById('msc')){mscPon('bm-mascota-visto',r.visto);p.di(r.texto,r.boton,d.hacer)}}catch(e){console.warn('[mascota]',e)}}
 const porCazar=()=>S.fallos.map(byId).filter(q=>q&&!Dia.sinSolucion(q));
 const mscLee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},mscPon=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const enPlazo=p=>Promise.race([p,new Promise((ok,mal)=>setTimeout(()=>mal(new Error('tarda')),4000))]);
-async function datosMascota(a){
+async function datosMascota(a,sinMarcar){
   let test={},cartas=null;
   const {TEMAS,EN_ESPERA,temaDe}=await import('./test-reglas.js?v='+APPV);   // los temas del examen, con el nombre que les da Test
   if(['sable','oso','tejon','golem','dragon'].includes(a))try{test=(await enPlazo(testApi(''))).temas||{}}catch(e){try{test=JSON.parse(lsGet('test-'+PID)).d.temas||{}}catch(x){}}
   if(a==='hercules'||a==='cocodrilo')try{cartas=await (await import('./monkey/main.js?v='+APPV)).mascotaCartas()}catch(e){console.warn('[mascota]',e)}
   const d=MSCD.datos(a,{S,byId,temas:TEMAS.filter(t=>!EN_ESPERA.includes(t)),nombre:temaDe,porCazar:porCazar(),erratas:LAB.err,vistasErr:mscLee('bm-erratas-vistas')||[],test,fechasTest:mscLee('bm-test-fechas')||{},cartas,marcas:mscLee('bm-marcas'),ritmo:mscLee('bm-raptor'),hoy:madrid().key});
-  if(a==='buho')mscPon('bm-erratas-vistas',LAB.err.map(MSCD.claveErrata));   // al abrir la ficha quedan vistas
+  if(a==='buho'&&!sinMarcar)mscPon('bm-erratas-vistas',LAB.err.map(MSCD.claveErrata));   // al abrir la ficha quedan vistas
   if(d.ids)d.hacer=()=>{LOTE={ids:d.ids,crono:d.crono};go('fallos')};
   else if(d.cartas)d.hacer=()=>{window.MK_LISTA={ids:d.cartas,nombre:d.nombre};go('tarjetas')};
   else if(d.marcas)d.hacer=()=>MSCD.pideMarcas(mscLee('bm-marcas'),m=>{mscPon('bm-marcas',m);aviso('Marcas guardadas')});
