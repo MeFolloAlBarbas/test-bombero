@@ -3,6 +3,9 @@
 // Cada tira de img/mascota tiene 8 poses: 0 vigila, 1 acecha, 2 salta, 3 zarpazo, 4 ruge, 5 come, 6 amenaza, 7 duerme.
 export const ANIMALES={sable:['Dientes de sable',161,153],raptor:['Velocirraptor',182,169],ptero:['Pterodáctilo',180,164],cocodrilo:['Cocodrilo',163,139],cobra:['Cobra',159,152],bisonte:['Bisonte',152,153],lobo:['Lobo',160,152],oso:['Oso polar',159,147],mamut:['Mamut',158,147],tejon:['Tejón melero',159,153],rana:['Rana dardo',165,141],buho:['Búho real',186,155],gorila:['Gorila',156,163],murcielago:['Murciélago',216,165],dragon:['Dragón',172,150],fenix:['Fénix',176,177],hercules:['Escarabajo Hércules',146,140],golem:['Gólem',156,132]};
 const ARTICULO={rana:'una',cobra:'una'};
+// La rareza se ve en el borde de la ficha, y va escrita: el color solo no basta.
+export const RAREZAS=[['Común','#8fa3a1'],['Rara','#3d9bff'],['Épica','#b06cff'],['Legendaria','#ffc233']];
+export const RAREZA={dragon:3,fenix:3,golem:2,sable:2,mamut:2,ptero:2,raptor:2,rana:1,tejon:1,oso:1,gorila:1,cobra:1,lobo:0,bisonte:0,cocodrilo:0,buho:0,murcielago:0,hercules:0};
 export const etapa=d=>d>=60?2:d>=15?1:0;   // cachorro, joven (15 días), adulto (60)
 const ETAPAS=['cachorro','joven','adulto'],TAM=[1,1.15,1.3];   // sin dibujos de joven y adulto todavía: el mismo, más grande
 export function entra(m,hoy,azar=Math.random){
@@ -14,9 +17,10 @@ const CSS=`.msc{position:absolute;left:0;bottom:0;border:0;pointer-events:auto;b
 .msc i{display:block;background-repeat:no-repeat;transform-origin:50% 100%}
 .msc svg{display:block;transform-origin:50% 100%}
 .msc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-.msc-f{width:min(320px,calc(100% - 40px));box-sizing:border-box;padding:20px;border:1px solid var(--line,#2c3a39);border-radius:24px;background:var(--bg,#0f1514);color:var(--ink,#eef3f1);text-align:center;font-family:var(--bt,system-ui)}
+.msc-f{width:min(320px,calc(100% - 40px));box-sizing:border-box;padding:20px;border:3px solid var(--r);box-shadow:0 0 28px -6px var(--r);border-radius:24px;background:var(--bg,#0f1514);color:var(--ink,#eef3f1);text-align:center;font-family:var(--bt,system-ui)}
 .msc-f::backdrop{background:#000a}.msc-f i{display:block;margin:0 auto;background-repeat:no-repeat}
-.msc-f h2{margin:8px 0 14px;font:700 26px/1.15 var(--bc,system-ui);text-wrap:balance}
+.msc-f em{display:block;margin-top:8px;font:700 13px var(--bt,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--r)}
+.msc-f h2{margin:4px 0 14px;font:700 26px/1.15 var(--bc,system-ui);text-wrap:balance}
 .msc-f p{margin:10px 0 0;line-height:1.45;text-wrap:balance}.msc-f .v{margin:0;color:var(--mut,#9db0ae);font-size:14.5px}
 .msc-f strong{display:block;margin:12px 0 2px;font:700 64px/1 var(--bc,system-ui)}
 .msc-f button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:16px;background:var(--ink,#eef3f1);color:var(--bg,#0f1514);font:600 17px var(--bt,system-ui)}.msc-f button.no{margin-top:6px;background:none;color:var(--mut,#9db0ae)}`;
@@ -34,9 +38,9 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
   const espera=ms=>new Promise(r=>setTimeout(r,ms));
   // La ficha, como la del Buddy de Claude: cada animal vigila una cosa tuya y te aconseja sobre ella.
   function ficha(){
-    if(!datos||document.querySelector('.msc-f'))return;const d=document.createElement('dialog'),n=.5;d.className='msc-f';d.setAttribute('aria-labelledby','msc-t');
+    if(!datos||document.querySelector('.msc-f'))return;const d=document.createElement('dialog'),n=.5;d.className='msc-f';const [rareza,tono]=RAREZAS[RAREZA[m.a]];d.style.setProperty('--r',tono);d.setAttribute('aria-labelledby','msc-t');
     const q=datos();
-    d.innerHTML=`<i aria-hidden="true" style="width:${w*n}px;height:${h*n}px;background-image:url(${img}${m.a}.webp);background-size:${w*8*n}px ${h*n}px"></i><h2 id="msc-t">Te ha tocado ${ARTICULO[m.a]||'un'} ${nombre.toLowerCase()}</h2><p class="v">${q.vigila}</p><strong>${q.cifra}</strong><p class="v">${q.que}</p><p>${q.consejo}</p>${q.boton?`<button type="button" class="si">${q.boton}</button><button type="button" class="no">Ahora no</button>`:'<button type="button" class="si">Vale</button>'}`;
+    d.innerHTML=`<i aria-hidden="true" style="width:${w*n}px;height:${h*n}px;background-image:url(${img}${m.a}.webp);background-size:${w*8*n}px ${h*n}px"></i><em>${rareza}</em><h2 id="msc-t">Te ha tocado ${ARTICULO[m.a]||'un'} ${nombre.toLowerCase()}</h2><p class="v">${q.vigila}</p><strong>${q.cifra}</strong><p class="v">${q.que}</p><p>${q.consejo}</p>${q.boton?`<button type="button" class="si">${q.boton}</button><button type="button" class="no">Ahora no</button>`:'<button type="button" class="si">Vale</button>'}`;
     document.body.append(d);d.querySelectorAll('button').forEach(x=>x.onclick=()=>{d.close();if(x.className==='si')q.hacer?.()});d.onclose=()=>d.remove();d.showModal();
   }
   function nace(){
