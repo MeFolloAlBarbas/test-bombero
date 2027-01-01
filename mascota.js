@@ -8,11 +8,14 @@ export const RAREZAS=[['Común','#8fa3a1'],['Rara','#3d9bff'],['Épica','#b06cff
 export const RAREZA={dragon:3,fenix:3,golem:2,sable:2,mamut:2,ptero:2,raptor:2,rana:1,tejon:1,oso:1,hercules:1,cobra:1,lobo:0,bisonte:0,cocodrilo:0,buho:0,murcielago:0,gorila:0};
 export const etapa=d=>d>=60?2:d>=15?1:0;   // cachorro, joven (15 días), adulto (60)
 const ETAPAS=['cachorro','joven','adulto'],TAM=[1,1.15,1.3];   // sin dibujos de joven y adulto todavía: el mismo, más grande
+// De cada 100 huevos: comunes, raras, épicas y legendarias. Primero se sortea la rareza y luego el animal.
+export const PESOS=[55,28,13,4];
 export function entra(m,hoy,azar=Math.random){
-  const k=Object.keys(ANIMALES);
-  if(!m||!ANIMALES[m.a])m={a:k[Math.floor(azar()*k.length)],d:0,u:''};
+  if(!m||!ANIMALES[m.a]){let r=azar()*100,n=0;while(n<3&&r>=PESOS[n])r-=PESOS[n++];const k=Object.keys(ANIMALES).filter(a=>RAREZA[a]===n);m={a:k[Math.floor(azar()*k.length)],d:0,u:''}}
   return m.u===hoy?{m,come:false}:{m:{...m,d:m.d+1,u:hoy},come:true};
 }
+// Lo que hará cada una; la rana ya lo hace.
+const FUNCION={dragon:'Te dirá qué estudiar hoy para ganar más puntos',fenix:'Recuperará lo que sabías y has olvidado',sable:'Atacará tu tema más flojo',ptero:'Te dirá si te compensa dejar en blanco o arriesgar',raptor:'Medirá tu ritmo de examen',golem:'Calculará si acabas el temario a tiempo',mamut:'Cargará con las preguntas que repites mal',oso:'Despertará el tema que tienes abandonado',tejon:'Se meterá en lo que aún no has empezado',cobra:'Te preguntará cifras y tablas',hercules:'Traerá preguntas de exámenes reales',cocodrilo:'Vigilará tus tarjetas de Monkey de hoy',buho:'Avisará de los cambios en el temario',murcielago:'Te dará un repaso antes de dormir',lobo:'Te enseñará trucos para memorizar',bisonte:'Te repasará plazos y fechas',gorila:'Seguirá tus pruebas físicas'};
 const CSS=`.msc{position:absolute;left:0;bottom:0;border:0;pointer-events:auto;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform-origin:50% 100%;zoom:max(.65,var(--k,1))}
 .msc i{display:block;background-repeat:no-repeat;transform-origin:50% 100%}
 .msc>u{position:absolute;width:6px;height:5px;border-radius:50%;background:#77858c;box-shadow:-3px -3px 0 -1px #cfe4f0,3px -3px 0 -1px #cfe4f0;pointer-events:none}.msc .h{position:relative;width:48px;height:58.67px;transform-origin:50% 100%}.msc .h b{position:absolute;inset:0;background-repeat:no-repeat}.msc .h u{position:absolute;left:21px;top:30px;width:6px;height:6px}
@@ -38,8 +41,8 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
   // La ficha, como la del Buddy de Claude: cada animal vigila una cosa tuya y te aconseja sobre ella.
   function ficha(){
     if(!datos||document.querySelector('.msc-f'))return;const d=document.createElement('dialog'),n=.5;d.className='msc-f';const [rareza,tono]=RAREZAS[RAREZA[m.a]];d.style.setProperty('--r',tono);d.setAttribute('aria-labelledby','msc-t');
-    const q=datos();
-    d.innerHTML=`<i aria-hidden="true" style="width:${w*n}px;height:${h*n}px;background-image:url(${img}${m.a}.webp);background-size:${w*8*n}px ${h*n}px"></i><em>${rareza}</em><h2 id="msc-t">Te ha tocado ${ARTICULO[m.a]||'un'} ${nombre.toLowerCase()}</h2><p class="v">${q.vigila}</p><strong>${q.cifra}</strong><p class="v">${q.que}</p><p>${q.consejo}</p>${q.boton?`<button type="button" class="si">${q.boton}</button><button type="button" class="no">Ahora no</button>`:'<button type="button" class="si">Vale</button>'}`;
+    const q=FUNCION[m.a]?{vigila:FUNCION[m.a],consejo:'Todavía la estoy preparando.'}:datos();
+    d.innerHTML=`<i aria-hidden="true" style="width:${w*n}px;height:${h*n}px;background-image:url(${img}${m.a}.webp);background-size:${w*8*n}px ${h*n}px"></i><em>${rareza}</em><h2 id="msc-t">Te ha tocado ${ARTICULO[m.a]||'un'} ${nombre.toLowerCase()}</h2><p class="v">${q.vigila}</p>${q.que?`<strong>${q.cifra}</strong><p class="v">${q.que}</p>`:''}<p>${q.consejo}</p>${q.boton?`<button type="button" class="si">${q.boton}</button><button type="button" class="no">Ahora no</button>`:'<button type="button" class="si">Vale</button>'}`;
     document.body.append(d);d.querySelectorAll('button').forEach(x=>x.onclick=()=>{d.close();if(x.className==='si')q.hacer?.()});d.onclose=()=>d.remove();d.showModal();
   }
   function nace(){
@@ -60,7 +63,7 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
     for(let i=2+(Math.random()<.5);i>0&&sigue()&&tope();i--){
       if(x+dir*34<0||x+dir*34>tope())dir=-dir;const de=x;x=Math.max(0,Math.min(tope(),x+dir*34));mira();pose(2);
       if(!quieto)await b.animate([{transform:`translate(${de}px,0)`},{transform:`translate(${(de+x)/2}px,-11px)`},{transform:`translate(${x}px,0)`}],{duration:340,easing:'ease-in-out'}).finished.catch(()=>{});
-      if(sigue()){pose(1);await espera(260)}}
+      if(sigue()){pose(m.a==='hercules'?0:1);/* al hércules, ese dibujo le sale mirando al otro lado */await espera(260)}}
   }
   async function hace(q){
     // un toque corta lo que esté haciendo: si no, con tanto movimiento muchos toques se perderían
@@ -81,7 +84,7 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
     else if(q==='duerme'){pose(7);return void(ocupada=false)}
     if(!sigue())return;ocupada=false;sentado();
   }
-  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada){if(x>tope()){x=tope();mira()}const r=Math.random();if(Date.now()-ultimo>18e4)hace('duerme');else if(m.a==='rana'){/* entre una mosca y otra, minuto y medio como poco */const q=r<.4?'paseo':r<.65?'croa':r<.8?'mosca':r<.93?'gira':'zarpazo';if(q!=='mosca')hace(q);else if(Date.now()-cazada>9e4){cazada=Date.now();hace(q)}}else hace(r<.5?'zarpazo':'ruge')}ciclo()},3500+Math.random()*3500)}
+  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada){if(x>tope()){x=tope();mira()}const r=Math.random();if(Date.now()-ultimo>18e4)hace('duerme');else if(m.a==='rana'){/* entre una mosca y otra, minuto y medio como poco */const q=r<.4?'paseo':r<.65?'croa':r<.8?'mosca':r<.93?'gira':'zarpazo';if(q!=='mosca')hace(q);else if(Date.now()-cazada>9e4){cazada=Date.now();hace(q)}}else hace(r<.4?'paseo':r<.7?'zarpazo':'ruge')}ciclo()},3500+Math.random()*3500)}
   let nacido=false;
   const empieza=()=>{nacido=true;nace();if(come&&!guarda)hace('come');else sentado();if(!quieto)ciclo()};
   let larga=false,dedo;const toca=()=>{ultimo=Date.now();if(larga){larga=false;return}if(s)hace('toca')};b.onclick=toca;
