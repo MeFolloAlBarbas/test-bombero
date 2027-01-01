@@ -618,14 +618,16 @@ function previsionStats(today){const week={...cache.settings.week},pd=deHoy.cupo
     if(day===today&&q!=null)q=Math.max(0,q-deHoy.empezadasHoy());return q;};
   const L=enEstudio(),cards=pd?L.filter(c=>c.phase!=='new'||pd.has(c.deckId)):L;
   try{return previsionCarga({cards,today,days:16,config:cache.settings,fail:failRates(),nuevasDia});}catch(e){console.warn('[Monkey] previsión',e);return [];}}
-// «Cómo vas» (12/12): un color por mazo según cuánto aciertas al repasar (últimos 30 días; una extensión metida en su mazo cuenta con él).
-// Verde 90 % o más, ámbar 80–89 %, rojo menos; con menos de 20 repasos, sin color. Los que más flojean, primero.
-function comoVasHTML(now){const desde=now-30*DAY_MS,mazoDe=new Map(),porId=new Map(cache.decks.map(d=>[d.id,d]));
-  for(const c of enEstudio()){const d=porId.get(c.deckId);mazoDe.set(c.id,d?.extOf||c.deckId);}
-  const acc=new Map();for(const r of visitas(cache.reviews,{desde,timezone:cache.settings.timezone})){if(r.fromPhase==='new')continue;const id=mazoDe.get(r.cardId);if(!id)continue;const a=acc.get(id)||[0,0];a[0]++;if(r.grade!=='again')a[1]++;acc.set(id,a);}
-  const filas=[...acc].map(([id,[n,ok]])=>({nombre:nombreMazo(porId.get(id))||'Mazo',n,p:Math.round(ok/n*100)})).sort((a,b)=>(a.n<20)-(b.n<20)||a.p-b.p);
+// «Cómo vas» (1/1/2027): solo los mazos por debajo del 90 % de aciertos al repasar en 30 días, con sus tarjetas falladas para releerlas; los demás, plegados.
+// Una extensión metida en su mazo cuenta con él. Con menos de 20 repasos no dice nada. Ámbar 80–89 %, rojo menos.
+function comoVasHTML(now){const desde=now-30*DAY_MS,carta=new Map(),porId=new Map(cache.decks.map(d=>[d.id,d]));
+  for(const c of enEstudio())carta.set(c.id,c);
+  const acc=new Map();for(const r of visitas(cache.reviews,{desde,timezone:cache.settings.timezone})){const c=r.fromPhase!=='new'&&carta.get(r.cardId);if(!c)continue;const id=porId.get(c.deckId)?.extOf||c.deckId,a=acc.get(id)||{n:0,ok:0,mal:new Map()};acc.set(id,a);a.n++;
+    if(r.grade!=='again')a.ok++;else if(!c.deletedAt)a.mal.set(c,(a.mal.get(c)||0)+1);}
+  const filas=[...acc].filter(([,a])=>a.n>=20).map(([id,a])=>({nombre:sinAlfa(nombreMazo(porId.get(id))||'Mazo'),p:Math.round(a.ok/a.n*100),mal:[...a.mal].sort((x,y)=>y[1]-x[1]).map(x=>x[0])})).sort((a,b)=>a.p-b.p);
   if(!filas.length)return '';
-  return `<section class="mk-stat-section mk-comovas"><h3>Aciertos por mazo, en 30 días</h3><ul>${filas.map(x=>{const t=x.n<20?'poco':x.p>=90?'bien':x.p>=80?'medio':'flojo';return `<li class="${t}"><span class="mk-cv-n">${esc(sinAlfa(x.nombre))}</span><i class="mk-cv-bar"><b style="width:${x.n<20?0:x.p}%"></b></i><strong>${x.n<20?'—':x.p+' %'}</strong></li>`;}).join('')}</ul></section>`;}
+  const flojos=filas.filter(x=>x.p<90),resto=filas.slice(flojos.length),pct=x=>`<strong class="${x.p>=90?'bien':x.p>=80?'medio':'flojo'}">${x.p} %</strong>`;
+  return `<section class="mk-stat-section mk-comovas"><h3>Donde más fallas</h3>${flojos.map(x=>`<details><summary><span>${esc(x.nombre)}<small>${x.mal.length===1?'1 tarjeta fallada':`${x.mal.length} tarjetas falladas`}</small></span>${pct(x)}</summary><ul>${x.mal.map(c=>`<li><b>${esc(preguntaDe(c)||'Imagen')}</b><p>${esc(respuestaDe(c)||'Imagen')}</p></li>`).join('')}</ul></details>`).join('')||'<p>Ningún mazo por debajo del 90 %</p>'}${resto.length?`<details class="mk-cv-resto"><summary><span>${flojos.length?(resto.length===1?'Otro mazo':`Otros ${resto.length} mazos`):(resto.length===1?'1 mazo':`${resto.length} mazos`)}, del ${resto[0].p} % para arriba</span></summary><ul>${resto.map(x=>`<li><span>${esc(x.nombre)}</span>${pct(x)}</li>`).join('')}</ul></details>`:''}</section>`;}
 // «Cómo vas» (22/12): solo lo que dice algo a quien estudia. Fuera el dominio, R/H, regularidad, carga teórica y las distribuciones.
 function statisticsHTML(){
   const now=Date.now(),timezone=cache.settings.timezone||'Europe/Madrid',today=localDayKey(now,timezone),eligible=enEstudio().filter(c=>!c.deletedAt&&!c.suspended&&!c.orphan&&!c.conflict),mil=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'});
