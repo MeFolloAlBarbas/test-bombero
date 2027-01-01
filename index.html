@@ -525,7 +525,7 @@ b.neg{color:var(--kot)}
 #maq button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .asc{flex:none;display:grid;place-items:center;background:#0f1515;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(143,201,203,.22)}.asc>*{display:block}
 .av{display:flex;align-items:center;gap:13px;margin:12px 0 0;padding:10px 14px 10px 10px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--sh1);font-size:15.5px;line-height:1.35;color:var(--ink);text-align:left}
-.av>div{flex:1;min-width:0;overflow-wrap:anywhere}.av small{display:block;color:var(--mut);font-size:14.5px}
+.av>div{flex:1;min-width:0;overflow-wrap:anywhere}.av small{display:block;color:var(--mut);font-size:14.5px}.av a{display:block;color:inherit;text-decoration:none}
 .av .lvis{flex:none;min-height:44px;padding:0 14px;margin:0;border:0;background:var(--nvacb);color:var(--nvac);font:600 15px var(--bt);border-radius:12px;box-shadow:none;cursor:pointer}
 /* Chulito y escudo: una línea dentro del texto que ya hay, sin recuadro ni hueco propio (Pedro, 26/12) */
 .chu{display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:bottom;color:var(--ink);font-weight:500}.chu>span{min-width:0;overflow-wrap:anywhere}.chu strong{font-weight:700}.chu svg{flex:none;width:1.25em;height:1.25em}#avq{display:contents}.qhead2 .meta{flex-wrap:wrap}.meta .chu{margin-left:6px}.chu.sola{display:flex;margin:0 0 12px;font-size:16px}
@@ -1452,7 +1452,7 @@ function pushBox(){
   if(st==='ask')return `<div class="pushbox"><div><b>Activa los avisos</b><span id="pe" class="pe"></span></div><button class="btn" id="bPush">Activar</button>${x}</div>`;
   return `<div class="pushbox"><div><b>Activa los avisos</b><span>${st==='denied'?'Tienes las notificaciones bloqueadas para esta web: actívalas en los ajustes del navegador.':'En iPhone: añade la web a la pantalla de inicio y ábrela desde ahí para poder recibir avisos.'}</span><span id="pe" class="pe"></span></div>${x}</div>`;
 }
-function bindPush(){const br=document.getElementById('bRes');if(br)br.onclick=()=>{const p=lsGet('reserva').split('|')[1];abreSus(p,()=>{lsSet('reserva','');if(!run)render()})};const bd=document.getElementById('bDebe');if(bd)bd.onclick=()=>abreSus('ambos',()=>{if(!run)render()});bindInst();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
+function bindPush(){const bp=document.getElementById('bPlazo');if(bp)bp.onclick=()=>{lsSet('plazo',PLAZO_BCM[1]);if(!run)render()};const br=document.getElementById('bRes');if(br)br.onclick=()=>{const p=lsGet('reserva').split('|')[1];abreSus(p,()=>{lsSet('reserva','');if(!run)render()})};const bd=document.getElementById('bDebe');if(bd)bd.onclick=()=>abreSus('ambos',()=>{if(!run)render()});bindInst();const b=document.getElementById('bPush'),no=document.getElementById('bPushNo');if(no)no.onclick=()=>{lsSet('push-luego',String(Date.now()));render()};if(b)b.onclick=async()=>{b.disabled=true;const r=await enablePush(false);b.disabled=false;if(r){const pe=document.getElementById('pe');pe.textContent=r}else render()}}
 // Antes de borrar lo de este navegador se sube a la cuenta. Sin conexión, Firebase ni contesta ni falla: a los 8 s se pregunta.
 async function logout(b){
   if(lsGet('key')){b.disabled=true;b.textContent='Guardando…';clearTimeout(cloudT);cloudT=null;
@@ -2201,10 +2201,14 @@ function comIcons(tipos){const c=comCount(),g=tipos.filter(t=>c[t]>0).map(t=>com
 function bindIcons(fn){document.querySelectorAll('#cw .com-b').forEach(s=>s.onclick=()=>fn(s.dataset.t))}
 const chuFila=()=>{const n=PIDT()?comCount().chu:0;return n?`<div class="cw" id="hcw">${comBoton('chu',`${n} Chulito${n>1?'s':''} por lanzar`)}</div>`:''},ataChu=()=>{const b=document.querySelector('#hcw .com-b');if(b)b.onclick=elegirVictima};
 // luego: mientras Hoy pregunta cómo se va a competir en el Open, los avisos y la instalación esperan (Pedro, 26/12). Lo demás sale siempre.
+// Plazo para echar la solicitud de la Comunidad (Pedro, 1/1/2027): Orden 2787/2026, del 31/12/2026 al 29/1/2027 inclusive según comunidad.madrid. Se va al decir que ya está, o al acabar.
+const PLAZO_BCM=['2026-12-31','2027-01-29'],plazoHtml=()=>{const {key}=madrid(),[de,a]=PLAZO_BCM,d=Math.round((parse(a)-parse(key))/864e5);if(OPOID!=='bcm'||key<de||key>a||lsGet('plazo')===a)return '';
+  return `<div class="av" style="padding-left:16px"><div><a href="https://www.comunidad.madrid/empleo/bomberos-bombero-especialista-c1-27872026" target="_blank" rel="noopener" aria-label="Echa la solicitud, en la web oficial">Echa la solicitud&nbsp;<span aria-hidden="true">›</span><small>${!d?'Hoy acaba el plazo':d===1?'El plazo acaba mañana':d<8?`Quedan ${d} días`:'Hasta el 29 de enero'}</small></a></div><button type="button" class="lvis" id="bPlazo">Ya la he echado</button></div>`};
 function avisoUnico(luego){
-  if(!PID)return pushBox();
+  if(!PID)return plazoHtml()||pushBox();
   const debe=impagoHasta();if(debe)return `<div class="av" style="padding-left:16px"><div>No hemos podido cobrar tu suscripción<small>${debe>Date.now()?`Cambia la tarjeta antes del ${new Date(debe).toLocaleDateString('es-ES',{day:'numeric',month:'long'})}`:'Cambia la tarjeta para volver a entrar'}</small></div><button type="button" class="lvis" id="bDebe">Cambiar</button></div>`;
   if(susAbierta()&&!esAdmin()&&lsGet('reserva').split('|')[0]===PID)return '<div class="av" style="padding-left:16px"><div>Ya puedes contratar<small>Nos pediste que te avisáramos</small></div><button type="button" class="lvis" id="bRes">Ver planes</button></div>';
+  const plazo=plazoHtml();if(plazo)return plazo;
   if(luego)return '';
   return pasosHtml()||instBox()||pushBox();
 }
@@ -3100,7 +3104,7 @@ const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.
 const HB={d:null,pid:0,hora:0,q:false,el:null,ok:false,t:0,f:'',vista:null},enBcmHoy=()=>location.hash==='#bcm/hoy'&&HB.pid===PIDT();
 const RKB={d:null,pid:'',t:0,el:null,pinta:null};
 let BCMP=null;
-const traeBcm=unaVez(()=>import('./hoy-bcm.js?v='+APPV).then(m=>BCMP=m.crear({madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos,get FS(){return FS},get PID(){return PID},get OPOID(){return OPOID},get RK(){return RK},get syncNote(){return syncNote},get run(){return run},set run(v){run=v},get CDF(){return CDF},set CDF(v){CDF=v}})));
+const traeBcm=unaVez(()=>import('./hoy-bcm.js?v='+APPV).then(m=>BCMP=m.crear({madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,plazoHtml,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos,get FS(){return FS},get PID(){return PID},get OPOID(){return OPOID},get RK(){return RK},get syncNote(){return syncNote},get run(){return run},set run(v){run=v},get CDF(){return CDF},set CDF(v){CDF=v}})));
 if(OPOID==='bcm')setTimeout(()=>traeBcm().catch(()=>{}));   // detrás de esta página, que aún no ha acabado de definirlo todo
 // Abre una de sus pantallas (hoy, ranking, desempate o repaso). k: la silueta mientras se baja.
 async function abreBcm(cual,k){if(BCMP)return BCMP[cual]();const donde=location.hash;if(!app.querySelector('.esq'))app.innerHTML=esq('Cargando…',k);
