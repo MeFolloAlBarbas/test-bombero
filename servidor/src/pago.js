@@ -119,7 +119,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       // Con la clave de prueba vale una tarjeta inventada y el acceso se abre igual: hasta tener la real, solo el administrador.
       if (!/^[sr]k_live_/.test(env.STRIPE_SECRET || '') && !await esAdmin(y)) throw new Fallo(503, 'Los pagos aún no están abiertos.');
       if (esBcm(b.producto) && !bcmAbierta(env) && !await esAdmin(y)) throw new Fallo(503, 'Ese producto no está a la venta ahora.');
-      if (b.acepto !== true) throw new Fallo(400, 'Marca la casilla para empezar ya.');
+      if (b.acepto !== true) throw new Fallo(400, 'Marca la casilla para tener el acceso ya.');
       // Solo perfiles protegidos con Google: un PIN de 4 cifras se puede adivinar y alguien se quedaría con lo que otro ha pagado.
       if ((await doc(`duenos/${y.pid}`, y.sesion))?.uid !== y.uid) throw new Fallo(403, 'Para contratar, protege antes tu perfil con Google.');
       if (await impago(db, y.pid)) throw new Fallo(409, 'Tienes un cobro pendiente. Cambia la tarjeta en «Gestionar suscripción».');
@@ -132,7 +132,7 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       const antes = await cierraAnteriores(env, db, y.pid, ahora), c = await cliente() || antes, s = await stripe(env, 'checkout/sessions', {
         mode: 'subscription', locale: 'es', 'allowed_payment_method_types[0]': 'card', 'line_items[0][price]': precio.id, 'line_items[0][quantity]': '1', 'line_items[0][tax_rates][0]': iva.id,
         client_reference_id: y.pid, 'subscription_data[metadata][pid]': y.pid, 'subscription_data[metadata][producto]': b.producto, ...(await esAdmin(y) && { 'subscription_data[metadata][admin]': '1' }),
-        'custom_text[submit][message]': 'Has pedido empezar ya: al usarlo pierdes el derecho a desistir en 14 días. Puedes darte de baja cuando quieras en Perfil.',
+        'custom_text[submit][message]': 'Has pedido el acceso ya: al activarse pierdes el derecho a desistir. Puedes darte de baja cuando quieras en Perfil.',
         success_url: `${origen}/?pago=ok#perfil`, cancel_url: `${origen}/#perfil`, ...(c && { customer: c }) });
       await db.prepare('INSERT INTO consentimientos (pid, t, producto, sesion) VALUES (?1, ?2, ?3, ?4)').bind(y.pid, ahora, b.producto, s.id).run();   // prueba de la casilla (art. 103 m TRLGDCU)
       return responder({ url: s.url });
