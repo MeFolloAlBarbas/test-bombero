@@ -44,6 +44,10 @@ export async function atenderRanking(req, env, { fecha, ahora, responder }) {
 let viejas = {};
 async function antiguas(db, ant) {
   if (ant <= DESDE) return [];
-  if (viejas.db !== db || viejas.ant !== ant) viejas = { db, ant, F: (await db.prepare(`SELECT r.* FROM (SELECT sem, MAX(ok * 100 - ko * 33) AS n FROM rk_semana WHERE sem >= ?1 AND sem < ?2 AND resp > 0 GROUP BY sem) m CROSS JOIN rk_semana r ON r.sem = m.sem AND r.ok * 100 - r.ko * 33 = m.n`).bind(DESDE, ant).all()).results };
+  if (viejas.db !== db || viejas.ant !== ant) {
+    const { results: R } = await db.prepare('SELECT * FROM rk_semana WHERE sem >= ?1 AND sem < ?2').bind(DESDE, ant).all(), n = r => r.ok * 100 - r.ko * 33, max = {};
+    for (const r of R) max[r.sem] = Math.max(max[r.sem] ?? -Infinity, n(r));
+    viejas = { db, ant, F: R.filter(r => n(r) === max[r.sem]) };
+  }
   return viejas.F;
 }
