@@ -535,6 +535,7 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-llena{animation:mkSalta .46s cubic-bezier(.2,.8,.3,1)}@keyframes mkSalta{22%{transform:scale(.965)}60%{transform:scale(1.018)}}
 .monkey-app .mk-llena::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.34) 50%,transparent 62%);animation:mkFilo .75s cubic-bezier(.3,.2,.5,1) both}@keyframes mkFilo{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
 @media(prefers-reduced-motion:reduce){.monkey-app .mk-llena{animation:none}.monkey-app .mk-llena::after{content:none}}
+.mk-bj{flex-basis:100%;height:10px;margin:22px 0 0;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--ink) 14%,transparent)}.mk-bj i{display:block;height:100%;border-radius:5px;background:var(--nvac);transition:width .3s ease-out}@media(prefers-reduced-motion:reduce){.mk-bj i{transition:none}}
 .monkey-app .mk-demo .mk-b-ir{border:0;border-radius:27px;background:var(--nvac);color:var(--bg);box-shadow:none}   /* como el de la demo de Test */
 .monkey-app .mk-puerta small.mk-b-n{display:block}.monkey-app .mk-puerta .va{font-size:26px;color:var(--mut)}
 .monkey-app .mk-puerta{display:flex;align-items:center;gap:16px;width:100%;min-height:104px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);box-shadow:none;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer;transition:border-color .2s}

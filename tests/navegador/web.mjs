@@ -1241,7 +1241,9 @@ await paso('pagar el mismo día abre Test y los mazos; si falla el cobro se avis
   await g.goto(URL_WEB+'/index.html?pago=ok#perfil');await g.waitForFunction(()=>/Suscripción activa/.test(document.querySelector('#aviso')?.textContent||''));await d.limpia();
   assert.equal(await g.evaluate(()=>location.search),'');assert.ok(await g.locator('#tabs a[href="#test"]').isVisible(),'Test, sin esperar a mañana');assert.equal(await g.evaluate(()=>localStorage.getItem('bm-test-v1-reserva')),null,'quien ya ha pagado no ve «Ya puedes contratar»');
   // Recién comprados: «Tu plan» y si empieza hoy (Pedro, 24/12). Con mañana, hoy no sale ninguna nueva y no se vuelve a preguntar; puede cambiar de idea.
-  const sinTirada=()=>g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});await sinTirada();await d.monkey();
+  const sinTirada=()=>g.addStyleTag({content:'#maq,.maq-ov{display:none!important}'});await sinTirada();
+  // Mientras llegan los mazos dice que ya son suyos, sin la demo ni el precio (1/1).
+  const lista=retiene();MZ.espera={'/lista':lista};await g.evaluate(()=>{location.hash='#tarjetas'});await g.waitForSelector('.mk-bajando');const baja=await d.texto('#mk-view');assert.match(baja,/Ya son tuyos Bajando los mazos: 1 de 1/);assert.doesNotMatch(baja,/demo|€|Próximamente|Importar/i);await foto('estreno-bajando');MZ.espera=null;lista.si();await d.monkey();
   // Primero, cómo funciona (30/12): se hace entera, y el plan se cambia desde su última pantalla.
   await g.waitForSelector('.mk-guia [data-g=destapa]');await foto('guia-1');await g.click('.mk-guia [data-g=destapa]');await foto('guia-2');await g.click('.mk-guia [data-n=good]');await g.waitForFunction(()=>/^2 días$/.test(document.querySelector('.mk-g-vuelve b')?.textContent||''));
   await g.click('.mk-guia [data-n=good]');await g.click('.mk-guia [data-n=good]');assert.equal(await d.dice('.mk-g-vuelve b'),'5 días');await foto('guia-3');await g.click('.mk-guia [data-n=again]');assert.equal(await d.dice('.mk-g-vuelve b'),'15 minutos');await g.click('.mk-guia [data-g=sigue]');
