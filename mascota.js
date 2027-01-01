@@ -82,12 +82,12 @@ export function mascota({m,come,img='img/mascota/',guarda,datos}){
     else if(q==='duerme'){pose(7);return void(ocupada=false)}
     if(!sigue())return;ocupada=false;sentado();
   }
-  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada){if(x>tope()){x=tope();mira()}const r=Math.random();if(Date.now()-ultimo>18e4)hace('duerme');else if(m.a==='rana'){/* entre una mosca y otra, minuto y medio como poco */const q=r<.4?'paseo':r<.65?'croa':r<.8?'mosca':r<.93?'gira':'zarpazo';if(q!=='mosca')hace(q);else if(Date.now()-cazada>9e4){cazada=Date.now();hace(q)}}else hace(r<.4?'paseo':r<.7?'zarpazo':'ruge')}ciclo()},3500+Math.random()*3500)}
+  function ciclo(){if(!vivo)return;T=setTimeout(()=>{if(!document.hidden&&b.isConnected&&!ocupada&&!apretado){if(x>tope()){x=tope();mira()}const r=Math.random();if(Date.now()-ultimo>18e4)hace('duerme');else if(m.a==='rana'){/* entre una mosca y otra, minuto y medio como poco */const q=r<.4?'paseo':r<.65?'croa':r<.8?'mosca':r<.93?'gira':'zarpazo';if(q!=='mosca')hace(q);else if(Date.now()-cazada>9e4){cazada=Date.now();hace(q)}}else hace(r<.4?'paseo':r<.7?'zarpazo':'ruge')}ciclo()},3500+Math.random()*3500)}
   let nacido=false;
   const empieza=()=>{nacido=true;nace();if(come&&!guarda)hace('come');else sentado();if(!quieto)ciclo()};
-  let larga=false,dedo;const toca=()=>{ultimo=Date.now();if(larga){larga=false;return}if(s)hace('toca')};b.onclick=toca;
+  let larga=false,dedo,apretado=false;/* con el dedo encima no se mueve: si salta, la pulsación larga se pierde */const toca=()=>{ultimo=Date.now();if(larga){larga=false;return}if(s)hace('toca')};b.onclick=toca;
   // Mantener pulsado abre la ficha.
-  const suelta=()=>clearTimeout(dedo);b.onpointerdown=()=>{larga=false;if(s)dedo=setTimeout(()=>{larga=true;ficha()},500)};b.onpointerup=b.onpointercancel=b.onpointerleave=suelta;b.oncontextmenu=e=>e.preventDefault();
+  const suelta=()=>{apretado=false;clearTimeout(dedo)};b.onpointerdown=()=>{apretado=true;larga=false;if(s)dedo=setTimeout(()=>{larga=true;ficha()},500)};b.onpointerup=b.onpointercancel=b.onpointerleave=suelta;b.oncontextmenu=e=>e.preventDefault();
   // Mientras no lo abras, huevo, del color de su rareza: se mece de vez en cuando y se rompe al tocarlo.
   function arranca(){
     if(!guarda||m.abierto===3)return empieza();
