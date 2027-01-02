@@ -617,12 +617,12 @@ await paso('responder las preguntas del día y salir en el ranking',async()=>{fo
   const cara=await g.innerText('#rpV .t');await g.click('#rpV');await g.waitForSelector('.rp-i[open]');assert.equal(await g.innerText('.rp-i[open]>summary'),cara);assert.match(await g.innerText('.rp-i[open] .rp-c'),/✓/);assert.ok(await g.evaluate(()=>{const r=document.querySelector('.rp-i[open]').getBoundingClientRect();return r.top>=0&&r.top<innerHeight/2+200}),'se ve al entrar');await d.ve('#inicio');
   sinErrores();await g.context().close();});
 await paso('en otro dispositivo y al día siguiente, los aciertos salen en verde y con su explicación',async()=>{
-  const clases=d=>d.g.evaluate(()=>[...document.querySelectorAll('.tira:not(.mini) li')].slice(0,2).map(x=>x.className)),bien=['ok','ko'],puntos=()=>nube.D.get('rk/todo').p[pid].weeks['2026-12-14'].neta;let pid;
+  const clases=d=>d.g.evaluate(()=>[...document.querySelectorAll('.tira:not(.mini) li')].slice(0,2).map(x=>x.className)),bien=['ok','ko'],puntos=()=>JSON.stringify(nube.D.get('rk/todo').p[pid].weeks);let pid;
   const d2=await Dispositivo.abre('día en el PC',{width:1280,height:800},{hora:'2026-12-16T12:35:00+01:00'});DIA.caido=true;assert.equal(await d2.entra('3333','Bea Prueba'),'');pid=await d2.g.evaluate(()=>localStorage.getItem('bm-test-v1-pid'));const antes=puntos();
   await d2.g.evaluate(()=>{const m=document.querySelectorAll('#maq,.modal');m.forEach(x=>x.remove());abrirHora('2026-12-16',9)});await d2.g.waitForSelector('#hv .tira');
   const sin=await d2.g.evaluate(()=>({r:[...document.querySelectorAll('#hv .tira li')].slice(0,2).map(x=>x.className.replace(' sel','')),t:document.querySelector('#hv').textContent}));
   assert.deepEqual(sin.r,['pe','pe'],'sin la solución no es ni acierto ni fallo');assert.doesNotMatch(sin.t,/undefined/);
-  await d2.visible(false);assert.equal(puntos(),antes,'no se mandan puntos falsos al ranking');
+  await d2.visible(false);assert.equal(puntos(),antes,'ningún móvil manda puntos al ranking');assert.equal(antes,'{}');
   DIA.caido=false;await d2.visible(true);await d2.g.waitForFunction(()=>document.querySelector('#hv .tira li')?.classList.contains('ok'));
   const con=await d2.g.evaluate(()=>({r:[...document.querySelectorAll('#hv .tira li')].slice(0,2).map(x=>x.className.replace(' sel','')),t:document.querySelector('#hv').textContent}));assert.deepEqual(con.r,bien);assert.match(con.t,/Recuerda esto/);
   // Al recargar /datos (que las manda sin solución) y al día siguiente, siguen bien.

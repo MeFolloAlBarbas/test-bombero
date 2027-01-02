@@ -46,8 +46,8 @@ test('la carta del ranking: lo que no tenga su forma se ignora',()=>{
   for(const c of ['',undefined,'0.5.1','15.5.1','4.x.1','4.1.1)"','4.1.1.1.1.1'])assert.equal(leer(c),null,String(c));});
 test('envío: la carta va en la fila solo si la hay, y las reglas la dejan pasar',()=>{
   const R=globalThis.Ranking.crear({ahora:()=>({key:'2026-12-17',hour:12,min:0}),ids:()=>undefined}),w={'2026-12-14':{neta:1,resp:1}};
-  assert.ok(!R.envio('p1','Ana',w).campos.some(([r])=>r[2]==='c'));
-  const e=R.envio('p1','Ana',w,'4.321.12');assert.deepEqual(e.campos.find(([r])=>r[2]==='c'),[['p','p1','c'],'4.321.12']);assert.equal(e.nuevo.p.p1.c,'4.321.12');
+  assert.ok(!R.envio('p1','Ana').campos.some(([r])=>r[2]==='c'));
+  const e=R.envio('p1','Ana','4.321.12');assert.deepEqual(e.campos.find(([r])=>r[2]==='c'),[['p','p1','c'],'4.321.12']);assert.equal(e.nuevo.p.p1.c,'4.321.12');
   const regla=/function filaOk[\s\S]*?hasOnly\(\[(.*?)\]\)[\s\S]*?get\('c',''\)\.size\(\) <= (\d+)/.exec(fs.readFileSync(new URL('../firestore.rules',import.meta.url),'utf8'));
   for(const campo of Object.keys(e.nuevo.p.p1))assert.ok(regla[1].includes(`'${campo}'`),campo);assert.ok(escribir(10,99999,9999,10,999).length<=+regla[2]);});
 test('dos dispositivos: gana la carta puesta más tarde y lo descubierto no se pierde',()=>{

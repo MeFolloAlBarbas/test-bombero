@@ -7,7 +7,6 @@ const {Dia,Ranking}=globalThis;
 const ids=k=>Dia.dow(k)===0?undefined:Array.from({length:12},(_,i)=>Dia.parse(k)/864e5*100+i);
 const en=(key,hour=12,min=0)=>Ranking.crear({ahora:()=>({key,hour,min}),ids});
 const winsInfo=(docs,key,hour=12)=>{const {corona,rayas}=en(key,hour).victorias(docs);return {crown:corona,tally:rayas}};
-const envio=(key,hour,weeks)=>{const {campos,nuevo}=en(key,hour).envio('pid1','Ana',weeks);return {paths:campos.map(([r])=>r.join('/')),valor:p=>campos.find(([r])=>r.join('/')===p)?.[1],nuevo}};
 
 test('la corona es del ganador de la última semana terminada y se mueve a la siguiente',()=>{
   const docs=[
@@ -98,16 +97,9 @@ test('cada semana ganada cuenta una sola vez aunque se lea muchas veces',()=>{
   assert.equal(info.tally.get('bea'),1,'Gana la semana 23');
 });
 
-test('solo se manda la semana en curso: las cerradas quedan congeladas',()=>{
-  const weeks={'2026-11-16':{neta:1,resp:2},'2026-11-30':{neta:3,resp:4},'2026-12-07':{neta:4,resp:5}},fila='p/pid1/nombre';
-  for(const h of [8,10])assert.deepEqual(envio('2026-12-07',h,weeks).paths,[fila,'p/pid1/weeks/2026-12-07']);
-  assert.deepEqual(envio('2026-12-06',22,{'2026-11-23':{neta:2,resp:3},'2026-11-30':{neta:3,resp:4}}).paths,[fila,'p/pid1/weeks/2026-11-30'],'el domingo aún es la semana en curso');
-  assert.deepEqual(envio('2026-12-07',10,weeks).nuevo,{p:{pid1:{nombre:'Ana',weeks:{'2026-12-07':{neta:4,resp:5}}}}});});
-test('el lunes antes de las 9:00 se manda el desempate de la semana anterior, nunca sus netas; después, nada',()=>{
-  const des={fin:true,pts:9,mejor:3,fallos:0},weeks={'2026-11-30':{neta:3,resp:4,ok:3,des},'2026-12-07':{neta:4,resp:5,ok:4}},ruta='p/pid1/weeks/2026-11-30/des';
-  const a=envio('2026-12-07',8,weeks);assert.deepEqual(a.paths,['p/pid1/nombre','p/pid1/weeks/2026-12-07',ruta]);assert.equal(a.valor(ruta),des);assert.deepEqual(a.nuevo.p.pid1.weeks['2026-11-30'],{des});
-  assert.ok(!envio('2026-12-07',9,weeks).paths.includes(ruta));
-  assert.ok(!envio('2026-12-07',8,{'2026-11-30':{neta:3,resp:4,des:{...des,fin:false}}}).paths.includes(ruta),'un desempate a medias no se manda');});
+test('a la nube van el nombre y la carta; los puntos y el desempate, no: los pone el servidor (2/1/2027)',()=>{
+  const e=en('2026-12-07',8).envio('pid1','Ana','4.321.12');assert.deepEqual(e.campos,[[['p','pid1','nombre'],'Ana'],[['p','pid1','c'],'4.321.12']]);
+  assert.deepEqual(e.nuevo,{p:{pid1:{nombre:'Ana',c:'4.321.12',weeks:{}}}});assert.deepEqual(en('2026-12-07').envio('pid1','Ana').nuevo,{p:{pid1:{nombre:'Ana',weeks:{}}}});});
 
 test('la semana anterior no da raya hasta que se cierra el desempate',()=>{
   const docs=[
@@ -163,9 +155,7 @@ test('el desempate se abre el sábado a las 20:00 y se cierra el lunes a las 9:0
   assert.equal(en('2026-12-07',8,57).daTiempo(),true);assert.equal(en('2026-12-07',8,58).daTiempo(),false);});
 test('el corte es el 70 % de las preguntas abiertas hasta ahora',()=>{
   assert.equal(en('2026-12-06').maximo(M),72);assert.ok(Math.abs(en('2026-12-06').corte(M)-50.4)<1e-9);assert.equal(en('2026-12-01',10).maximo(M),14);});
-test('lo que se manda no dice qué ha respondido cada uno, solo si ya ha acabado su semana',()=>{
-  const v=(ans)=>envio('2026-12-05',20,{[M]:{neta:1,resp:2,ok:1,ans}}).valor('p/pid1/weeks/'+M);
-  assert.deepEqual(v({1:'o',2:'x1'}),{neta:1,resp:2,ok:1});assert.deepEqual(v({[ULT]:'o'}),{neta:1,resp:2,ok:1,fin:true});
+test('desempata quien ya ha acabado su semana',()=>{
   const f=(id,s)=>Ranking.fila(id,{nombre:id,weeks:{[M]:{neta:60,resp:70,...s}}}),R=en('2026-12-05',20);
   assert.ok(R.empate([f('a',{fin:true}),f('b',{fin:true})],M,'a'));assert.equal(R.empate([f('a',{fin:true}),f('b',{})],M,'a'),null);
   assert.ok(R.empate([f('a',{fin:true}),f('b',{ans:{[ULT]:'o'}})],M,'a'),'y con quien aún no ha actualizado la web');});
@@ -189,7 +179,6 @@ test('las semanas salen del progreso: netas, respuestas, aciertos y el escudo si
 test('una semana con respuestas sin su solución no se manda ni tapa la de la nube (22/12: se mandaban como fallos)',()=>{
   const S={daily:{'2026-12-01':{9:{id:1,a:0},10:{id:2,a:1}}}},w=Ranking.semanas(S,id=>id===1?{id,c:0}:{id});
   assert.equal(w[M].falta,true);assert.equal(w[M].neta,1);
-  assert.deepEqual(envio('2026-12-02',12,w).paths,['p/pid1/nombre']);
   const docs=[{id:'pid1',n:'Ana',w:{[M]:{neta:2,resp:2}}}];assert.equal(en('2026-12-02').conMiFila(docs,M,{id:'pid1',n:'Ana',semana:w[M]}),docs);
   assert.equal(Ranking.semanas(S,()=>undefined)[M].falta,true,'tampoco si falta la pregunta entera');
   assert.equal(Ranking.semanas(S,id=>({id,c:0}))[M].falta,undefined);});
@@ -204,17 +193,12 @@ test('limpieza de semanas viejas: queda quien ganó, las rayas y la corona no ca
   assert.ok(JSON.stringify(q).length<JSON.stringify(p).length*.55);
 });
 
-test('reparar el ranking: un acierto apuntado como fallo vuelve a contar, y lo que falta sale del servidor',async()=>{
-  const {repara}=await import('../scripts/ranking-repara.mjs'),byId=id=>({id,c:1}),des={pts:3};
-  assert.deepEqual(repara({neta:-.99,resp:3,ok:0,ans:{1:'x1',2:'x0',3:'x1'},des},[],byId),{neta:1.67,resp:3,ok:2,des},'basta la opción que marcó');
-  assert.deepEqual(repara({neta:-.33,resp:3,ok:0,ans:{1:'x0'}},[{id:1,a:0},{id:2,a:1},{id:3,a:null,wa:2},{id:4,a:1}],byId),{neta:1.67,resp:4,ok:2});
-  const dos=[{id:1,a:1},{id:2,a:2}];assert.equal(repara({neta:.67,resp:2,ok:1},dos,byId),null,'lo que está bien no se toca');
-  assert.deepEqual(repara({neta:.67,resp:2,ok:1,ans:{1:'o',2:'x2'}},dos,byId),{neta:.67,resp:2,ok:1},'pero sin decir qué respondió');
-  assert.deepEqual(repara({neta:-.33,resp:1,ok:0,ans:{1:'x0'}},[],()=>undefined),{neta:-.33,resp:1,ok:0},'sin la solución no se inventa nada');
-  assert.equal(repara({neta:9,resp:9,ok:9},dos,byId),null,'si al servidor le faltan respuestas, los puntos no bajan');
-  assert.deepEqual(repara({neta:.67,resp:2,ok:1},dos,byId,true),{neta:.67,resp:2,ok:1,fin:true},'ya ha acabado su sábado');
-});
-
+test('la copia en Firestore dice lo del servidor: cambia lo distinto, quita lo inventado y no borra una semana entera',async()=>{
+  const {copia}=await import('../scripts/ranking-repara.mjs'),A='2026-12-28',B='2027-01-04',f=(pid,sem,resp,ok,ko,sab=null)=>({sem,pid,resp,ok,ko,sab}),T=1e12;
+  const p={a:{nombre:'A',weeks:{'2026-12-14':{neta:9,resp:9,ok:9},[A]:{ok:2,resp:3,neta:1.67}}},b:{nombre:'B',weeks:{[A]:{neta:78,resp:78,ok:78}}},c:{nombre:'C'},d:{nombre:'D',weeks:{[A]:{neta:60,resp:60,ok:60},[B]:{neta:1,resp:1,ok:1}}}};
+  const F=[f('a',A,3,2,1),f('b',A,5,1,0,20),f('c',A,1,0,1),f('sin nombre',A,1,1,0)],D=[{pid:'b',sem:A,pts:5,mejor:1,fallos:0,aciertos:1,ini:T-7e4,fin:0}],L=copia(p,F,D,()=>20,T);
+  assert.deepEqual(L,[['b',A,{neta:1,resp:5,ok:1,fin:true,des:{pts:5,mejor:1,fallos:0,aciertos:1,ini:T-7e4,fin:true}}],['c',A,{neta:-.33,resp:1,ok:0}],['d',A,undefined]]);
+  for(const [pid,m,n] of L){const w=p[pid].weeks??={};if(n)w[m]=n;else delete w[m];}assert.deepEqual(copia(p,F,D,()=>20,T),[],'la segunda vez, nada');assert.deepEqual(copia(p,[],[],()=>20,T),[]);});
 test('los puntos del desempate de otra persona no pueden meter HTML en la pantalla', async () => {
   const { readFileSync } = await import('node:fs');await import('../texto.js');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), de = html.indexOf('function dspFilasHtml('), f = html.slice(de, html.indexOf('async function pintaDsp(', de));

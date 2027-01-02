@@ -123,18 +123,9 @@
       for (const k in w || {}) { const v = w[k]; if (v) o[k] = k >= desde ? sinAns(v) : { neta: v.neta, resp: v.resp, ok: v.ok, ...(v.des ? { des: v.des } : {}) }; }
       return o;
     }
-    // Las netas de una semana quedan congeladas al terminar: así las rayas no saltan de una persona a otra cuando otro móvil sube
-    // datos incompletos. Solo se manda la semana en curso y, el lunes hasta las 9:00, el desempate de la anterior.
+    // El nombre y su carta de prestigio (c, de cartas.js), si la hay. Los puntos y el desempate los cuenta el servidor y los copia allí ranking-repara.mjs (2/1/2027).
     // campos: [[ruta, valor]] para actualizar el documento; nuevo: el documento entero, si aún no existe.
-    function envio(id, nombre, w, c) {   // c: su carta de prestigio (cartas.js), si la hay
-      const n = ahora(), cur = actual(), ant = suma(cur, -7), abiertas = {};
-      for (const k in w || {}) if (k >= cur && w[k] && !w[k].falta) abiertas[k] = { ...sinAns(w[k]), ...(ultima(w[k], k) && { fin: true }) };
-      const des = n.key === cur && n.hour < 9 && w && w[ant] && w[ant].des, vale = !!(des && des.fin);
-      return {
-        campos: [[['p', id, 'nombre'], nombre], ...(c ? [[['p', id, 'c'], c]] : []), ...Object.keys(abiertas).map(k => [['p', id, 'weeks', k], abiertas[k]]), ...(vale ? [[['p', id, 'weeks', ant, 'des'], des]] : [])],
-        nuevo: { p: { [id]: { nombre, ...(c ? { c } : {}), weeks: { ...abiertas, ...(vale ? { [ant]: { des } } : {}) } } } },
-      };
-    }
+    const envio = (id, nombre, c) => ({ campos: [[['p', id, 'nombre'], nombre], ...(c ? [[['p', id, 'c'], c]] : [])], nuevo: { p: { [id]: { nombre, ...(c ? { c } : {}), weeks: {} } } } });
 
     // ----- Desempate -----
     // Se juega del sábado a las 20:00 al lunes a las 9:00. abierto() → la semana que se desempata, o null.

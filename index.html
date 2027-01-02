@@ -1235,7 +1235,7 @@ const weeks=()=>Ranking.semanas(S,byId);
 // Ranking agregado: todas las filas en un único documento (rk/todo) para que cada visita lea 1 documento y no N.
 // Guarda el historial de semanas para contar las victorias; las antiguas van sin el detalle de respuestas.
 function rkRef(){return FS.fs.doc(FS.db,'rk','todo')}
-function rkSet(body){const {fs}=FS,{campos,nuevo}=RANKING.envio(PID,NAME,body.weeks,body.c);
+function rkSet(body){const {fs}=FS,{campos,nuevo}=RANKING.envio(PID,NAME,body.c);
   // Si falla, el error se propaga para que pushRankNow no lo marque como enviado y lo reintente.
   return fs.updateDoc(rkRef(),...campos.flatMap(([ruta,v])=>[new fs.FieldPath(...ruta),v])).catch(e=>{
     if(e&&e.code==='not-found')return fs.setDoc(rkRef(),nuevo,{merge:true});
@@ -1243,7 +1243,7 @@ function rkSet(body){const {fs}=FS,{campos,nuevo}=RANKING.envio(PID,NAME,body.we
     throw e;
   })}
 function rkDel(pid){const {fs}=FS;return fs.updateDoc(rkRef(),new fs.FieldPath('p',pid),fs.deleteField()).catch(()=>{})}
-// El ranking lo cuenta el servidor (2/1/2027, servidor/src/clasificacion.js). Si no contesta, vale rk/todo, que se sigue escribiendo para las webs sin actualizar.
+// El ranking lo cuenta el servidor (2/1/2027, servidor/src/clasificacion.js). Si no contesta, vale rk/todo, donde deja los puntos cada hora scripts/ranking-repara.mjs; los móviles solo escriben su nombre y su carta.
 const rkLista=p=>Object.entries(p||{}).map(([id,v])=>Ranking.fila(id,v)),rkTrae=async()=>{try{const L=rkLista((await servidorApi('/ranking',null,'')).p);if(L.length)return L}catch(e){}return rkFromAgg(await FS.fs.getDoc(rkRef()))};
 function rkFromAgg(d){const p=(d.exists()&&d.data().p)||{};return Object.entries(p).map(([id,v])=>Ranking.fila(id,v))}
 async function rkAll(){
@@ -1255,7 +1255,7 @@ function pushRank(){if(!RANK||!NAME)return;if(!pushRank.t)pushRank.t=setTimeout(
 pushRank.flush=()=>{if(pushRank.t){clearTimeout(pushRank.t);pushRank.t=null}return pushRankNow(true)};
 function pushRankNow(force){pushRank.t=null;if(!RANK||!NAME||!BANK.length)return Promise.resolve();
   if(pushRank.busy){pushRank.pend=force?'flush':(pushRank.pend||'timer');return pushRank.busy}
-  const cuerpo=()=>({weeks:weeks(),nombre:NAME,c:miCarta()}),body=cuerpo();const s=JSON.stringify(body);
+  const cuerpo=()=>({nombre:NAME,c:miCarta()}),body=cuerpo();const s=JSON.stringify(body);
   // rk2-: invalida la marca vieja que algunas versiones pudieron guardar como 'enviado' sin haber llegado.
   if(pushRank.last==null)pushRank.last=lsGet('rk2-'+PID)||null;
   if(s===pushRank.last)return Promise.resolve();
