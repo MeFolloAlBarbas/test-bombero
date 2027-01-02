@@ -287,6 +287,13 @@ await paso('la última semana «Protege tu perfil» dice lo que queda y vuelve c
   await hora('2026-12-17T08:30:00');await g.reload();assert.equal(await titulo(),'Quedan 6 días para proteger tu perfil');await cierra();
   await hora('2026-12-22T08:30:00');await g.evaluate(()=>{location.hash='#bcm/hoy'});assert.equal(await titulo(),'Hoy es el último día para proteger tu perfil');await foto('ultimo');await cierra();await g.waitForSelector('#cdN');
   await hora('2026-12-23T08:30:00');await g.reload();await g.waitForSelector('#gProt');assert.equal(await g.locator('#cdN').count(),0,'pasado el plazo, también en la Comunidad');sinErrores();await g.context().close();for(const k of [...nube.D.keys()])if(k.startsWith('devices/')&&!antes.has(k))nube.D.delete(k);});
+// 2/1/2027: en la Comunidad le salía a quien aún no tiene perfil.
+await paso('sin cuenta no sale «Protege tu perfil», en ninguna de las dos oposiciones, tampoco pasado el plazo',async()=>{const c={'access-control-allow-origin':'*','access-control-allow-headers':'*, authorization, content-type','access-control-allow-methods':'GET, POST'};
+  const d=await Dispositivo.abre('sin perfil',{width:390,height:844},{protege:true,nuevo:true,hora:'2026-12-22T08:30:00+01:00',protHasta:'2026-12-23'}),{g}=d;
+  await g.route(/workers\.dev\/dia\/invitado/,r=>r.fulfill({json:{hoy:'2026-12-22',nuevo:null},headers:c}));
+  for(const h of ['2026-12-22','2026-12-23'])for(const o of ['#bcm/hoy','#inicio']){await g.clock.setFixedTime(new Date(h+'T08:30:00+01:00'));await g.evaluate(o=>{location.hash=o},o);await g.reload();await g.waitForFunction(()=>document.querySelector('#app')?.innerText.trim()&&!document.querySelector('#app .esq'));await g.waitForTimeout(2500);   // la sesión anónima llega después
+    assert.equal(await g.locator('dialog.prot,#gProt').count(),0,h+' '+o);}
+  sinErrores();await g.context().close();});
 await paso('todas las pantallas abren',async()=>{for(const h of ['#hoy','#ranking','#perfil','#repaso-tj','#repaso-par','#repaso-err','#repaso-nor'])await pc.ve(h);sinErrores();});
 const cerradas=()=>pc.g.evaluate(()=>{const L=[...document.querySelectorAll('.mk-puerta')];L.forEach(b=>b.dataset.action!=='demo'&&b.click());return L.map(b=>[b.disabled,b.querySelector('.tx').innerText.replace(/\s+/g,' ')].join());});
 await paso('si una pantalla no se puede bajar, se dice, y «Volver a intentarlo» la abre',async()=>{const d=await Dispositivo.abre('reintento',{width:390,height:844}),{g}=d;await d.entra('2222','Rita Prueba');
