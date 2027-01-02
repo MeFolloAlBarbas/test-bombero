@@ -1397,7 +1397,7 @@ const lsSet=(k,v)=>{try{v?localStorage.setItem(LS+'-'+k,v):localStorage.removeIt
 let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
 const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:sinCola,juntar:merge},soltar:rkDel,
-  fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
+  fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},sesiones:()=>{servidorApi('/buzon/sesiones',{},'').catch(()=>{})},
   vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(mandaHoy);setTimeout(()=>miraTest().then(trasPago).then(siguePlanes).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{traeHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.

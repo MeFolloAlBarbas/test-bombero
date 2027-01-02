@@ -24,7 +24,7 @@
   // local: {leer(clave), guardar(clave, valor)} del navegador; progreso: {ver() → estado, juntar(remoto)};
   // avisos a la pantalla: vinculada({key, pid, nombre}) al abrir un perfil o renombrarlo; cambiada() cuando conviene guardar y subir el
   // ranking; soltar(pid) al dejar el perfil anterior de este dispositivo; fuera() cuando hay que volver a la pantalla de entrar.
-  function crear({ nube, local, progreso, vinculada, cambiada, soltar, fuera }) {
+  function crear({ nube, local, progreso, vinculada, cambiada, soltar, fuera, sesiones = () => {} }) {
     let yo = { key: '', pid: '', nombre: '' }, leido = 0, servidor, echado = false;
     const doc = (c, id) => nube().fs.doc(nube().db, c, id), perfil = () => doc('perfiles', yo.key);
     const leerDoc = async r => { const s = await nube().fs.getDoc(r); return s.exists() ? s.data() : null; };
@@ -133,7 +133,7 @@
           if (await leerDoc(doc('nombres', n))) return 'Ese nombre ya está registrado y el PIN no coincide. Revisa el PIN.';
           return SOLO_GOOGLE;   // Pedro, 18/12: los perfiles nuevos, solo con Google; nombre y PIN solo abren los que ya existen
         }
-        cambiada(); return '';
+        cambiada(); sesiones(); return '';
       } catch (e) { return e && e.code === 'permission-denied' ? 'Este perfil ya no se abre con PIN: entra con su cuenta de Google. Si nunca lo protegiste, escríbenos a hola@mefollolaviga.es con tu nombre de perfil y lo recuperamos.' : 'No se ha podido entrar. Comprueba la conexión e inténtalo de nuevo.'; }
     }
 
@@ -194,7 +194,7 @@
           if (await leerDoc(doc('nombres', n))) return OCUPADO;
           await mudarme(await claveDe(nombre, pin), nombre, n);
         }
-        cambiada(); return '';
+        cambiada(); sesiones(); return '';
       } catch (e) { return 'No se ha podido cambiar el nombre. Inténtalo de nuevo.'; }
     }
 
@@ -270,7 +270,7 @@
         await vincular(yo.key, yo.pid, yo.nombre);
         const d = await leerDoc(doc('duenos', yo.pid));
         if (d && d.uid !== uid) return 'Este perfil ya está protegido con otra cuenta de Google.';
-        if (!d) await fs.setDoc(doc('duenos', yo.pid), { uid, t: Date.now() });
+        if (!d) await fs.setDoc(doc('duenos', yo.pid), { uid, t: Date.now() }); sesiones();
         await fs.setDoc(doc('cuentas', uid), { key: yo.key, pid: yo.pid, nombre: yo.nombre });
         local.guardar('prot', yo.pid); local.guardar('relevo', ''); n.prot = true; return '';
       } catch (e) { return 'No se ha podido proteger la cuenta. Inténtalo de nuevo.'; }
@@ -287,7 +287,7 @@
       if (!nube()) return SIN_NUBE;
       const r = await usarGoogle(); if (r) return r;
       const c = await deGoogle(); if (!c) return 'nuevo';
-      try { await vincular(c.key, c.pid, c.nombre || ''); local.guardar('prot', c.pid); nube().prot = true; await leer(true); cambiada(); return ''; }
+      try { await vincular(c.key, c.pid, c.nombre || ''); local.guardar('prot', c.pid); nube().prot = true; await leer(true); cambiada(); sesiones(); return ''; }
       catch (e) { return 'No se ha podido entrar. Inténtalo de nuevo.'; }
     }
     // Primera vez con esa cuenta de Google: con PIN, une el perfil que ya tenía; sin PIN, crea uno nuevo con clave aleatoria (nadie puede adivinarla).
@@ -307,7 +307,7 @@
         } else if (!await leerDoc(doc('perfiles', key))) { local.guardar('estreno-va', ''); return estrenarGoogle(nombre, ''); }   // no llegó a guardarse nada: desde el principio
         await vincular(key, pid, nombre);
         if (await reclamar()) throw new Error('sin proteger');
-        local.guardar('estreno-va', ''); cambiada(); return '';
+        local.guardar('estreno-va', ''); cambiada(); sesiones(); return '';
       } catch (e) { return 'No se ha podido crear el perfil. Inténtalo de nuevo.'; }
     }
 

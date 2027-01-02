@@ -1,8 +1,8 @@
 // El buzón de cada persona (2/1/2027): los Chulitos que le han lanzado, lo que ha pasado con los suyos y sus mensajes del ranking. Antes estaba en Firestore, donde cada vez que
 // alguien abría la web se hacían cuatro búsquedas aunque no hubiera nada: eran siete de cada diez lecturas. Ahora llega con GET /dia, que ya se pide al abrir.
-// GET /buzon → {chu, lan, msj} · POST /buzon/chulito {para} · /visto {id} · /mensaje {para, texto, antes}. El aviso al móvil lo manda functions/index.js con `aviso`.
+// GET /buzon → {chu, lan, msj} · POST /buzon/chulito {para} · /visto {id} · /mensaje {para, texto, antes} · /sesiones. El aviso al móvil lo manda functions/index.js con `aviso`.
 // El Chulito se gasta al responder (dia.js): gastaChulito.
-import { Fallo, quien } from './persona.js';
+import { Fallo, quien, olvida } from './persona.js';
 export const AL_DIA = 2, TOPE = 4, LARGO = 300, DIAS = 7;   // los tres últimos, también en charla.js
 const idCharla = (a, b) => (a < b ? a + '_' + b : b + '_' + a), charla = r => ({ de: r.de, para: r.para, m: JSON.parse(r.m), t: r.t });
 const NOMBRE = p => `(SELECT nombre FROM com_gente WHERE pid = ${p} ORDER BY t DESC LIMIT 1)`;
@@ -26,6 +26,7 @@ export async function atenderBuzon(req, env, { fecha, ahora, responder }) {
     if (!post && ruta === '') return responder(await buzon(db, pid, ahora));
     if (!post) throw new Fallo(404, 'no encontrado');
     if (ruta === '/visto') { await db.prepare('UPDATE chulitos SET visto = 1 WHERE id = ?1 AND de = ?2').bind(String(b.id), pid).run(); return responder({ ok: true }); }
+    if (ruta === '/sesiones') { await olvida(db, pid); return responder({ ok: true }); }   // ha cambiado algo de su cuenta: cada dispositivo suyo se comprueba de nuevo
     const otro = typeof b.para === 'string' && b.para !== pid && await db.prepare('SELECT pid, nombre FROM com_gente WHERE pid = ?1 ORDER BY t DESC LIMIT 1').bind(b.para).first();
     if (!otro) throw new Fallo(404, 'No se encuentra a esa persona.');
     if (ruta === '/chulito') {

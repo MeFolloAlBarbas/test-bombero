@@ -59,7 +59,7 @@ test('borrar: solo su autor o el administrador, y no deja restos',async()=>{
   const suya=(await pide(1,'')).preguntas[0].id;assert.equal((await pide(9,'/borrar',{id:suya})).s,200);
 });
 test('Firebase se consulta una vez cada pocas horas, y una etiqueta es solo texto',async()=>{
-  await pide(2,'');lecturas=0;await pide(2,'');assert.equal(lecturas,0);await pide(2,'',null,{ahora:AHORA+SEMANA+4*36e5});assert.equal(lecturas,4);
+  await pide(2,'');lecturas=0;await pide(2,'');assert.equal(lecturas,0);await pide(2,'',null,{ahora:AHORA+SEMANA+13*36e5});assert.equal(lecturas,4);
   const r=await pide(3,'/publicar',{...P,q:'<img src=x onerror=alert(1)> qué es?'});assert.equal(r.pregunta.q,'<img src=x onerror=alert(1)> qué es?');
 });
 

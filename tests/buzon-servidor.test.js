@@ -39,3 +39,13 @@ test('lo de Firestore pasa una vez, sin pisar lo nuevo', () => {
   const m = (t, x) => charla('bea_dani', { de: 'bea', para: 'dani', m: [x], t: { toMillis: () => t } }), lee = () => sq.prepare("SELECT m FROM charlas WHERE id = 'bea_dani'").get().m;
   mete('charlas', [m(100, 'a')]); mete('charlas', [m(90, 'vieja')]); assert.equal(lee(), '["a"]'); mete('charlas', [m(110, 'nueva')]); assert.equal(lee(), '["nueva"]');
 });
+
+test('la sesión se recuerda 12 horas, y al cambiar algo de la cuenta se vuelve a mirar en el acto', async () => {
+  const f0 = globalThis.fetch, pedidos = [], t = AHORA + 20 * DIA; let veto = false;
+  const F = { 'devices/uana': { pid: 'ana', key: 'k' }, 'perfiles/k': { pid: 'ana', nombre: 'Ana Dos' } };
+  globalThis.fetch = async u => { u = String(u); if (u.includes('/jwk/')) return f0(u); const k = decodeURIComponent(u.split('/documents/')[1]); pedidos.push(k); const d = veto && k === 'vetados/uana' ? { pid: 'ana' } : F[k]; return d ? Response.json({ fields: Object.fromEntries(Object.entries(d).map(([a, v]) => [a, { stringValue: v }])) }) : new Response('', { status: 404 }); };
+  sq.prepare("UPDATE com_gente SET t = ?").run(t); const ve = async (d, ruta = '/buzon', b) => (await srv.fetch(new Request('https://x' + ruta + (b ? '' : '?yo=ana'), { method: b ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + await firma('uana', t + d) }, ...(b && { body: JSON.stringify({ yo: 'ana' }) }) }), { DB }, {}, () => t + d)).status;
+  assert.equal(await ve(11.9 * 36e5), 200); assert.equal(pedidos.length, 0);
+  assert.equal(await ve(12e3, '/buzon/sesiones', true), 200); veto = true; assert.equal(await ve(13e3), 403, 'expulsado: en el acto'); veto = false; assert.equal(await ve(14e3), 200);
+  assert.equal(sq.prepare("SELECT nombre AS n FROM com_gente WHERE uid = 'uana'").get().n, 'Ana Dos'); globalThis.fetch = f0;
+});

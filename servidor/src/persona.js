@@ -3,7 +3,8 @@
 const PROYECTO = 'test-bombero-7268b';
 const CLAVES = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 export const FIRESTORE = `https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents/`;
-const RECUERDO = 3 * 36e5;   // cada cuánto se vuelve a mirar en Firebase quién es y si está expulsado
+export const RECUERDO = 12 * 36e5;   // cada cuánto se vuelve a mirar en Firebase quién es y si está expulsado (3 h hasta el 2/1/2027). Al expulsar, proteger el perfil o cambiar de nombre o PIN, en el acto: olvida()
+export const olvida = (db, pid) => db.prepare('UPDATE com_gente SET t = t - ?2 WHERE pid = ?1').bind(pid, RECUERDO).run();
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const nuevoCodigo = () => [...crypto.getRandomValues(new Uint8Array(7))].map(x => ABC[x % 32]).join('');   // el de los enlaces de equipo y de racha
 export class Fallo extends Error { constructor(estado, texto) { super(texto); this.estado = estado; } }

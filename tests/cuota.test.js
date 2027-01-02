@@ -17,3 +17,9 @@ test('avisa al 60 % y cuando falta un dato', () => {
   const { sinDatos, texto } = informe({ ...todo, 'D1 filas escritas': undefined });
   assert.deepEqual(sinDatos, ['D1 filas escritas']); assert.match(texto, /D1 filas escritas\s+sin datos/);
 });
+
+test('lo que gasta cada persona: avisa si sube, no porque entre más gente', async () => {
+  const { porPersona } = await import('../scripts/cuota.mjs'), T = { 'Firestore lecturas': 300 };
+  assert.deepEqual(porPersona({ 'Firestore lecturas': 300000 }, 1000, T).altos, []); assert.deepEqual(porPersona({ 'Firestore lecturas': 15050 }, 50, T).altos, ['Firestore lecturas: 301 por persona']);
+  for (const n of [19, undefined]) assert.deepEqual(porPersona({ 'Firestore lecturas': 1e6 }, n, T).altos, []);
+});

@@ -1,6 +1,6 @@
 // Fotos de perfil en miniatura (30/12/2026). Antes, todas en un documento de Firestore, donde caben unas 170.
 // POST /fotos {yo, f} → guarda la suya ('' la quita; el administrador, con «de», la de otro). POST /fotos {yo, pids} → {fotos: {pid: f}} de las que haya, '' si la quitó.
-import { Fallo, quien, esAdmin } from './persona.js';
+import { Fallo, quien, esAdmin, olvida } from './persona.js';
 const FOTO = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, TOPE = 6000, VECES = 200;
 
 export async function atenderFotos(req, env, { ahora, responder }) {
@@ -11,6 +11,7 @@ export async function atenderFotos(req, env, { ahora, responder }) {
       const pid = b.de ?? y.pid; if (typeof pid !== 'string' || pid !== y.pid && (b.f || !await esAdmin(y))) throw new Fallo(403, 'No puedes cambiar esa foto.');
       if (b.f && (b.f.length > TOPE || !FOTO.test(b.f))) throw new Fallo(400, 'Foto no válida.');
       await db.prepare('INSERT INTO fotos (pid, f) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET f = ?2').bind(pid, b.f).run();
+      if (pid !== y.pid) await olvida(db, pid);   // la web solo quita la foto de otro al expulsarlo: que deje de entrar ya
       return responder({ ok: true });
     }
     if (!Array.isArray(b.pids) || b.pids.length > VECES || b.pids.some(p => typeof p !== 'string' || p.length > 80)) throw new Fallo(400, 'Datos no válidos.');
