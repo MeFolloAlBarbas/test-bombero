@@ -1,16 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {permite} from './reglas.js';
-const yo={uid:'u1'},fila=(m={})=>({nombre:'Ana Prueba',weeks:{},...m});
-const base=()=>new Map([['devices/u1',{key:'k',pid:'p1'}],['devices/u2',{key:'k2',pid:'p2'}],['rk/todo',{p:{p1:fila(),p2:{nombre:'Bea Prueba',weeks:{}}}}]]);
-const cambia=mia=>permite(base(),yo,'update','rk/todo',{p:{p1:mia,p2:{nombre:'Bea Prueba',weeks:{}}}});
-test('ranking: cada persona guarda su fila, con o sin foto y carta',()=>{
-  assert.equal(cambia(fila({weeks:{a:1}})),true,'la web publicada, sin carta');assert.equal(cambia(fila({f:'x'.repeat(6000)})),true);
-  assert.equal(cambia(fila({c:'10.12345.300'})),true,'con carta');});
-test('ranking: no entra una carta larga o que no sea texto, otro campo ni la fila de otra persona',()=>{
-  for(const m of [{c:'x'.repeat(21)},{c:5},{c:{a:1}},{c:['a']},{otro:1},{f:'x'.repeat(6001)}])assert.equal(cambia(fila(m)),false,JSON.stringify(m).slice(0,40));
-  assert.equal(permite(base(),yo,'update','rk/todo',{p:{p1:fila(),p2:{nombre:'Bea Prueba',weeks:{},c:'1.1.1'}}}),false);
-  const D=base();D.set('vetados/u1',{});assert.equal(permite(D,yo,'update','rk/todo',{p:{p1:fila({c:'1.1.1'}),p2:{nombre:'Bea Prueba',weeks:{}}}}),false,'vetado');});
+const yo={uid:'u1'},SEM={'2026-12-28':{neta:9.34,resp:12,ok:10,des:{pts:40,fin:true}}},fila=(m={})=>({nombre:'Ana Prueba',weeks:SEM,...m}),bea={nombre:'Bea Prueba',weeks:{}};
+const base=(mia=fila())=>new Map([['devices/u1',{key:'k',pid:'p1'}],['devices/u2',{key:'k2',pid:'p2'}],['rk/todo',{p:{...(mia&&{p1:mia}),p2:bea}}]]);
+// Cómo queda el documento con mi fila así; antes: la que había (null, ninguna).
+const cambia=(mia,antes)=>permite(base(antes),yo,'update','rk/todo',{p:{...(mia&&{p1:mia}),p2:bea}});
+test('ranking: cada persona cambia su nombre, su carta y la marca de su foto, y los puntos copiados siguen ahí',()=>{
+  for(const m of [{},{nombre:'Ana Nueva'},{c:'10.12345.300'},{f:'mfoto1abc'},{nombre:'x'.repeat(30),c:'x'.repeat(20),f:'x'.repeat(40)}])assert.equal(cambia(fila(m)),true,JSON.stringify(m));
+  assert.equal(cambia({nombre:'Ana Prueba'},fila({f:'m',weeks:undefined})),true,'quitar la foto');
+  assert.equal(cambia({nombre:'Ana',c:'1.1.1'},null),true,'quien entra por primera vez');assert.equal(cambia(null),true,'borrar la suya');});
+test('ranking: los puntos no los escribe nadie desde la web (2/1/2027)',()=>{
+  for(const weeks of [{},{'2026-12-28':{neta:78,resp:78,ok:78}},{...SEM,'2026-12-14':{neta:78,resp:78,ok:78}},{...SEM,x:'x'.repeat(9e5)},'x',null])assert.equal(cambia(fila({weeks})),false,JSON.stringify(weeks)?.slice(0,60));
+  assert.equal(cambia({nombre:'Ana Prueba'}),false,'ni los quita');
+  for(const weeks of [{},SEM])assert.equal(cambia(fila({weeks}),null),false,'ni al entrar por primera vez');
+  assert.equal(cambia(fila({nombre:'Ana Nueva',weeks:{'2026-12-28':{neta:10,resp:13,ok:11}}})),false,'una web antigua manda todo junto: no entra nada');
+  assert.equal(permite(base(),yo,'create','ranking/p1',{nombre:'Ana'}),true);for(const m of [{weeks:SEM},{x:'x'.repeat(9e5)}])assert.equal(permite(base(),yo,'create','ranking/p1',{nombre:'Ana',...m}),false,'en ranking/, solo el nombre');
+  const D=base();D.set('admins/u1',{});assert.equal(permite(D,yo,'update','rk/todo',{p:{p1:fila({weeks:{}}),p2:bea}}),true,'el administrador, sí');});
+test('ranking: lo que manda la web de ahora (ranking.js) entra',async()=>{await import('../dia.js');await import('../ranking.js');
+  const e=globalThis.Ranking.crear({ahora:()=>({key:'2027-01-02',hour:12,min:0}),ids:()=>[]}).envio('p1','Ana Nueva','4.321.12'),mia=fila();for(const [r,v] of e.campos)mia[r[2]]=v;
+  assert.equal(cambia(mia),true);assert.equal(permite(new Map([['devices/u1',{key:'k',pid:'p1'}]]),yo,'create','rk/todo',e.nuevo),true,'y si el documento no existe');});
+test('ranking: no entra una carta o una marca larga o que no sea texto, otro campo ni la fila de otra persona',()=>{
+  for(const m of [{c:'x'.repeat(21)},{c:5},{c:{a:1}},{c:['a']},{otro:1},{f:'x'.repeat(41)},{f:{a:'x'.repeat(9e5)}},{f:['x'.repeat(9e5)]},{f:5},{nombre:'x'.repeat(31)},{nombre:['a']}])assert.equal(cambia(fila(m)),false,JSON.stringify(m).slice(0,40));
+  const foto=f=>permite(new Map([...base(),['rk/fotos',{p:{}}]]),yo,'update','rk/fotos',{p:{p1:{nombre:'Ana',f}}});assert.deepEqual([foto('x'.repeat(6000)),foto('x'.repeat(6001))],[true,false],'la miniatura de una web antigua');
+  assert.equal(permite(base(),yo,'update','rk/todo',{p:{p1:fila(),p2:{...bea,c:'1.1.1'}}}),false);
+  const D=base();D.set('vetados/u1',{});assert.equal(permite(D,yo,'update','rk/todo',{p:{p1:fila({c:'1.1.1'}),p2:bea}}),false,'vetado');});
 test('el ranking lleva nombres: solo lo lee quien tiene perfil; sin él, la lista sin nombres (26/12)',()=>{
   const D=base();D.set('rk/fotos',{p:{}});D.set('rk/publico',{p:{p1:{c:''}}});D.set('ranking/p1',{nombre:'Ana'});const lee=(q,k,que='get')=>permite(D,q,que,k);
   for(const k of ['rk/todo','rk/fotos'])assert.deepEqual([lee({},k),lee({uid:'anonimo'},k),lee(yo,k)],[false,false,true],k);
@@ -63,7 +76,7 @@ test('nombres: los registra quien tiene perfil o cuenta de Google, sin nada más
 test('un perfil nuevo no elige un identificador raro ni el de un invitado del servidor',()=>{for(const pid of ['i-abcdefghijklmn','p1_p2','<b>','x'.repeat(5000),5])assert.equal(permite(base(),{uid:'g',google:true},'create','perfiles/x',{pid,nombre:'X',estado:{}}),false);});
 test('copias: con otra cosa que texto en el nombre no se abriría el Panel; y no se borran',()=>{const va=(q,v)=>permite(base(),yo,q,'copias/p1',v);
   assert.equal(va('create',{estado:{},nombre:'Ana',actualizado:1}),true);for(const nombre of [5,{},undefined,'x'.repeat(61)])assert.equal(va('create',{estado:{},nombre}),false);assert.equal(va('delete'),false);});
-test('rk: nadie crea otros documentos',()=>{const v={p:{p1:fila()}},D=new Map([['devices/u1',{key:'k',pid:'p1'}]]);for(const [d,ok] of [['todo',true],['fotos',true],['otro',false]])assert.equal(permite(D,yo,'create','rk/'+d,v),ok);});
+test('rk: nadie crea otros documentos',()=>{const v={p:{p1:{nombre:'Ana Prueba'}}},D=new Map([['devices/u1',{key:'k',pid:'p1'}]]);for(const [d,ok] of [['todo',true],['fotos',true],['otro',false]])assert.equal(permite(D,yo,'create','rk/'+d,v),ok);});
 
 test('votos: sin cuenta, uno por sesión y pregunta; quien tiene perfil vota con el suyo',()=>{
   const D=new Map([['devices/u1',{pid:'P1',key:'k'}],['votos/22',{o0:5}]]),v={o0:6},vota=(uid,quien,nuevo=v,d=D)=>permite(d,{uid},'update','votos/22',nuevo,{[`votos/22/quien/${quien}`]:{}});

@@ -172,9 +172,13 @@ service cloud.firestore {
     }
     // Ranking agregado: un único documento con la fila de cada uno (p.<pid>).
     // Lo lee quien tiene perfil; cada persona solo puede cambiar o borrar su propia fila. El administrador, todo.
-    function filaOk(m){ return !(miPid() in m) || (m[miPid()].nombre is string && m[miPid()].nombre.size() <= 30 && m[miPid()].keys().hasOnly(['nombre','weeks','f','c'])
-      && m[miPid()].get('f','').size() <= 6000   // f: miniatura de la foto (rk/fotos)
-      && m[miPid()].get('c','') is string && m[miPid()].get('c','').size() <= 20); }  // c: carta de prestigio puesta, «carta.aciertos.racha»
+    // Los puntos (weeks) los escribe solo scripts/ranking-repara.mjs, que no pasa por estas reglas (2/1/2027). Siguen dentro de cada fila, así que no se prohíbe
+    // el campo, sino cambiarlo: n es la fila como quedaría y a, la de ahora. f: marca de la foto; en rk/fotos, la miniatura. c: carta puesta, «carta.aciertos.racha».
+    function filaBien(n, a, tope){ return n.diff(a).affectedKeys().hasOnly(['nombre','f','c'])
+      && n.nombre is string && n.nombre.size() <= 30
+      && n.get('f','') is string && n.get('f','').size() <= tope
+      && n.get('c','') is string && n.get('c','').size() <= 20; }
+    function filaOk(m, a, d){ return !(miPid() in m) || filaBien(m[miPid()], a.get(miPid(), {}), d == 'fotos' ? 6000 : 40); }
     match /rk/{d} {
       // Solo quien tiene perfil (26/12): lleva nombres. rk/publico, sin nombres ni resultados, lo lee el servidor.
       allow read: if d == 'publico' || (request.auth != null && exists(/databases/$(database)/documents/devices/$(request.auth.uid))) || isAdmin();
@@ -182,11 +186,11 @@ service cloud.firestore {
       // (Bloquear ya veta todos sus dispositivos y no se puede vincular uno nuevo a un perfil bloqueado: ver devices.)
       allow create: if (request.auth != null && !vetado() && ['todo','fotos'].hasAny([d])
         && request.resource.data.keys().hasOnly(['p'])
-        && request.resource.data.p.keys().hasOnly([miPid()]) && filaOk(request.resource.data.p)) || isAdmin();
+        && request.resource.data.p.keys().hasOnly([miPid()]) && filaOk(request.resource.data.p, {}, d)) || isAdmin();
       allow update: if (request.auth != null && !vetado()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p'])
         && request.resource.data.p.diff(resource.data.p).affectedKeys().hasOnly([miPid()])
-        && filaOk(request.resource.data.p)) || isAdmin();
+        && filaOk(request.resource.data.p, resource.data.p, d)) || isAdmin();
       allow delete: if isAdmin();
     }
     // Monkey (tarjetas): el progreso de cada persona. Solo lo leen y escriben sus propios dispositivos
@@ -220,6 +224,7 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create, update: if request.auth != null && !vetado() && !bloqueado(pid)
         && miPid() == pid
+        && request.resource.data.keys().hasOnly(['nombre'])
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() <= 30;
       allow delete: if isAdmin() || request.auth != null && (request.auth.uid == pid || miPid() == pid);
