@@ -29,6 +29,7 @@ export function sqlBorrar(pid) {
       'dia_resp', 'dia_tir', 'dia_gasto', 'dia_historia', 'dia_traspaso', 'dia_nuevo', 'rap_vistas', 'textos_vistos', 'open_apuntados', 'open_intentos', 'open_senaladas', 'open_modo', 'open_alineacion', 'cartas_evento', 'fotos', 'aparatos', 'dia_fuera', 'open_fuera', 'rk_semana', 'rk_des']
       .map(t => `DELETE FROM ${t} WHERE pid = ${p};`),
     ...['mk_envios', 'mk_estado', 'mk_cuenta', 'mk_bloqueo'].map(t => `DELETE FROM ${t} WHERE pid = '${pid}|bcm';`),   // su Monkey de la Comunidad de Madrid
+    ...['chulitos', 'charlas'].map(t => `DELETE FROM ${t} WHERE de = ${p} OR para = ${p};`),
     'DELETE FROM semana_hecha;',   // lleva a todos; se rehace sola
     `DELETE FROM invitados WHERE de = ${p};`,
     ...['rachas', 'open_evita'].map(t => `DELETE FROM ${t} WHERE a = ${p} OR b = ${p};`),

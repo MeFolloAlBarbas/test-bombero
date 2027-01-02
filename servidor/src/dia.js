@@ -3,6 +3,7 @@
 // El chulito no cambia puntos: sigue en Firestore.
 import { Fallo, quien, esAdmin, semanasRk, sinCuenta } from './persona.js';
 import { semana } from './semana.js';
+import { buzon, gastaChulito } from './buzon.js';
 import { atenderHoyBcm, sinCuentaBcm } from './hoy-bcm.js';
 import { BIENVENIDA, GANCHO } from './demo.js';
 import { apuntaAparato, apuntaDia } from './limpio.js';
@@ -126,10 +127,10 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
 
     // Lo de hoy de esta persona: sus respuestas con su solución (para sus otros dispositivos) y los 50/50 gastados.
     if (req.method === 'GET' && ruta === '') {
-      const [r, g, dn] = await Promise.all([db.prepare('SELECT * FROM dia_resp WHERE pid = ?1 AND dia = ?2').bind(pid, fecha).all(), db.prepare("SELECT k, x FROM dia_gasto WHERE pid = ?1 AND k LIKE ?2 AND t = 'f50'").bind(pid, fecha + '-%').all(), estreno()]), nuevo = await bienvenida(dn);
+      const [r, g, dn] = await Promise.all([db.prepare('SELECT * FROM dia_resp WHERE pid = ?1 AND dia = ?2').bind(pid, fecha).all(), db.prepare("SELECT k, x FROM dia_gasto WHERE pid = ?1 AND k LIKE ?2 AND t = 'f50'").bind(pid, fecha + '-%').all(), estreno()]), [nuevo, buz] = await Promise.all([bienvenida(dn), buzon(db, pid, ahora)]);
       const e = {}, s = {};
       for (const x of r.results) { e[x.hora] = entrada(x); const q = await pregunta(x.id); if (q) s[x.id] = sol(q); }
-      return responder({ hoy: fecha, e, sol: s, tach: Object.fromEntries(g.results.map(x => [x.k, JSON.parse(x.x)])), ...(nuevo && { nuevo }) });
+      return responder({ hoy: fecha, e, sol: s, tach: Object.fromEntries(g.results.map(x => [x.k, JSON.parse(x.x)])), ...(nuevo && { nuevo }), buz });
     }
     // Las preguntas pasadas que respondió esta persona, enteras (20/12: /datos ya solo lleva las de hoy). `desde`: el día que ya tiene el
     // dispositivo, para no repetir; `c`: la última corrección que conoce: vuelven las suyas corregidas después.
@@ -184,7 +185,7 @@ export async function atenderDia(req, env, { fecha, hora, ahora, responder, pers
     if (ruta === '/responder') {
       const { ya, e, q } = await responde(OPO, b, { db, fecha, hora, ahora });
       if (ya) return responder({ ya, e, sol: sol(q) });
-      await Promise.all([apuntaAparato(db, pid, b.ap, ahora), apuntaDia(db, pid, fecha, b.hora, b.f)]);
+      await Promise.all([gastaChulito(db, pid, b.chu, q, e, ahora), apuntaAparato(db, pid, b.ap, ahora), apuntaDia(db, pid, fecha, b.hora, b.f)]);
       return responder({ e, sol: sol(q), v: await conteo(q.id) });
     }
 

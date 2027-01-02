@@ -1292,7 +1292,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function merge(r){if(!r)return;const m=JSON.stringify(S.msj);Object.assign(S,Progreso.fusionar(S,r));if(JSON.stringify(S.msj)!==m)CHARLA?.avisa()}
 // Soluciones de la pregunta del día: cuáles faltan, cuándo se piden y qué se corrige al llegar, en soluciones.js (tests/soluciones.test.js).
 const SOLUCIONES=Soluciones.crear({banco:{resolver:m=>BANCO.resolver(m),anadir:b=>BANCO.anadir(b),estado:()=>BANCO.estado()},pregunta:id=>byId(id),progreso:()=>S,persona:()=>PID,hoy:()=>madrid().key,
-  caja:{leer:()=>localStorage.getItem('bm-sol'),guardar:t=>{try{localStorage.setItem('bm-sol',t)}catch(e){}}},marca:{leer:()=>lsGet('mias'),guardar:t=>lsSet('mias',t)},api:r=>diaApi(r),guardar:()=>save(),avisar:()=>alResolver(),nuevo:d=>ponNuevo(d)});
+  caja:{leer:()=>localStorage.getItem('bm-sol'),guardar:t=>{try{localStorage.setItem('bm-sol',t)}catch(e){}}},marca:{leer:()=>lsGet('mias'),guardar:t=>lsSet('mias',t)},api:r=>diaApi(r).then(d=>{ponBuzon(d.buz);return d}),guardar:()=>save(),avisar:()=>alResolver(),nuevo:d=>ponNuevo(d)});
 // Cuenta nueva (23/12): su primer día le salen las 12 de bienvenida en vez de las de todos. Las da el servidor (/dia y /dia/estreno) y se guardan aquí para que
 // al recargar salgan ya las buenas. Ese día sustituyen a las del calendario; al pasar, las respondidas llegan enteras por /dia/mias, como cualquiera.
 const suNuevo=()=>{try{const n=JSON.parse(lsGet('nuevo'));return n.p===lsGet('pid')&&n.dia===madrid().key?n:null}catch(e){return null}};
@@ -1305,7 +1305,8 @@ async function estrenoDia(){if(!PID||lsGet('estreno')!==PID)return;for(let i=0;i
 // Tiene cuenta y nunca ha respondido ninguna: hoy le salen las de bienvenida (Pedro, 26/12). Se pide antes que lo de hoy, para que no se vean primero las de todos.
 const sinEstrenar=()=>!!PID&&!Object.keys(S.daily).length&&!suNuevo();
 // Antes se lee su perfil: en un dispositivo nuevo, lo que ya respondió aún no ha bajado.
-async function traeHoy(){if(sinEstrenar()){await CUENTA.leer();if(sinEstrenar()){lsSet('estreno',PID);await estrenoDia()}}return SOLUCIONES.traerHoy()}
+// Una a la vez: al abrir la piden dos sitios.
+function traeHoy(){return traeHoy.va??=(async()=>{if(sinEstrenar()){await CUENTA.leer();if(sinEstrenar()){lsSet('estreno',PID);await estrenoDia()}}return SOLUCIONES.traerHoy()})().finally(()=>{traeHoy.va=null})}
 // ===== Sin cuenta (Pedro, 24/12/2026) =====
 // Quien llega nuevo responde las de bienvenida que ya hayan salido, y prueba las demos, sin entrar. La cuenta se le pide al acabarlas. Lo suyo vive en S, en este
 // navegador, y pasa a la cuenta que cree. Quien ya tuvo cuenta aquí («ya», o echado de ella) no es invitado: ve «Entrar», como siempre.
@@ -1516,11 +1517,11 @@ async function connect(){
     if(NAME&&location.hash==='#ranking'&&!run)ranking();
     const {key,pid,nombre}=await CUENTA.recordar();NAME=nombre;
     if(await comprobarBloqueo(pid)){render();return}
-    if(key&&pid&&NAME){await CUENTA.vincular(key,pid,NAME);if(enCom()&&!run)comunidad();fotos(undefined,!!lsGet('foto-p'));await CUENTA.leer(true);await cargarSabotajes(true);await cargarLanzados(true);pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
+    if(key&&pid&&NAME){await CUENTA.vincular(key,pid,NAME);if(enCom()&&!run)comunidad();fotos(undefined,!!lsGet('foto-p'));await CUENTA.leer(true);await traeHoy();await traeBuzon();pushRank.last=null;save();if(pushState()==='on')enablePush(true)}
     adminTab();
     if(!run&&![...document.querySelectorAll('#nf input')].some(i=>i.value))render();   // al reconectar, sin borrar lo que se esté escribiendo para entrar
     setTimeout(estrenaCartas,2500);
-    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){const hoy=traeHoy().then(yaAlDia);await cargarSabotajes();await cargarLanzados();if(await CUENTA.leer()&&!run)render();await hoy;SOLUCIONES.traerPasadas();if(madrid().key<='2026-12-25'&&!cartaEv(11))traeCartas()}});
+    document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){const hoy=traeHoy().then(yaAlDia);if(await CUENTA.leer()&&!run)render();await hoy;SOLUCIONES.traerPasadas();if(madrid().key<='2026-12-25'&&!cartaEv(11))traeCartas()}});
   }catch(e){const primera=!syncNote;syncNote='No se ha podido conectar con la base de datos; el progreso queda en este navegador.';if(!FS?.bound)yaAlDia();if(primera&&!run)render();
     if(FS?.bound||e?.code==='permission-denied')return;   // sin permiso, insistir solo gasta lecturas
     // Se vuelve a probar solo: al volver la red o, si el navegador no avisa, cada minuto.
@@ -2136,14 +2137,12 @@ function cerrarMaquina(){const m=document.getElementById('maq');if(m)m.remove();
 
 // ===== Chulito (sabotaje) =====
 let SAB=[];
-async function cargarSabotajes(force){
-  if(!FS||!PID)return;
-  if(!force&&cargarSabotajes.t&&Date.now()-cargarSabotajes.t<10*6e4)return;cargarSabotajes.t=Date.now();   // como mucho cada 10 min (18/12; antes 3); al entrar y al ir a la pregunta, siempre
-  try{
-    const {fs,db}=FS,qs=await fs.getDocs(fs.query(fs.collection(db,'sabotajes'),fs.where('to','==',PID),fs.where('usado','==',false)));
-    SAB=qs.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t);
-  }catch(e){}
-}
+// El buzón: los Chulitos recibidos, lo que ha pasado con los tuyos y los mensajes del ranking (servidor/src/buzon.js, 2/1/2027; antes, cuatro búsquedas en Firestore cada vez que se
+// abría la web). Llega con /dia al abrir y al volver; traeBuzon lo pide suelto si lo último tiene más de `ms`.
+// t: cuándo, con el reloj que no depende de la hora del móvil. CHU_YA: los gastados o avisados aquí, por si llega una respuesta pedida antes.
+let LANZ=[],BUZ={t:-1e9,msj:null};const CHU_YA=new Set();
+function ponBuzon(b){if(!b)return;BUZ={t:performance.now(),msj:b.msj};const quedan=L=>L.filter(x=>!CHU_YA.has(x.id));SAB=quedan(b.chu);LANZ=quedan(b.lan);CHARLA?.pon(b.msj)}
+async function traeBuzon(ms=6e4){if(!FS?.bound||!PID||invitado()||performance.now()-BUZ.t<ms)return;try{ponBuzon(await servidorApi('/buzon',null,''))}catch(e){}}
 async function elegirVictima(){
   if(!FS){const o=document.createElement('div');o.className='maq-ov';o.innerHTML='<div class="vbox vsel hoja">'+Ascii.ficha('chulito',110,40,10)+'<h3>Sin conexión</h3><p>Conservas tu Chulito. Inténtalo en un rato</p><button class="btn">Vale</button></div>';o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o);return}
   const ov=document.createElement('div');ov.className='maq-ov';ov.id='vict';
@@ -2164,36 +2163,16 @@ async function elegirVictima(){
     if(comCount().chu<1){ov.remove();return}
     vl.querySelectorAll('button').forEach(z=>z.disabled=true);
     try{
-      const {fs,db}=FS,lim=fs.doc(db,'chulimite',x.pid+'_'+madrid().key),s=fs.doc(fs.collection(db,'sabotajes'));
-      const ok=await fs.runTransaction(db,async tr=>{
-        const d=await tr.get(lim),n=d.exists()?d.data().n:0;
-        if(n>=2)return false;
-        tr.set(lim,{n:n+1,u:s.id});   // u: el Chulito que gasta ese hueco (lo exigen las reglas)
-        tr.set(s,{to:x.pid,from:PID,fromName:NAME.slice(0,30),toName:x.n.slice(0,30),dia:madrid().key,t:Date.now(),usado:false,visto:false});
-        return true;
-      });
-      if(!ok){vl.querySelectorAll('button').forEach(z=>z.disabled=false);b.disabled=true;b.querySelector('span:last-of-type').textContent=x.n+' · ya ha recibido 2 hoy';return}
-      fetch('/api/chulito',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:s.id}),keepalive:true}).catch(()=>{});   // el aviso a su móvil (functions/index.js); si falla, lo ve al entrar
+      // Por la función de Firebase, que manda el aviso a su móvil; si no contesta, directo, y lo ve al entrar. Un 409 es que ya ha recibido 2 hoy.
+      try{const d={para:x.pid,id:crypto.randomUUID()};   // el mismo id en los dos intentos: si el primero llegó y solo se perdió la respuesta, no se lanza otro
+        await servidorApi('/buzon/chulito',d,'','/api').catch(e=>{if(e.estado&&e.estado<500)throw e;return servidorApi('/buzon/chulito',d,'')})}
+      catch(e){if(e.estado!==409)throw e;vl.querySelectorAll('button').forEach(z=>z.disabled=false);b.disabled=true;b.querySelector('span:last-of-type').textContent=x.n+' · ya ha recibido 2 hoy';return}
       gastar('chu-'+Date.now(),'chu');
       ov.querySelector('.vbox').innerHTML=`${Ascii.ficha('chulito',190,60,10)}<h3></h3><button class="btn" id="vok">Vale</button>`;
       ov.querySelector('.vbox h3').textContent='Chulito lanzado a '+x.n;Ascii.vuela(ov.querySelector('.asc'),'chulito',170,60);
       document.getElementById('vok').onclick=vCerrar;
     }catch(e){vl.innerHTML='<p class="note">No se ha podido lanzar por un problema de conexión. Conservas tu Chulito: inténtalo de nuevo en un rato.</p>'}
   }});
-}
-async function marcarSabotaje(s,qid,res){
-  SAB=SAB.filter(x=>x.id!==s.id);
-  try{await FS.fs.updateDoc(FS.fs.doc(FS.db,'sabotajes',s.id),{usado:true,q:qid,t2:Date.now(),res})}catch(e){}
-}
-// Resultados de los chulitos que has lanzado (para avisarte)
-let LANZ=[];
-async function cargarLanzados(force){
-  if(!FS||!PID)return;
-  // Solo si has lanzado alguno en el último mes (gastar('chu-<hora>')): antes se preguntaba a Firebase cada vez que se abría la web (2/1/2027).
-  if(!Object.keys(S.gasto||{}).some(k=>k.startsWith('chu-')&&Date.now()-k.slice(4)<30*864e5))return;
-  if(!force&&cargarLanzados.t&&Date.now()-cargarLanzados.t<3*6e4)return;cargarLanzados.t=Date.now();
-  try{const {fs,db}=FS,old=!lsGet('lanz2-'+PID),qs=await fs.getDocs(old?fs.query(fs.collection(db,'sabotajes'),fs.where('from','==',PID),fs.where('usado','==',true)):fs.query(fs.collection(db,'sabotajes'),fs.where('from','==',PID),fs.where('usado','==',true),fs.where('visto','==',false)));if(old)lsSet('lanz2-'+PID,'1');/* tras la primera vez, solo los que aún no has visto (antes leía todos los de siempre, en cada visita) */
-    LANZ=qs.docs.map(d=>({...d.data(),id:d.id})).filter(x=>!x.visto&&x.res).sort((a,b)=>a.t2-b.t2)}catch(e){}
 }
 const chu=(t,k='chulito',mas='')=>{const g=PX.icons[k];return `<span class="chu ${mas}"><svg viewBox="0 0 ${g[0].length} ${g.length}" shape-rendering="crispEdges" aria-hidden="true">${pxRects(g,PXC)}</svg><span>${t}</span></span>`};
 // En Hoy no ocupa sitio: va donde dice «Próxima pregunta en».
@@ -2203,7 +2182,7 @@ function diLanzado(){
   const x=LANZ[0];if(!x||OPOID!=='madrid'||document.hidden||document.querySelector('#aviso.show,.maq-ov,dialog[open]'))return;LANZ.shift();
   aviso(`${x.toName||'Tu compañero'} ${{__proto__:null,ok:'ha acertado. Tu Chulito no ha funcionado',ko:'ha fallado con tu Chulito',bl:'ha dejado en blanco la de tu Chulito',esc:'ha fallado, pero tenía escudo'}[x.res]||'ya ha respondido a tu Chulito'}`);
   clearTimeout(aviso.t);aviso.t=setTimeout(()=>document.getElementById('aviso').classList.remove('show'),5000);
-  FS.fs.updateDoc(FS.fs.doc(FS.db,'sabotajes',x.id),{visto:true}).catch(()=>{});
+  CHU_YA.add(x.id);servidorApi('/buzon/visto',{id:x.id},'').catch(()=>{});
 }
 
 // ===== Comodines: una línea bajo la pregunta (escudo y 50/50) o bajo la tira de Hoy (Chulito) =====
@@ -2273,7 +2252,7 @@ function cuentaHtml(key,hour,nxt,sun){
 }
 // La cuenta y los Chulitos se esperan 1,5 s como mucho: si ya se respondió en otro dispositivo, lo dice el servidor al responder (23/12: se quedaba parado y sin avisar).
 async function irPendiente(){if(irPendiente.va)return;irPendiente.va=true;const b=document.getElementById('bGo');if(b){b.disabled=true;b.textContent='Cargando…'}
-  try{if(sinBajar())await recargarDatos();await Promise.race([Promise.allSettled([CUENTA.leer(true),cargarSabotajes(true)]),new Promise(r=>setTimeout(r,1500))])}finally{irPendiente.va=false}
+  try{if(sinBajar())await recargarDatos();await Promise.race([Promise.allSettled([CUENTA.leer(true),traeBuzon(2e4)]),new Promise(r=>setTimeout(r,1500))])}finally{irPendiente.va=false}
   if(run||!['','#inicio','#hoy'].includes(location.hash))return;   // se ha ido a otra pestaña mientras cargaba
   home.go=!!pending();if(!home.go&&sinBajar())aviso('La pregunta aún no ha llegado. Inténtalo en un momento.');home()}
 // Tira de horas (10/12): un cuadrado por hora; se toca para ver la pregunta; ‹ › o deslizando sobre ella se va a días anteriores
@@ -2552,7 +2531,7 @@ function monkeyVer(){
 const RKC='bm-rk-copia';
 // Mensajes entre participantes: charla.js se carga al conectar; sin sus reglas publicadas, el ranking se queda como siempre.
 let CHARLA=null;
-async function ponCharla(){if(CHARLA||!PID)return;try{const m=await import('./charla.js?v='+APPV);if(CHARLA)return;CHARLA=m.crear({nube:()=>FS,pid:PID,leer:lsGet,guardar:lsSet,visto:{leer:o=>Math.max(+lsGet('msj-'+o)||0,S.msj?.[o]||0)/* «msj-»: lo leído antes del 30/12, solo en este navegador */,guardar:(o,t)=>{if((S.msj?.[o]||0)<t){S.msj={...S.msj,[o]:t};save()}}},aviso,cambia:()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking();else if(RKB.d&&location.hash==='#bcm/ranking')RKB.pinta?.()},kit:()=>import('./quikchat.js?v='+APPV)})}catch(e){}}
+async function ponCharla(){if(CHARLA||!PID)return;try{const m=await import('./charla.js?v='+APPV);if(CHARLA)return;CHARLA=m.crear({manda:d=>servidorApi('/buzon/mensaje',d,''),trae:traeBuzon,pid:PID,leer:lsGet,guardar:lsSet,visto:{leer:o=>Math.max(+lsGet('msj-'+o)||0,S.msj?.[o]||0)/* «msj-»: lo leído antes del 30/12, solo en este navegador */,guardar:(o,t)=>{if((S.msj?.[o]||0)<t){S.msj={...S.msj,[o]:t};save()}}},aviso,cambia:()=>{if(location.hash==='#ranking'&&RK.docs.length)drawRanking();else if(RKB.d&&location.hash==='#bcm/ranking')RKB.pinta?.()},kit:()=>import('./quikchat.js?v='+APPV)});if(BUZ.msj)CHARLA.pon(BUZ.msj)}catch(e){}}
 let RK={unsub:null,docs:(()=>{try{const c=JSON.parse(localStorage.getItem(RKC)||'null');return c&&Array.isArray(c.L)?c.L.map(d=>Ranking.fila(d.id,{nombre:d.n,weeks:d.w,f:d.f,c:d.c})):[]}catch(e){return []}})(),sel:null};
 function guardarCopiaRanking(L){try{localStorage.setItem(RKC,JSON.stringify({t:Date.now(),L}))}catch(e){}}
 function stopRanking(){if(RK.unsub){RK.unsub();RK.unsub=null}}
@@ -2574,7 +2553,7 @@ function ranking(sel){
       RK.docs=L;rkAll.last=L;guardarCopiaRanking(L);cartasAdelanta();
       if(location.hash==='#ranking')drawRanking();
       fotos(marcaFotos(L)).then(()=>{if(location.hash==='#ranking')drawRanking()});
-    },()=>{if(RK.unsub===fin)rkErr()}),mira=()=>{if(!document.hidden)trae()},cada=setInterval(mira,6e4),fin=()=>{clearInterval(cada);document.removeEventListener('visibilitychange',mira)};
+    },()=>{if(RK.unsub===fin)rkErr()}),mira=()=>{if(!document.hidden){trae();traeBuzon(5e4)}},cada=setInterval(mira,6e4),fin=()=>{clearInterval(cada);document.removeEventListener('visibilitychange',mira)};
     document.addEventListener('visibilitychange',mira);RK.unsub=fin;trae();
   }else drawRanking();
 }
@@ -3559,14 +3538,14 @@ function aLaCola(x,en){hcVer().push(x);hcGuarda();
       document.getElementById('after').innerHTML='<p class="res" role="status" style="color:var(--mut);margin-bottom:8px">Respuesta guardada</p><p class="note" style="font-size:15px;line-height:1.45;margin-top:0">No hay conexión. Se enviará sola cuando vuelva, y en Hoy verás si has acertado. Para que cuente, tiene que llegar antes de las 12 de la noche.</p>'});
     nav.innerHTML=`<button class="btn" id="nx">${en.boton()}</button>`;nav.firstChild.onclick=()=>{HESP=null;en.sigue()}}
   mandaHoy()}
-function hoyLlega(x,r){const {k,h}=x,{id,o,sab}=x.b,fin=colaViva()&&HESP.x.k===k&&HESP.x.h===h?HESP.fin:null,mia=!r.no&&(r.e.wa??r.e.a)===o;
+function hoyLlega(x,r){const {k,h}=x,{id,o}=x.b,fin=colaViva()&&HESP.x.k===k&&HESP.x.h===h?HESP.fin:null,mia=!r.no&&(r.e.wa??r.e.a)===o;
   if(fin){HESP=null;app.querySelectorAll('#ops .op').forEach(b=>b.style.removeProperty('opacity'))}
   if(r.no)aviso(`Tu respuesta de las ${hlab(h)} no cuenta. ${r.no}`);else if(!mia)aviso('Ya la respondiste en otro dispositivo');
   if(x.b.opo==='bcm')return traeBcm().then(b=>b.llega(x,r,mia&&fin,!!fin)).catch(()=>{});
   if(r.no){if(S.daily[k]?.[h]?.cola){const {[h]:_,...d}=S.daily[k];S.daily[k]=d;if(!Object.keys(d).length)delete S.daily[k]}save();if(fin)home();else if(!run&&enInicio())render();return}
   SOLUCIONES.poner({[id]:r.sol});if(mia&&fin)return fin(r);
   S.daily[k]={...S.daily[k],[h]:r.e};
-  if(mia){const q=byId(id)||{id,...r.sol};canal('responde');if(sab)marcarSabotaje(sab,id,o===null?'bl':r.e.wa!==undefined?'esc':o===q.c?'ok':'ko');if(o!==null){record(q,o===q.c);votar(id,o)}apuntaFiesta(k)}
+  if(mia){const q=byId(id)||{id,...r.sol};canal('responde');if(o!==null){record(q,o===q.c);votar(id,o)}apuntaFiesta(k)}
   save();flushCloud();if(fin)yaEstaba(k,h);else alResolver()}
 async function answer(o){
   if(run&&run.mode==='dia'&&run.ctx){
@@ -3575,10 +3554,10 @@ async function answer(o){
     if((S.daily[k]||{})[h]){yaEstaba(k,h);return}
     const bs=app.querySelectorAll('#ops .op,#blank');r.va=true;bs.forEach(b=>b.disabled=true);
     const toc=app.querySelector(o===null?'#blank':`#ops .op[data-o="${o}"]`);toc?.classList.add('va');   // la tocada se marca ya: corregirla tarda lo que tarde el servidor
-    const b={dia:k,hora:h,id:q.id,o,ap:aparato(),f:FUERA.de(`${PID}|${k}|${h}`),...(r.sab?.fromName?{sab:r.sab.fromName}:{})};
+    const b={dia:k,hora:h,id:q.id,o,ap:aparato(),f:FUERA.de(`${PID}|${k}|${h}`),...(r.sab&&{sab:r.sab.fromName,chu:r.sab.id})};
     let x;try{x=invitado()?{e:Dia.responder({},k,h,{id:q.id,opcion:o,correcta:q.c}),sol:Object.fromEntries(['c','que','porque','ojo','rec','ta','fallo','te','oj','est','cv'].filter(z=>z in q).map(z=>[z,q[z]]))}:await conTope(diaApi('/responder',b))}
     catch(e){toc?.classList.remove('va');
-      if(sinRed(e)){FUERA.mira('');if((S.daily[k]||{})[h])return;S.daily[k]={...S.daily[k],[h]:{id:q.id,a:o,t:Date.now(),cola:1}};save();
+      if(sinRed(e)){FUERA.mira('');if((S.daily[k]||{})[h])return;S.daily[k]={...S.daily[k],[h]:{id:q.id,a:o,t:Date.now(),cola:1}};save();if(r.sab){CHU_YA.add(r.sab.id);SAB=SAB.filter(x=>!CHU_YA.has(x.id))}
         aLaCola({k,h,b},run===r&&{boton:()=>pending()?'Siguiente pregunta':'Continuar',sigue:()=>enInicio()?home():go('inicio'),fin:x=>{Object.assign(q,x.sol);answerYa(o,x.e,x.v)}});return}
       r.va=false;if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.message);if(e.estado===409)recargarDatos().then(()=>SOLUCIONES.traerHoy());return}
     FUERA.mira('');toc?.classList.remove('va');SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
@@ -3595,7 +3574,7 @@ function answerYa(o,ent,del){
     const {k,h}=run.ctx;
     if(ent.wa!==undefined)run.escFail=true;
     S.daily[k]=Object.assign({},S.daily[k],{[h]:ent});canal('responde');
-    if(run.sab)marcarSabotaje(run.sab,q.id,blank?'bl':run.escFail?'esc':ok?'ok':'ko');
+    if(run.sab){CHU_YA.add(run.sab.id);SAB=SAB.filter(x=>!CHU_YA.has(x.id))}   // lo gasta el servidor al responder
     apuntaFiesta(k);
   }
   const suelta=run.mode==='suelta',caza=run.mode==='caza',mas=caza&&run.i+1<run.qs.length;if(suelta){canal('responde');lsSet('muestra',madrid().key)}

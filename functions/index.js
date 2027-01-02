@@ -22,16 +22,18 @@ const toque = ({ para, de }) => manda(para, { title: `${de} te da un toque`, bod
 
 // 26/12: «Javi te ha lanzado un Chulito». El navegador de quien lo lanza solo dice cuál es: a quién y de quién lo pone el propio Chulito, que ya ha pasado
 // las reglas (2 al día por persona). Una vez por Chulito, recién lanzado, y de 9:00 a 21:00; a otra hora se ve al entrar.
+const avisoChulito = de => ({ title: `${de} te ha lanzado un Chulito`, body: 'Tu próxima pregunta tendrá 4 opciones', link: 'https://mefollolaviga.es/#inicio', tag: 'chulito' });
+// Solo para las webs sin actualizar (antes del 2/1/2027): ahora se lanzan por /api/buzon/chulito, más abajo.
 async function chulito(id, ahora = Date.now()) {
   const h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hourCycle: 'h23' }).format(ahora);
   if (typeof id !== 'string' || !/^[A-Za-z0-9]{20}$/.test(id) || h < 9 || h >= 21) return 0;
   const db = base(), ref = db.collection('sabotajes').doc(id);
   const d = await db.runTransaction(async tr => { const x = (await tr.get(ref)).data(); if (!x || x.usado || x.avisado || Math.abs(ahora - x.t) > 3e5) return null; tr.update(ref, { avisado: true }); return x; });
-  return d ? manda(d.to, { title: `${d.fromName} te ha lanzado un Chulito`, body: 'Tu próxima pregunta tendrá 4 opciones', link: 'https://mefollolaviga.es/#inicio', tag: 'chulito' }, '900') : 0;
+  return d ? manda(d.to, avisoChulito(d.fromName), '900') : 0;
 }
 
 exports.api = onRequest({ region: 'europe-west1', memory: '256MiB', timeoutSeconds: 60, maxInstances: 20, concurrency: 80 }, async (req, res) => {
-  if (req.method === 'POST' && req.originalUrl === '/api/chulito') {   // este no va al Worker: los Chulitos están en Firestore
+  if (req.method === 'POST' && req.originalUrl === '/api/chulito') {   // este no va al Worker: los de las webs de antes están en Firestore
     try { return res.json({ avisados: await chulito(JSON.parse(req.rawBody).id) }); } catch (e) { console.error(e); return res.status(500).json({ avisados: 0 }); }
   }
   const cab = {};
@@ -53,6 +55,11 @@ exports.api = onRequest({ region: 'europe-west1', memory: '256MiB', timeoutSecon
     const { aviso, ...j } = JSON.parse(cuerpo); let avisados = 0;
     if (aviso) try { avisados = await toque(aviso); } catch (e) { console.error(e); }   // sin aviso, el toque se ve igual al abrir la web
     cuerpo = Buffer.from(JSON.stringify({ ...j, avisados }));
+  }
+  if (r.ok && req.method === 'POST' && req.originalUrl === '/api/buzon/chulito') {   // el servidor ya ha mirado el límite de 2 al día (servidor/src/buzon.js); de noche se ve al entrar
+    const { aviso, ...j } = JSON.parse(cuerpo), h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hourCycle: 'h23' }).format(Date.now());
+    if (aviso && h >= 9 && h < 21) try { await manda(aviso.para, avisoChulito(aviso.de), '900'); } catch (e) { console.error(e); }
+    cuerpo = Buffer.from(JSON.stringify(j));
   }
   if (r.ok && req.method === 'POST' && /^\/api\/equipo\//.test(req.originalUrl)) {
     const { avisos = [], ...j } = JSON.parse(cuerpo);

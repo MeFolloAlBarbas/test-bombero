@@ -90,6 +90,15 @@ CREATE TRIGGER IF NOT EXISTS al_responder AFTER INSERT ON dia_resp BEGIN
 END;
 -- El desempate del Ayuntamiento (2/1/2027): el intento de cada persona, con sus respuestas. Como bcm_des.
 CREATE TABLE IF NOT EXISTS rk_des (sem TEXT NOT NULL, pid TEXT NOT NULL, ini INTEGER NOT NULL, a TEXT NOT NULL DEFAULT '[]', pts INTEGER NOT NULL DEFAULT 0, mejor INTEGER NOT NULL DEFAULT 0, aciertos INTEGER NOT NULL DEFAULT 0, fallos INTEGER NOT NULL DEFAULT 0, fin INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (sem, pid));
+-- El buzón de cada persona (2/1/2027, servidor/src/buzon.js; antes en Firestore). chulitos: res, cómo le fue con él (ok, ko, bl, esc); visto: quien lo lanzó ya lo sabe.
+-- charlas: una por pareja (id: los dos pid en orden), con el último turno: m, hasta 4 mensajes de `de`.
+CREATE TABLE IF NOT EXISTS chulitos (id TEXT PRIMARY KEY, de TEXT NOT NULL, para TEXT NOT NULL, de_n TEXT, para_n TEXT, dia TEXT NOT NULL, t INTEGER NOT NULL, usado INTEGER NOT NULL DEFAULT 0, q TEXT, res TEXT, t2 INTEGER, visto INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS chulitos_para ON chulitos (para, dia);
+CREATE INDEX IF NOT EXISTS chulitos_sin ON chulitos (para) WHERE usado = 0;
+CREATE INDEX IF NOT EXISTS chulitos_de ON chulitos (de) WHERE usado = 1 AND visto = 0;
+CREATE TABLE IF NOT EXISTS charlas (id TEXT PRIMARY KEY, de TEXT NOT NULL, para TEXT NOT NULL, m TEXT NOT NULL, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS charlas_de ON charlas (de);
+CREATE INDEX IF NOT EXISTS charlas_para ON charlas (para);
 -- Las cuentas de la semana ya hechas (1/1/2027, servidor/src/semana.js): se rehacen cada hora y se borran al día.
 CREATE TABLE IF NOT EXISTS semana_hecha (k TEXT PRIMARY KEY, t INTEGER NOT NULL, j TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS dia_historia (pid TEXT PRIMARY KEY, t INTEGER NOT NULL);   -- /dia/historia, una vez por persona
