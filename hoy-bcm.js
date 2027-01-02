@@ -2,7 +2,7 @@
 // Lo que miran otras pantallas, HB (su día) y RKB (su ranking), vive en index.html. w: lo que la web le presta; FS, PID, OPOID, RK y syncNote cambian, por eso se
 // leen siempre de w, y run y CDF también se ponen por ahí. Pruebas: tests/navegador/web.mjs, con el servidor de verdad.
 export function crear(w){
-const {madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,plazoHtml,protVentana,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos}=w;
+const {madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,plazoHtml,protVentana,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos,conTope,sinRed,aLaCola}=w;
 // Hoy de la Comunidad de Madrid (Pedro, 24/12): la portada y la pregunta del Ayuntamiento, con 4 respuestas y sin Chulito. Su día lo lleva entero el servidor
 // (servidor/src/hoy-bcm.js) y nada va a S. HB.q: hay una pregunta abierta (HB.el, su pie) y lo que llegue por detrás no la quita.
 // Lo último que mandó se guarda («bcm-hoy», 24/12): al abrir se pinta sin esperar a la red. Con preguntas pendientes se espera a saber cuáles se han respondido en
@@ -61,14 +61,22 @@ function bcmPregunta(h){const q=bcmQ(h),{hoy}=HB.d,inv=invitado(),van=Object.key
   if(!inv&&!usado()){nav.insertAdjacentHTML('afterend',comIcons(['f50','esc']));bindIcons(async t=>{if(bindIcons.va||bs[0].disabled)return;bindIcons.va=1;
     try{const x=await diaApi('/comodin',{opo:'bcm',dia:hoy,hora:h,t});if(HB.d?.hoy===hoy){HB.d.gasto={...HB.d.gasto,[h]:{t:x.t,x:x.x}};HB.d.com=x.com;bcmGuarda();if(sigue()){usado();document.getElementById('cw')?.remove()}}}
     catch(e){aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento')}bindIcons.va=0})}
-  bs.forEach(b=>b.onclick=async()=>{const o=b.id?null:+b.dataset.o;let x;if(bindIcons.va)return;bs.forEach(z=>z.disabled=true);b.classList.add('va');
-    try{x=inv?bcmApunta(h,q,o):await diaApi('/responder',{opo:'bcm',dia:hoy,hora:h,id:q.id,o})}
-    catch(e){if(!sigue())return;b.classList.remove('va');bs.forEach(z=>z.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)bcmHoy(true);return}
-    b.classList.remove('va');if(HB.d?.hoy===hoy){HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===q.id?x.q:z);if(x.sem)HB.d.sem=x.sem;bcmGuarda()}
-    if(!sigue())return;if(x.ya){aviso('Ya la respondiste en otro dispositivo');bcmPortada();return}
-    const s=x.q,salva=x.e.wa!=null,P=bcmPend();if(!inv)app.querySelector('.qhead2').insertAdjacentHTML('beforeend',bcmBm(q.id));
+  bs.forEach(b=>b.onclick=async()=>{const o=b.id?null:+b.dataset.o,envio={opo:'bcm',dia:hoy,hora:h,id:q.id,o};let x;if(bindIcons.va)return;bs.forEach(z=>z.disabled=true);b.classList.add('va');
+    try{x=inv?bcmApunta(h,q,o):await conTope(diaApi('/responder',envio))}
+    catch(e){b.classList.remove('va');
+      // Sin conexión: queda dada, sin su solución, y se manda sola (aLaCola, en index.html).
+      if(sinRed(e)){if(HB.d?.hoy===hoy){if(HB.d.e[h])return;HB.d.e[h]={id:q.id,a:o,cola:1};bcmGuarda()}const P=()=>bcmPend();
+        aLaCola({k:hoy,h,b:envio},sigue()&&{boton:()=>P().length?'Siguiente pregunta':'Continuar',sigue:()=>P().length?bcmPregunta(P()[0]):bcmPortada(),fin:llegada});return}
+      if(!sigue())return;bs.forEach(z=>z.disabled=false);aviso(e.message);if(e.estado===409)bcmHoy(true);return}
+    b.classList.remove('va');bcmPone(hoy,h,x);if(!sigue())return;if(x.ya){aviso('Ya la respondiste en otro dispositivo');bcmPortada();return}
+    llegada(x);
+    function llegada(x){bcmPone(hoy,h,x);const s=x.q,salva=x.e.wa!=null,P=bcmPend();if(!inv)app.querySelector('.qhead2').insertAdjacentHTML('beforeend',bcmBm(q.id));
     pintaResp(s,o,{gris:o===null||salva,texto:salva?'Escudo: 0 netas':o===null?'0 netas':o===s.c?'+1 neta':'−0,33 netas',votos:els=>{pintaVotos(els,s.votos);bcmPon(x.x,app.querySelector('#ops .okc'))},
-      boton:P.length?'Siguiente pregunta':inv?'Ver resultado':'Continuar',sigue:()=>P.length?bcmPregunta(P[0]):bcmPortada()})})}
+      boton:P.length?'Siguiente pregunta':inv?'Ver resultado':'Continuar',sigue:()=>P.length?bcmPregunta(P[0]):bcmPortada()})}})}
+const bcmPone=(hoy,h,x)=>{if(HB.d?.hoy!==hoy)return;HB.d.e[h]=x.e;HB.d.banco=HB.d.banco.map(z=>z.id===x.q.id?x.q:z);if(x.sem)HB.d.sem=x.sem;bcmGuarda()};
+// Lo respondido sin conexión, ya en el servidor (o rechazado: r.no). fin: pinta la solución en la pregunta, que sigue delante; quita: hay que salir de ella.
+function bcmLlega({k,h},r,fin,quita){bcmCopia();if(fin)return fin(r);if(!r.no){bcmPone(k,h,r);bcmPon(r.x)}else if(HB.d?.hoy===k&&HB.d.e[h]?.cola){delete HB.d.e[h];bcmGuarda()}
+  if(enBcmHoy()&&(quita||!HB.q))bcmHoy(true)}
 // Su desempate: la tarjeta de Hoy, si hay empate y está abierto, y la pantalla (desempate-bcm.js).
 const bcmFilas=async()=>{if(!RKB.d||Date.now()-RKB.t>=3000){const d=await testApi('/ranking?opo=bcm');RKB.d=d;RKB.t=Date.now();RKB.pid=PIDT()}return RKB.d.filas};
 const bcmEmpate=E=>{const m=RANKING.abierto(),g=RANKING.ganador(E.E,m);return '<div class="dspl">'+RANKING.ordenar(E.E,m).map(r=>`<div class="dspr${r.id===w.PID?' yo':''}"><span>${esc(r.n)}</span>${r.des?.fin?`<span>${r.des.pts} pts</span>`:'<span class="pd">Aún no ha jugado</span>'}</div>`).join('')+'</div>'+
@@ -108,5 +116,5 @@ async function bcmRanking(){w.run=null;homeBtn.hidden=true;if(!RKB.el?.isConnect
   if(RKB.d&&Date.now()-RKB.t<3000)return;   // recién traído al conectar
   try{const d=await testApi('/ranking?opo=bcm');if(RKB.pid!==PIDT())return;RKB.d=d;RKB.t=Date.now();lsSet('bcm-rk',JSON.stringify({pid:RKB.pid,d}));bcmPon(RKB.d.filas.find(f=>f.id===w.PID)?.x);pinta();fotos().then(pinta)}catch(e){if(aqui()&&!RKB.d)falla(e.message)}
   function falla(t){noAbre(t,()=>w.FS?.bound?bcmRanking():location.reload())}}
-return {hoy:bcmHoy,ranking:bcmRanking,desempate:bcmDesempate,repaso:bcmRepaso,alDia:bcmAlDia,estreno:mandaBcm,vale:bcmVale,guarda:bcmGuarda,fila:bcmFila};
+return {hoy:bcmHoy,ranking:bcmRanking,desempate:bcmDesempate,repaso:bcmRepaso,alDia:bcmAlDia,estreno:mandaBcm,vale:bcmVale,guarda:bcmGuarda,fila:bcmFila,llega:bcmLlega};
 }

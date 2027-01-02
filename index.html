@@ -1395,9 +1395,9 @@ const lsGet=k=>{try{return localStorage.getItem(LS+'-'+k)||''}catch(e){return ''
 const lsSet=(k,v)=>{try{v?localStorage.setItem(LS+'-'+k,v):localStorage.removeItem(LS+'-'+k)}catch(e){}};
 let PID='';
 // Entrar, cambiar PIN o nombre, proteger con Google y guardar el perfil en la nube: cuenta.js (probado en tests/cuenta.test.js).
-const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:()=>S,juntar:merge},soltar:rkDel,
+const CUENTA=Cuenta.crear({nube:()=>FS,local:{leer:lsGet,guardar:lsSet},progreso:{ver:sinCola,juntar:merge},soltar:rkDel,
   fuera:()=>{location.hash='';location.reload()},cambiada:()=>{pushRank.last=null;save()},
-  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(()=>miraTest().then(trasPago).then(siguePlanes).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{traeHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
+  vinculada:yo=>{PID=yo.pid;NAME=yo.nombre;adminTab();setTimeout(mandaHoy);setTimeout(()=>miraTest().then(trasPago).then(siguePlanes).then(()=>TEST?.refresca()).then(ponDuelo));   /* al recargar en Test, la primera petición puede salir antes de estar conectado */setTimeout(()=>mandaTest().catch(()=>{}));setTimeout(()=>estrenoDia().then(estrenoBcm));setTimeout(bcmAlDia);setTimeout(ponCharla);setTimeout(traeCartas);setTimeout(()=>{traeHoy().then(yaAlDia);traspasoDia().then(historiaDia).then(()=>SOLUCIONES.traerPasadas())});
   // La clasificación vive en rk/todo; ranking/{pid} solo hace falta que exista (lo usan las reglas): se escribe al cambiar de nombre o la primera vez.
   // Se espera a las dos escrituras: solo se marca enviado si llegaron de verdad.
   RANK={set:body=>{const {fs,db}=FS,tag=PID+'|'+NAME;const legacy=lsGet('rkdoc')===tag?Promise.resolve():fs.setDoc(fs.doc(db,'ranking',PID),{nombre:NAME}).then(()=>lsSet('rkdoc',tag));return Promise.all([rkSet(body),legacy]).then(()=>undefined)}}; if(BANK.length)pushRank();setTimeout(async()=>{await dspPopup();const w=()=>document.querySelector('.modal.dspm')?setTimeout(w,800):weeklyPopup();w()},1500);
@@ -1500,7 +1500,7 @@ async function ponAppCheck(app,B){if(!window.FIREBASE_APPCHECK)return;
 // Nunca con algo a medias, y como mucho una vez cada 10 min por si el fallo es otro.
 async function recargaSiHayRed(){
   if(!await fetch('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js',{cache:'no-store'}).then(r=>r.ok,()=>false))return;
-  if(FS||run||HB.el?.isConnected||DSPJ||document.querySelector('.modal,dialog[open],.maq-ov,.com-f,#terr-root,.monkey-app[data-view]:not([data-view=library])')||[...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file]),textarea')].some(i=>i.value))return;
+  if(FS||(run||HB.el?.isConnected)&&!colaViva()||DSPJ||document.querySelector('.modal,dialog[open],.maq-ov,.com-f,#terr-root,.monkey-app[data-view]:not([data-view=library])')||[...document.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file]),textarea')].some(i=>i.value))return;
   try{if(Date.now()-(+sessionStorage.getItem('bm-recarga')||0)<6e5)return;sessionStorage.setItem('bm-recarga',String(Date.now()))}catch(e){return}
   location.reload()}
 async function connect(){
@@ -2317,7 +2317,7 @@ function abrirHora(k,h){let ov=document.getElementById('hv');
   if(b)hj.style.transformOrigin=`${b.left+b.width/2-hj.offsetLeft}px ${b.top+b.height/2-hj.offsetTop}px`}
 let HV_ULT=null;
 // Las opciones de una pregunta ya respondida, en las dos oposiciones. tu: la que se marcó; n: cuántas se ven.
-const opsVistas=(q,tu,n)=>Array.from({length:n},(_,o)=>`<div class="op rv ${o===q.c?'okc':o===tu&&!Dia.sinSolucion(q)?'koc':''}" data-o="${o}"><span class="ot">${esc(q.o[o]??q.o4)}${o===tu?tuError(q,o):''}</span></div>`).join('');
+const opsVistas=(q,tu,n)=>Array.from({length:n},(_,o)=>`<div class="op rv ${o===q.c?'okc':o===tu&&!Dia.sinSolucion(q)?'koc':''}" data-o="${o}"><span class="ot">${esc(q.o[o]??q.o4)}${o===tu?Dia.sinSolucion(q)?' <small style="color:var(--mut)">· Tu respuesta</small>':tuError(q,o):''}</span></div>`).join('');
 function pintaHora(k,h,dir){const ov=document.getElementById('hv');if(!ov)return;const s=slot(k,h),q=s.q;if(!q)return;HV={k,h};HV_ULT=h;
   if(k!==TK&&document.getElementById('tiraW'))pintaTira(k,0);
   const de=(S.daily[k]||{})[h]||{},R=Dia.resultado((S.daily[k]||{})[h],q),ch=R.tu;
@@ -3137,7 +3137,7 @@ const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.
 const HB={d:null,pid:0,hora:0,q:false,el:null,ok:false,t:0,f:'',vista:null},enBcmHoy=()=>location.hash==='#bcm/hoy'&&HB.pid===PIDT();
 const RKB={d:null,pid:'',t:0,el:null,pinta:null};
 let BCMP=null;
-const traeBcm=unaVez(()=>import('./hoy-bcm.js?v='+APPV).then(m=>BCMP=m.crear({madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,plazoHtml,protVentana,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos,get FS(){return FS},get PID(){return PID},get OPOID(){return OPOID},get RK(){return RK},get syncNote(){return syncNote},get run(){return run},set run(v){run=v},get CDF(){return CDF},set CDF(v){CDF=v}})));
+const traeBcm=unaVez(()=>import('./hoy-bcm.js?v='+APPV).then(m=>BCMP=m.crear({madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,plazoHtml,protVentana,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos,conTope,sinRed,aLaCola,get FS(){return FS},get PID(){return PID},get OPOID(){return OPOID},get RK(){return RK},get syncNote(){return syncNote},get run(){return run},set run(v){run=v},get CDF(){return CDF},set CDF(v){CDF=v}})));
 if(OPOID==='bcm')setTimeout(()=>traeBcm().catch(()=>{}));   // detrás de esta página, que aún no ha acabado de definirlo todo
 // Abre una de sus pantallas (hoy, ranking, desempate o repaso). k: la silueta mientras se baja.
 async function abreBcm(cual,k){if(BCMP)return BCMP[cual]();const donde=location.hash;if(!app.querySelector('.esq'))app.innerHTML=esq('Cargando…',k);
@@ -3538,6 +3538,34 @@ const aparato=()=>{try{return localStorage.getItem('bm-aparato')||(localStorage.
 const fueraDia=()=>`${PID}|${run.ctx.k}|${run.ctx.h}`;
 // Ya respondida, aquí o en otro dispositivo: la portada, con esa pregunta abierta encima, como al tocar su hora.
 function yaEstaba(k,h){home.go=false;home();abrirHora(k,h)}
+// Responder sin conexión (2/1/2027), en las dos oposiciones: la respuesta se queda aquí ya dada (entrada con «cola», sin solución) y se manda sola al volver la red, con cola.js.
+// Tiene que llegar el mismo día: esa regla es del servidor. Hasta entonces no sube a la cuenta (sinCola), por si al final no cuenta.
+// Cada envío: {k: día, h: hora, b: lo que se manda a /dia/responder}. HESP: el que se está esperando en pantalla.
+let HC=[],HCP='',HESP=null;const hcClave=()=>'hoy-cola-'+PIDT(),hcVer=()=>{if(HCP!==PIDT()||!HC.length){HCP=PIDT();try{HC=JSON.parse(lsGet(hcClave()))}catch(e){HC=[]}}return HC};
+const hcGuarda=()=>lsSet(hcClave(),HC.length?JSON.stringify(HC):''),colaViva=()=>!!HESP?.nav.isConnected;
+const traeCola=unaVez(()=>import('./cola.js?v='+APPV).then(m=>m.crearCola({ver:hcVer,guarda:hcGuarda,hecho:hoyLlega,
+  envia:x=>diaApi('/responder',x.b).catch(e=>{if([400,404,409,413].includes(e.estado))return {no:e.message};throw e})})));
+const mandaHoy=()=>{if(PIDT()&&hcVer().length)traeCola().then(c=>c.vacia()).catch(()=>{})};
+// Con la red colgada no se espera más de 8 s: si al final llegó, el servidor contesta lo mismo a la segunda.
+const conTope=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('Sin conexión')),8000))]),sinRed=e=>!e.estado||e.estado>=500;
+function sinCola(){const L=Object.keys(S.daily||{}).filter(k=>Object.values(S.daily[k]||{}).some(e=>e?.cola));if(!L.length)return S;
+  const daily={...S.daily};for(const k of L){daily[k]=Object.fromEntries(Object.entries(daily[k]).filter(([,e])=>!e?.cola));if(!Object.keys(daily[k]).length)delete daily[k]}return {...S,daily}}
+// en: la pantalla, si sigue delante ({boton, sigue, fin}): si la solución llega mientras se mira, sale ahí mismo (fin).
+function aLaCola(x,en){hcVer().push(x);hcGuarda();
+  if(en){const nav=document.getElementById('nav'),o=x.b.o;HESP={x,nav,fin:en.fin};document.getElementById('cw')?.remove();
+    deslizar(()=>{app.querySelectorAll('#ops .op').forEach(b=>{b.disabled=true;if(+b.dataset.o!==o)b.style.setProperty('opacity','0.5','important')});
+      document.getElementById('after').innerHTML='<p class="res" role="status" style="color:var(--mut);margin-bottom:8px">Respuesta guardada</p><p class="note" style="font-size:15px;line-height:1.45;margin-top:0">No hay conexión. Se enviará sola cuando vuelva, y en Hoy verás si has acertado. Para que cuente, tiene que llegar antes de las 12 de la noche.</p>'});
+    nav.innerHTML=`<button class="btn" id="nx">${en.boton()}</button>`;nav.firstChild.onclick=()=>{HESP=null;en.sigue()}}
+  mandaHoy()}
+function hoyLlega(x,r){const {k,h}=x,{id,o,sab}=x.b,fin=colaViva()&&HESP.x.k===k&&HESP.x.h===h?HESP.fin:null,mia=!r.no&&(r.e.wa??r.e.a)===o;
+  if(fin){HESP=null;app.querySelectorAll('#ops .op').forEach(b=>b.style.removeProperty('opacity'))}
+  if(r.no)aviso(`Tu respuesta de las ${hlab(h)} no cuenta. ${r.no}`);else if(!mia)aviso('Ya la respondiste en otro dispositivo');
+  if(x.b.opo==='bcm')return traeBcm().then(b=>b.llega(x,r,mia&&fin,!!fin)).catch(()=>{});
+  if(r.no){if(S.daily[k]?.[h]?.cola){const {[h]:_,...d}=S.daily[k];S.daily[k]=d;if(!Object.keys(d).length)delete S.daily[k]}save();if(fin)home();else if(!run&&enInicio())render();return}
+  SOLUCIONES.poner({[id]:r.sol});if(mia&&fin)return fin(r);
+  S.daily[k]={...S.daily[k],[h]:r.e};
+  if(mia){const q=byId(id)||{id,...r.sol};canal('responde');if(sab)marcarSabotaje(sab,id,o===null?'bl':r.e.wa!==undefined?'esc':o===q.c?'ok':'ko');if(o!==null){record(q,o===q.c);votar(id,o)}apuntaFiesta(k)}
+  save();flushCloud();if(fin)yaEstaba(k,h);else alResolver()}
 async function answer(o){
   if(run&&run.mode==='dia'&&run.ctx){
     if(run.va)return;const r=run,{k,h}=r.ctx,{q}=r.qs[r.i];
@@ -3545,8 +3573,12 @@ async function answer(o){
     if((S.daily[k]||{})[h]){yaEstaba(k,h);return}
     const bs=app.querySelectorAll('#ops .op,#blank');r.va=true;bs.forEach(b=>b.disabled=true);
     const toc=app.querySelector(o===null?'#blank':`#ops .op[data-o="${o}"]`);toc?.classList.add('va');   // la tocada se marca ya: corregirla tarda lo que tarde el servidor
-    let x;try{x=invitado()?{e:Dia.responder({},k,h,{id:q.id,opcion:o,correcta:q.c}),sol:Object.fromEntries(['c','que','porque','ojo','rec','ta','fallo','te','oj','est','cv'].filter(z=>z in q).map(z=>[z,q[z]]))}:await diaApi('/responder',{dia:k,hora:h,id:q.id,o,ap:aparato(),f:FUERA.de(`${PID}|${k}|${h}`),...(r.sab?.fromName?{sab:r.sab.fromName}:{})})}
-    catch(e){r.va=false;toc?.classList.remove('va');if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.estado?e.message:'Sin conexión: inténtalo en un momento');if(e.estado===409)recargarDatos().then(()=>SOLUCIONES.traerHoy());return}
+    const b={dia:k,hora:h,id:q.id,o,ap:aparato(),f:FUERA.de(`${PID}|${k}|${h}`),...(r.sab?.fromName?{sab:r.sab.fromName}:{})};
+    let x;try{x=invitado()?{e:Dia.responder({},k,h,{id:q.id,opcion:o,correcta:q.c}),sol:Object.fromEntries(['c','que','porque','ojo','rec','ta','fallo','te','oj','est','cv'].filter(z=>z in q).map(z=>[z,q[z]]))}:await conTope(diaApi('/responder',b))}
+    catch(e){toc?.classList.remove('va');
+      if(sinRed(e)){FUERA.mira('');if((S.daily[k]||{})[h])return;S.daily[k]={...S.daily[k],[h]:{id:q.id,a:o,t:Date.now(),cola:1}};save();
+        aLaCola({k,h,b},run===r&&{boton:()=>pending()?'Siguiente pregunta':'Continuar',sigue:()=>enInicio()?home():go('inicio'),fin:x=>{Object.assign(q,x.sol);answerYa(o,x.e,x.v)}});return}
+      r.va=false;if(run!==r)return;bs.forEach(b=>b.disabled=false);aviso(e.message);if(e.estado===409)recargarDatos().then(()=>SOLUCIONES.traerHoy());return}
     FUERA.mira('');toc?.classList.remove('va');SOLUCIONES.poner({[q.id]:x.sol});Object.assign(q,x.sol);   // q puede no ser ya la del banco, si se recargó con la pregunta delante
     if(run!==r){if(!(S.daily[k]||{})[h]){S.daily[k]=Object.assign({},S.daily[k],{[h]:x.e});save()}return}   // se salió antes de la contestación: el servidor ya la tiene, aquí también
     {const cw=document.getElementById('cw');if(cw)cw.remove()}
@@ -3616,7 +3648,7 @@ let lastPend=null,lastHora=null;
 function recargarDatos(){return BANCO.refrescar().then(()=>sinEstrenar()||suNuevo()&&sinBajar()?traeHoy():0)}
 /* Se pide al servidor al cambiar la hora y mientras falte la pregunta de una hora ya abierta (16/12: con el reloj del dispositivo
    adelantado se pedía antes de tiempo, una sola vez, y había que recargar la página). */
-function repasaHora(){if(!BANK.length)return;quitaAviso();const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if((cambia||sinBajar()&&traeSuelto.re!==hk)&&!run&&enInicio()){if(!cambia)traeSuelto.re=hk;/* una vez más por hora, por si el reloj va unos segundos adelantado */traeSuelto()}else if(cambia&&enBcmHoy())BCMP.hoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
+function repasaHora(){mandaHoy();if(!BANK.length)return;quitaAviso();const m=madrid(),hk=m.key+'-'+m.hour,cambia=lastHora!==null&&hk!==lastHora;lastHora=hk;if(invitado()){if((cambia||sinBajar()&&traeSuelto.re!==hk)&&!run&&enInicio()){if(!cambia)traeSuelto.re=hk;/* una vez más por hora, por si el reloj va unos segundos adelantado */traeSuelto()}else if(cambia&&enBcmHoy())BCMP.hoy();return}if(cambia||sinBajar())recargarDatos().then(chkPend);else chkPend()}
 setInterval(repasaHora,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)repasaHora()});
 function chkPend(){if(enBcmHoy()&&HB.d&&!BCMP.vale()&&navigator.onLine){BCMP.hoy();return}if(OPOID!=='madrid'||!BANK.length||run||!lsGet('key'))return;if(needTirada()&&!BLOQ&&!['#hacienda','#admin','#desempate','#practica','#test','#bcm/test','#duelo','#bcm/duelo','#open','#equipo','#racha','#viga','#cambios','#manuales','#perfil'].includes(location.hash)&&!document.querySelector('.monkey-app:is([data-view=study],[data-view=card],[data-view=editor]),.mk-sheet-wrap,dialog[open],input:focus,textarea:focus'))showMaquina()/* nunca encima de quien estudia o escribe (22/12) */;const p=pending(),k=p?p.k+'-'+p.h:'';if(lastPend!==null&&k&&k!==lastPend&&(location.hash===''||location.hash==='#inicio'||location.hash==='#hoy')){home.go=false;home()}lastPend=k}
 homeBtn.onclick=()=>go(oposicion().inicio.slice(1));
