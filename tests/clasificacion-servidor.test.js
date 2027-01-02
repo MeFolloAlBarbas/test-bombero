@@ -49,3 +49,10 @@ test('desempate: solo quien ha empatado y ha acabado, una vez, con el reloj y lo
   const L = Object.entries((await pide('p1', SAB + 13e4))[1].p).map(([id, v]) => Ranking.fila(id, v)), R = Ranking.crear({ ahora: () => ({ key: '2027-01-16', hour: 21, min: 0 }), ids: () => undefined });
   assert.deepEqual(R.filas(L, sem).map(r => [r.pos, r.id, r.des.pts]), [[1, 'p2', 60], [2, 'p1', 40]]);
 });
+test('si alguien no es administrador, Firebase lo dice una vez por hora', async () => {
+  const { acceso } = await import('../servidor/src/acceso.js'), { DB: D } = baseDatos(), f0 = globalThis.fetch; let n = 0, jefe = false;
+  globalThis.fetch = async u => { if (String(u).includes('/admins/')) n++; return jefe ? Response.json({ fields: { pid: { stringValue: 'q1' } } }) : new Response('', { status: 404 }); };
+  const y = { uid: 'uq1', pid: 'q1', sesion: { token: 't', check: '' } }, pide = t => acceso(D, y, ['test', 'mazos'], t, true);
+  for (let i = 0; i < 5; i++) assert.deepEqual(await pide(AHORA + i), { dueno: false, puede: false }); assert.equal(n, 1);
+  jefe = true; assert.equal((await pide(AHORA + 61 * MIN)).dueno, true); assert.equal(n, 2); globalThis.fetch = f0;
+});

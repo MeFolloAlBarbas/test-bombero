@@ -2189,6 +2189,8 @@ async function marcarSabotaje(s,qid,res){
 let LANZ=[];
 async function cargarLanzados(force){
   if(!FS||!PID)return;
+  // Solo si has lanzado alguno en el último mes (gastar('chu-<hora>')): antes se preguntaba a Firebase cada vez que se abría la web (2/1/2027).
+  if(!Object.keys(S.gasto||{}).some(k=>k.startsWith('chu-')&&Date.now()-k.slice(4)<30*864e5))return;
   if(!force&&cargarLanzados.t&&Date.now()-cargarLanzados.t<3*6e4)return;cargarLanzados.t=Date.now();
   try{const {fs,db}=FS,old=!lsGet('lanz2-'+PID),qs=await fs.getDocs(old?fs.query(fs.collection(db,'sabotajes'),fs.where('from','==',PID),fs.where('usado','==',true)):fs.query(fs.collection(db,'sabotajes'),fs.where('from','==',PID),fs.where('usado','==',true),fs.where('visto','==',false)));if(old)lsSet('lanz2-'+PID,'1');/* tras la primera vez, solo los que aún no has visto (antes leía todos los de siempre, en cada visita) */
     LANZ=qs.docs.map(d=>({...d.data(),id:d.id})).filter(x=>!x.visto&&x.res).sort((a,b)=>a.t2-b.t2)}catch(e){}

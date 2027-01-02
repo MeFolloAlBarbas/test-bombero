@@ -8,8 +8,12 @@ const A_MANO = { mazos: 'maz_acceso', test: 'test_acceso' };
 export const GRACIA = 14 * 864e5;   // si falla el cobro de la renovación, cuánto se mantiene el acceso: lo que Stripe pasa reintentando
 
 const hay = (db, tabla, pid) => db.prepare(`SELECT 1 AS si FROM ${tabla} WHERE pid = ?1`).bind(pid).first();
-async function admin(db, y) {
-  if (!await esAdmin(y)) return false;
+// Quien no es administrador se recuerda una hora: se preguntaba a Firebase en cada petición de quien no paga, unas 900 lecturas al día (2/1/2027).
+let no = { db: null, m: new Map() };
+async function admin(db, y, ahora = Date.now()) {
+  if (no.db !== db || no.m.size > 5000) no = { db, m: new Map() };
+  if (Math.abs(ahora - (no.m.get(y.uid) ?? -Infinity)) < 36e5) return false;
+  if (!await esAdmin(y)) { no.m.set(y.uid, ahora); return false; }
   await db.prepare('INSERT INTO maz_duenos VALUES (?1) ON CONFLICT DO NOTHING').bind(y.pid).run(); return true;
 }
 export const esDueno = async (db, y) => !!await hay(db, 'maz_duenos', y.pid) || admin(db, y);
@@ -22,7 +26,7 @@ export async function acceso(db, y, producto, ahora, abrir) {
     db.prepare('SELECT 1 AS si FROM licencias WHERE pid = ?1 AND producto = ?2 AND hasta > ?3').bind(y.pid, p, ahora).first()])]);
   if (jefe) return { dueno: true, puede: true };
   const dado = suyos.some(Boolean);
-  const dueno = (!dado || abrir) && await admin(db, y);
+  const dueno = (!dado || abrir) && await admin(db, y, ahora);
   return { dueno, puede: dueno || dado };
 }
 
