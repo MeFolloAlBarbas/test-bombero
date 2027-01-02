@@ -99,7 +99,7 @@ test('cada semana ganada cuenta una sola vez aunque se lea muchas veces',()=>{
 
 test('a la nube van el nombre y la carta; los puntos y el desempate, no: los pone el servidor (2/1/2027)',()=>{
   const e=en('2026-12-07',8).envio('pid1','Ana','4.321.12');assert.deepEqual(e.campos,[[['p','pid1','nombre'],'Ana'],[['p','pid1','c'],'4.321.12']]);
-  assert.deepEqual(e.nuevo,{p:{pid1:{nombre:'Ana',c:'4.321.12',weeks:{}}}});assert.deepEqual(en('2026-12-07').envio('pid1','Ana').nuevo,{p:{pid1:{nombre:'Ana',weeks:{}}}});});
+  assert.deepEqual(e.nuevo,{p:{pid1:{nombre:'Ana',c:'4.321.12'}}});assert.deepEqual(en('2026-12-07').envio('pid1','Ana').nuevo,{p:{pid1:{nombre:'Ana'}}});});
 
 test('la semana anterior no da raya hasta que se cierra el desempate',()=>{
   const docs=[

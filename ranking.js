@@ -11,7 +11,7 @@
   const PRIMER_DIA = '2026-11-20';    // antes no hubo ranking
   const suma = (k, n) => keyOf(parse(k) + n * DIA);
 
-  // Una fila tal como llega de la nube, saneada (25/12). La escribe cada persona y las reglas de Firestore no miran qué hay dentro de weeks: con una semana mal
+  // Una fila tal como llega de la nube, saneada (25/12). El nombre, la foto y la carta los escribe cada persona y, hasta el 2/1/2027, también weeks: con una semana mal
   // puesta, el ranking no se pintaba a nadie o se quedaba parado. Solo pasan lunes de verdad, desde que hay ranking, y los campos conocidos con su tipo.
   const TOPE = 100;   // por semana hay como mucho 78 preguntas
   const objeto = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
@@ -125,7 +125,7 @@
     }
     // El nombre y su carta de prestigio (c, de cartas.js), si la hay. Los puntos y el desempate los cuenta el servidor y los copia allí ranking-repara.mjs (2/1/2027).
     // campos: [[ruta, valor]] para actualizar el documento; nuevo: el documento entero, si aún no existe.
-    const envio = (id, nombre, c) => ({ campos: [[['p', id, 'nombre'], nombre], ...(c ? [[['p', id, 'c'], c]] : [])], nuevo: { p: { [id]: { nombre, ...(c ? { c } : {}), weeks: {} } } } });
+    const envio = (id, nombre, c) => ({ campos: [[['p', id, 'nombre'], nombre], ...(c ? [[['p', id, 'c'], c]] : [])], nuevo: { p: { [id]: { nombre, ...(c ? { c } : {}) } } } });
 
     // ----- Desempate -----
     // Se juega del sábado a las 20:00 al lunes a las 9:00. abierto() → la semana que se desempata, o null.
