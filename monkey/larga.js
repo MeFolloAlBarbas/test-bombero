@@ -38,14 +38,14 @@ const FASES=['frases','huecos','iniciales','memoria'];
 let E=null;   // la ronda en curso; sigue donde estaba si la pantalla se vuelve a pintar
 export const olvida=()=>{E=null;};
 // pon(nota, largaMal): guarda la respuesta. plazo(nota): cuándo volvería.
-export function monta(caja,c,{pon,plazo,dibujo}){const d=datos(c);if(!caja||!d)return;
+export function monta(caja,c,{pon,plazo,dibujo,mini}){const d=datos(c);if(!caja||!d)return;
   if(E?.id!==c.id||E.antes!==c.largaMal){const v=lee(d,c.largaMal);E={id:c.id,antes:c.largaMal,n:v.n,p:v.p,bien:v.bien,fase:v.nueva?'escena':FASES[v.n],L:v.n===3?items(d,3):elige(items(d,v.n,v.p),v.malas),i:0,r:[],x:null};if(v.n===3)E.r=E.L.map(()=>true);}
   const s=E,{tema,q}=cara(c);
   const pinta=()=>{if(E!==s||!caja.isConnected)return;const zq=el('div','lg-zq'),pn=el('div','lg-pn'),pie=el('div','lg-pie');const cab=el('div','lg-cab'),nv=el('div','lg-nv'),H=hay(d);nv.setAttribute('role','img');const med=s.p!=null&&(s.p?`De la ${mitad(d)+1} a la ${d.l.length}`:`De la 1 a la ${mitad(d)}`);nv.setAttribute('aria-label',med?`Antes de los niveles: ${med.toLowerCase()}`:`Nivel ${H.indexOf(s.n)+1} de ${H.length}: ${NIVELES[s.n]}`);
     nv.append(el('span','',med||NIVELES[s.n]),...med?[0,1].map(k=>el('i',k<=s.p?'y':'')):H.map(n=>el('i',n<=s.n?'y':'')));cab.append(el('div','lg-tema',tema),nv);zq.append(cab,el('div','lg-q'+(q.length>90?' lg-larga':''),q));caja.replaceChildren(zq,pn);
     const boton=(x,f,k='lg-ir')=>{const b=el('button',k);b.type='button';b.append(...[].concat(x));b.onclick=f;pie.append(b);return b;};
     const lista=(M=[])=>{const u=el('ul','lg-l');d.l.forEach((x,i)=>(s.p==null||items(d,1,s.p).includes(i))&&u.append(rico('li',M.includes(i)?'m':'',x)));return u;};
-    const conDibujo=()=>{if(!dibujo)return;const b=el('button','lg-dib','Ver el dibujo');b.type='button';b.onclick=()=>dibujo(b,s.p==null?null:s.p);pn.append(b);};
+    const conDibujo=()=>{if(!dibujo)return;const b=el('button','lg-dib'),i=new Image();i.alt='';i.src=mini;b.append(i,el('b','','Ver cómo funciona'));/* la misma franja que en las demás: como enlace no se veía (nota de Pedro, 31/12) */b.type='button';b.onclick=()=>dibujo(b,s.p==null?null:s.p);pn.append(b);};
     const puntos=()=>{const pt=el('div','lg-pt');pt.setAttribute('aria-label',`${s.i+1} de ${s.L.length}`);s.L.forEach((_,k)=>pt.append(el('i',k<s.i||s.dada&&k===s.i?s.r[k]?'b':'m':k===s.i?'y':'')));return pt;};
     const pasa=()=>{s.dada=false;s.o=null;s.x=null;if(++s.i>=s.L.length)s.fase=s.n?'fin':'examen';pinta();};
     const grande=t=>'lg-t'+(t.length>70?' lg-tl':'');

@@ -26,7 +26,7 @@ const MONKEY_FILES = [
   'monkey/anim-guedel.js','monkey/anim-tabla.js','monkey/anim-generador.js','monkey/anim-sensor.js','monkey/anim-dostiempos.js','monkey/anim-fuste.js','monkey/anim-tala.js','monkey/anim-cisterna.js',
   'monkey/anim-palanca.js','monkey/anim-pretensor.js','monkey/anim-mixta.js','monkey/anim-solar.js','monkey/anim-arco.js','monkey/anim-tiro.js','monkey/anim-sifon.js','monkey/anim-flashover.js',
   'monkey/anim-enfria.js','monkey/anim-convect.js','monkey/anim-paso.js','monkey/anim-ariete.js','monkey/anim-cerrojo.js','monkey/anim-cerrojob.js','monkey/anim-apunta.js','monkey/anim-grietas.js',
-  'monkey/anim-colmena.js','monkey/anim-enjambre.js','monkey/anim-depura.js','monkey/anim-zonas.js','monkey/anim-volcado.js','monkey/anim-vertical.js','monkey/anim-satelite.js','monkey/anim-rastreo.js',
+  'monkey/anim-colmena.js','monkey/anim-enjambre.js','monkey/anim-depura.js','monkey/anim-zonas.js','monkey/anim-volcado.js','monkey/anim-vertical.js','monkey/anim-altura.js','monkey/anim-satelite.js','monkey/anim-rastreo.js',
   'monkey/anim-cuadrobt.js','monkey/anim-decalogo.js'
 ];
 const scopeURL = new URL('./', self.registration.scope);
