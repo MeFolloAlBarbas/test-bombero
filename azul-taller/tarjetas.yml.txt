@@ -1,0 +1,27 @@
+name: Tarjetas (rama de trabajo)
+# Solo vive en la rama reduce-taller; no va a main. Pedro, 30/12, 15:43 y 15:44: «hazlo en todos», «sigue con estas 3 reglas».
+# Aplica parche/p.json (repo privado, rama reduce-mazos), comprueba todos los mazos con el importador y los vuelve a cifrar allí. La clave no sale de aquí.
+on: { push: { branches: [azul-taller], paths: ['.github/tarjetas/mazos.txt', '.github/tarjetas/mete.py'] } }
+permissions: { contents: read }
+jobs:
+  cerrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: MeFolloAlBarbas/test-bombero-datos, ref: azul-datos, token: '${{ secrets.DATOS_TOKEN }}', path: .datos, sparse-checkout: "mazos\nparche\n" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { MAZOS_CLAVE: '${{ secrets.MAZOS_CLAVE }}' }
+        run: |
+          set -e; S=.github/tarjetas; T="$RUNNER_TEMP"
+          sh scripts/temario.sh mazos "$T/mazos" > /dev/null
+          python3 $S/mete.py "$T/mazos" .datos/parche/p.json
+          python3 $S/morado.py "$T/mazos" .datos/parche/morado.json; python3 $S/amarillo.py "$T/mazos" .datos/parche/amarillo.json
+          node scripts/mazos-servidor.mjs "$T/mazos" "$T/publico" | grep -Ff $S/mazos.txt
+          while IFS= read -r n; do sh scripts/temario.sh mazo "$T/mazos/$n.apkg" > /dev/null; done < $S/mazos.txt
+      - working-directory: .datos
+        run: |
+          git add mazos parche; git diff --cached --stat | tail -1
+          git -c user.name=tarjetas -c user.email=tarjetas@users.noreply.github.com commit -qm "Mazos cifrados corregidos"; git push -q
