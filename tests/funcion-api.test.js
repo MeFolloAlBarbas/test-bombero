@@ -35,6 +35,9 @@ test('el toque de una racha avisa a los móviles de quien diga el servidor, y si
   falla = true; const e = console.error; console.error = () => {}; assert.equal((await pide()).avisados, 0); console.error = e;
   falla = false; mandados = []; respuesta = { rachas: [] }; assert.equal((await pide()).avisados, 0); assert.equal(mandados.length, 0);
   assert.equal((await pide('/api/racha/dejar')).avisados, undefined);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-05T11:00:00Z') }); mandados = []; respuesta = { ok: true, aviso: { para: 'p2', de: 'Javi' } };
+  assert.deepEqual(await pide('/api/buzon/chulito'), { ok: true }); assert.deepEqual(mandados.map(m => m.data.title), Array(2).fill('Javi te ha lanzado un Chulito'));
+  t.mock.timers.setTime(Date.parse('2027-01-05T22:30:00Z')); await pide('/api/buzon/chulito'); assert.equal(mandados.length, 2, 'de noche, no');
   mandados = []; respuesta = { modo: 2, avisos: [{ para: ['p2', 'p9'], title: 'Marta va contigo en dúo', body: 'Completo' }] }; assert.deepEqual(await pide('/api/equipo/buscar'), { modo: 2 }, 'a quién se avisa no llega a la web');
   assert.deepEqual(mandados.map(m => [m.token, m.data.title]), [['t1', 'Marta va contigo en dúo'], ['t2', 'Marta va contigo en dúo']]); assert.match(mandados[0].data.link, /#equipo$/);
 });

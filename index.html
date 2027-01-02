@@ -2143,6 +2143,7 @@ let SAB=[];
 let LANZ=[],BUZ={t:-1e9,msj:null};const CHU_YA=new Set();
 function ponBuzon(b){if(!b)return;BUZ={t:performance.now(),msj:b.msj};const quedan=L=>L.filter(x=>!CHU_YA.has(x.id));SAB=quedan(b.chu);LANZ=quedan(b.lan);CHARLA?.pon(b.msj)}
 async function traeBuzon(ms=6e4){if(!FS?.bound||!PID||invitado()||performance.now()-BUZ.t<ms)return;try{ponBuzon(await servidorApi('/buzon',null,''))}catch(e){}}
+setInterval(()=>{if(!document.hidden)traeBuzon(115e3)},12e4);   // con la web abierta, un mensaje o un Chulito nuevos salen en dos minutos como mucho
 async function elegirVictima(){
   if(!FS){const o=document.createElement('div');o.className='maq-ov';o.innerHTML='<div class="vbox vsel hoja">'+Ascii.ficha('chulito',110,40,10)+'<h3>Sin conexión</h3><p>Conservas tu Chulito. Inténtalo en un rato</p><button class="btn">Vale</button></div>';o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o);return}
   const ov=document.createElement('div');ov.className='maq-ov';ov.id='vict';

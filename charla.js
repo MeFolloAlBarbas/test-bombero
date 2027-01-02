@@ -35,7 +35,7 @@ export function crear(h){
   async function abre(otro,nombre){const ya=ab?.otro===otro;cierra();if(ya)return;
     const w=document.createElement('div');w.className='ch';w.setAttribute('role','group');w.setAttribute('aria-label','Mensajes con '+nombre);const x=ab={otro,nombre,w,m:[],de:''};coloca();
     let Kit;try{Kit=(await h.kit()).default}catch(e){if(ab===x)cierra();return h.aviso('No se ha podido abrir. Comprueba la conexión.')}
-    if(ab!==x)return;x.Kit=Kit;monta();visto(otro);avisa();clearInterval(cada);cada=setInterval(()=>{if(!document.hidden)h.trae(CADA-500)},CADA);h.trae(CADA);
+    if(ab!==x)return;x.Kit=Kit;monta();visto(otro);avisa();clearInterval(cada);cada=setInterval(()=>{if(!document.hidden)h.trae(CADA-500)},CADA);h.trae(0);
     if(matchMedia('(hover:hover)').matches)x.tx?.focus({preventScroll:true});
     const y=x.w.getBoundingClientRect().bottom-innerHeight+(document.querySelector('#tabs')?.getBoundingClientRect().top>innerHeight/2?90:16);if(y>0)scrollBy({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
   function monta(){const x=ab,{w,otro}=x;x.m=[];x.de='';
