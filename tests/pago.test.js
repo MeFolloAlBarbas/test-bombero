@@ -7,7 +7,8 @@ import { firmaValida, hastaDe } from '../servidor/src/pago.js';
 
 const AHORA = Date.UTC(2026, 11, 18, 11), SECRETO = 'whsec_prueba';
 const {sq,DB}=baseDatos();
-const env = { DB, STRIPE_SECRET: 'sk_live_x', STRIPE_WEBHOOK_SECRET: SECRETO };
+const correos = []; let correoFalla = false;
+const env = { DB, STRIPE_SECRET: 'sk_live_x', STRIPE_WEBHOOK_SECRET: SECRETO, CORREO: { send: async m => { if (correoFalla) throw new Error('caído'); correos.push(m); return { messageId: '1' }; } } };
 
 // Firebase simulado: u1 tiene el perfil protegido con Google; u2 no.
 const sesion=uid=>firmaSesion(uid,AHORA);
@@ -23,6 +24,7 @@ globalThis.fetch = async (u, o = {}) => {
     if (u.includes('/checkout/sessions')) return Response.json({ id: 'cs_1', url: 'https://checkout.stripe.com/x' });
     if (u.includes('/billing_portal/configurations')) return Response.json({ data: [{ id: 'bpc_1', metadata: { app: 'test-bombero' } }] });
     if (u.includes('/billing_portal/sessions')) return Response.json({ url: 'https://billing.stripe.com/y' });
+    if (/\/customers\/\w+$/.test(u)) return Response.json({ email: 'pago@ejemplo.es', name: 'Ana Prueba' });
     if (u.includes('/subscriptions')) return Response.json(o.method === 'DELETE' ? { id: 'sub_1' } : { data: [{ id: 'sub_1' }] });
   }
   const d = FB[decodeURIComponent(u.split('/documents/')[1])];
@@ -110,6 +112,16 @@ test('desistir corta la suscripción y queda apuntado', async () => {
   const r = await pide(1, '/desistir', {}); assert.deepEqual((await pide(1, '')).licencias, [], 'al momento, sin esperar al aviso');
   assert.equal(r.canceladas, 1); assert.ok(aStripe.some(x => x[0] === 'DELETE' && x[1] === 'subscriptions/sub_1'));
   assert.equal(sq.prepare("SELECT subs FROM desistimientos WHERE pid = 'p1'").get().subs, '["sub_1"]');
+});
+
+test('justificante de desistimiento: al correo que se elija o al del pago, con contrato, día y hora; si falla el envío, se corta igual y se puede descargar', async () => {
+  assert.equal((await pide(1, '/desistir-datos', {})).correo, 'pago@ejemplo.es'); const antes = correos.length, cortes = () => aStripe.filter(x => x[0] === 'DELETE').length, n = cortes();
+  for (const correo of ['', 'no', 'a@b', 'a@b.es, c@d.es', 'a@b.es\nBcc: x@y.es', 7]) assert.equal((await pide(1, '/desistir', { correo })).estado, 400, String(correo));
+  assert.equal(cortes(), n, 'con un correo mal escrito no se corta nada'); assert.equal(correos.length, antes);
+  const r = await pide(1, '/desistir', { correo: 'otro@ejemplo.es' }), m = correos.at(-1); assert.equal(r.enviado, true); assert.equal(m.to, 'otro@ejemplo.es'); assert.equal(m.bcc, 'hola@mefollolaviga.es'); assert.equal(m.text, r.texto);
+  assert.match(m.text, /Presentado: 18 de diciembre de 2026 a las 12:00:00 \(hora de Madrid\)\nNombre: Ana Prueba\nCorreo: otro@ejemplo\.es\nContrato: suscripción a [^\n]+\nReferencia: sub_1\n/);
+  await pide(1, '/desistir', {}); assert.equal(correos.at(-1).to, 'pago@ejemplo.es', 'una web sin actualizar: al correo del pago');
+  correoFalla = true; const f = await pide(1, '/desistir', { correo: 'otro@ejemplo.es' }); correoFalla = false; assert.equal(f.estado, 200); assert.equal(f.enviado, false); assert.match(f.texto, /Presentado: 18 de diciembre/);
 });
 
 test('preparar Stripe: no duplica precios ni la página de baja, y rehace el aviso', async () => {

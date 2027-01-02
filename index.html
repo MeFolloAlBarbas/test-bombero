@@ -952,18 +952,10 @@ dialog.sus-d.pag{width:min(1240px,calc(100% - 32px));padding:0;background:var(--
 .sus-pill{padding:3px 9px;border-radius:999px;background:var(--okb);color:var(--okt);font:600 12px var(--bt)}.sus-pill.debe{background:var(--wab);color:var(--wat)}
 .sus-ren{margin:6px 0 12px;font:14.5px var(--bt);color:var(--mut);font-variant-numeric:tabular-nums}
 .sus-fil{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:500 14.5px var(--bt);text-align:left}
-.sus-fil.rojo{color:var(--kot)}#susMas{min-height:60px}#masNo{justify-content:center;margin-top:14px;color:var(--mut)}.sus-ficha:has(#masNo){padding-bottom:0}.sus-fil>span[aria-hidden]{color:var(--mut);font-size:20px}
-/* Desistir: hay que mantenerlo pulsado (Pedro, 22/12); el fondo y el anillo se llenan de rojo mientras tanto; si se suelta antes, se vacían y el botón da un toque (24/12) */
-#susDes{position:relative;isolation:isolate;gap:12px;margin:0 -18px;width:calc(100% + 36px);padding:12px 18px;min-height:60px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:0 0 13px 13px}
-#susDes::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--kol) 30%,var(--surf));transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
-#susDes.carga::before{transform:scaleX(1);transition:transform 1.5s linear}#susDes.hecho::before{transform:none;transition:none}
-#susDes:is(.carga,.hecho) :is(small,.sus-mp){color:inherit}
-:is(#susDes,#susMas) small{display:block;margin-top:2px;color:var(--mut);font:400 13px/1.35 var(--bt)}
-#susDes .sus-mp{display:flex;align-items:center;gap:8px;flex:none;color:var(--mut);font:500 13px var(--bt)}.sus-mp span{min-width:96px;text-align:right}
-.sus-mp svg{width:24px;height:24px;order:1;fill:none;stroke:var(--line);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.sus-mp .a,.sus-mp path{stroke:var(--kol);stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.sus-mp .a{transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .35s cubic-bezier(.2,.8,.3,1),opacity 0s .3s}
-#susDes.carga .a{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 1.5s linear}#susDes.hecho :is(.a,path){stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .25s ease-out}
-@media(hover:hover){#susDes:hover:not(:disabled){background:color-mix(in srgb,var(--kol) 7%,transparent)}}
-@media(prefers-reduced-motion:no-preference){#susDes>span{transition:scale .2s}#susDes.carga>span{scale:.97}#susDes.suelto .sus-mp{animation:susToque .4s}@keyframes susToque{25%{translate:-5px}60%{translate:4px}}}
+.sus-fil.rojo{color:var(--kot)}#susMas{min-height:60px}:is(#masNo,#desNo){justify-content:center;margin-top:14px;color:var(--mut)}.sus-ficha:has(#masNo,#desNo){padding-bottom:0}.sus-fil>span[aria-hidden]{color:var(--mut);font-size:20px}
+:is(#susDes,#susMas) small{display:block;margin-top:2px;color:var(--mut);font:400 13px/1.35 var(--bt)}#susDes{gap:12px;min-height:60px}
+.sus-dat{margin:0;padding:0 0 14px;font:15px/1.45 var(--bt)}.sus-dat dt{margin-top:12px;color:var(--mut);font-size:13px}.sus-dat dd{margin:2px 0 0}
+.sus-cor{display:block;margin:0 0 14px;color:var(--mut);font:13px var(--bt)}.sus-cor input{display:block;width:100%;min-height:46px;margin-top:6px;padding:0 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px var(--bt)}.sus-va.rojo{background:var(--kot)}
 .hac>div{min-height:60px;flex-wrap:wrap}.hac small{display:block;width:100%;order:3;margin:-12px 0 10px;font-size:12.5px;color:var(--mut)}.hac>div>span{font-variant-numeric:tabular-nums;color:var(--ink)}
 .pf-lista{margin-top:6px;border:1px solid var(--line);border-radius:14px;background:var(--surf);overflow:hidden}
 .pf-f{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;box-sizing:border-box;margin:0;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font:500 15.5px var(--bt);text-align:left;text-decoration:none;text-transform:none;letter-spacing:0;box-shadow:none}
@@ -2655,10 +2647,10 @@ async function pintaSus(prot,el=document.getElementById('pfSus'),inicial='ambos'
   const L=s.licencias,ps=vePago(s),debe=s.impago;
   if(L.length){const p=ps.has('mazos')&&ps.has('test')?'ambos':[...ps][0],hasta=Math.min(...L.map(l=>l.hasta)),otro=p==='ambos'||debe?'':p==='test'?'mazos':'test';
     el.innerHTML=rot+`<div class="sus-act"><div class="sus-cab"><b>${SUS[p][0]}</b><span class="sus-pill${debe?' debe':''}">${debe?'Cobro pendiente':'Activa'}</span></div><p class="sus-ren">${debe?`No hemos podido cobrar la renovación. ${debe>Date.now()?`Cambia la tarjeta antes del ${fecha(debe)} para no perder el acceso.`:'Cambia la tarjeta para volver a entrar. Tu progreso está guardado.'}`:`Pagado hasta el ${fecha(hasta)} · ${SUS[p][1]}&nbsp;€/mes`}</p>
-      ${otro?`<button type="button" class="sus-fil" id="susMas"><span>Añadir ${SUS[otro][0]}<small>Las dos, por ${SUS.ambos[1]}&nbsp;€ al mes</small></span><span aria-hidden="true">›</span></button>`:''}<button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes" aria-describedby="susDesN"><span>Desistir del contrato<small id="susDesN">Corta el acceso ya. Para seguir hasta el ${fecha(hasta)}, usa «Gestionar suscripción».</small></span><span class="sus-mp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="9" pathLength="1"/><path d="M8 12.3l2.8 2.8L16 9.5" pathLength="1"/></svg><span>Mantén pulsado</span></span></button></div>${AYUDA_PAGO}`;
+      ${otro?`<button type="button" class="sus-fil" id="susMas"><span>Añadir ${SUS[otro][0]}<small>Las dos, por ${SUS.ambos[1]}&nbsp;€ al mes</small></span><span aria-hidden="true">›</span></button>`:''}<button type="button" class="sus-fil" id="susPortal">${debe?'Cambiar la tarjeta':'Gestionar suscripción'}<span aria-hidden="true">›</span></button><button type="button" class="sus-fil rojo" id="susDes"><span>Desistir del contrato<small>Corta el acceso ya. Para seguir hasta el ${fecha(hasta)}, usa «Gestionar suscripción».</small></span><span aria-hidden="true">›</span></button></div>${AYUDA_PAGO}`;
     const m=el.querySelector('#susMas');if(m)m.onclick=()=>pintaMas(otro,m,el,()=>pintaSus(prot,el,inicial));
     const q=el.querySelector('#susPortal');q.onclick=va(q,'/portal',{});
-    const d=el.querySelector('#susDes');mantener(d,va(d,'/desistir',OPOID==='bcm'?{opo:'bcm'}:{}));return}
+    const d=el.querySelector('#susDes');d.onclick=()=>pintaDesiste(SUS[p][0],d,el,()=>pintaSus(prot,el,inicial));return}
   const abierta=susAbierta(),quiere=!abierta&&s.reserva||inicial;let elegido=SUS[quiere]?quiere:'ambos';if(!abierta&&OPOID!=='bcm'&&!inv)lsSet('reserva',s.reserva?PID+'|'+s.reserva:'');
   const ficha=()=>{const [,precio,incluye,extra]=SUS[elegido];return `<div class="sus-pr">${precio}&nbsp;€<small>al mes</small></div><p class="sus-iva">IVA incluido${extra?' · '+extra:''}</p>
     <ul class="sus-inc">${incluye.map(x=>`<li>${I_OK}${x}</li>`).join('')}</ul>`};
@@ -2684,12 +2676,20 @@ async function pintaMas(otro,m,el,vuelve){const SUS=susDe(),opo=OPOID==='bcm'?{o
   b.onclick=async()=>{b.disabled=ok.disabled=true;try{const r=await pagoApi('/ampliar',{...opo,acepto:true,t:x.t});
       if(r.url){lsSet('pago-va',[PID,Date.now(),prodOpo('ambos')].join('|'));location.href=r.url;return}   // el banco pide confirmarlo: se paga en la página de Stripe
       await olvidaAcceso();aviso(`${SUS[otro][0]}: ya lo tienes`,true);vuelve()}catch(e){aviso(e.message);ok.disabled=false;b.disabled=!ok.checked}}}
-// Botón que hay que mantener pulsado 1,5 s (con el dedo, el ratón, Espacio o Intro); soltarlo antes no hace nada.
-function mantener(b,f,ms=1500){let t=null;const mp=b.querySelector('.sus-mp span'),pon=(cl,txt)=>{b.classList.remove('carga','hecho','suelto');if(cl)b.classList.add(cl);mp.textContent=txt||'Mantén pulsado'};
-  const para=()=>{if(!t)return;clearTimeout(t);t=null;pon('suelto')};
-  const empieza=()=>{if(t||b.disabled)return;pon('carga','Sigue pulsando');vib(10);t=setTimeout(async()=>{t=null;pon('hecho','Cortando…');vib(30);await f();pon()},ms)};
-  b.addEventListener('pointerdown',e=>{if(e.button)return;try{b.setPointerCapture(e.pointerId)}catch(x){}empieza()});for(const n of ['pointerup','pointercancel'])b.addEventListener(n,para);
-  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)empieza()}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')para()});b.addEventListener('contextmenu',e=>e.preventDefault())}
+// Desistir, en dos pasos y con justificante por correo (RDL 44/2026, desde el 25/1/2027). Si el correo falla, el justificante se descarga aquí.
+async function pintaDesiste(plan,d,el,vuelve){const bcm=OPOID==='bcm',opo=bcm?{opo:'bcm'}:{};d.disabled=true;
+  let x;try{x=await pagoApi('/desistir-datos',opo)}catch(e){aviso(e.message);d.disabled=false;return}
+  el.innerHTML=`<h3 class="pf-rot" tabindex="-1">Desistir del contrato</h3><form class="sus-ficha"><dl class="sus-dat"><dt>Nombre</dt><dd>${esc(NAME)}</dd><dt>Contrato</dt><dd>Suscripción a ${plan}${bcm?' · Comunidad de Madrid':''}</dd></dl>
+    <label class="sus-cor">Te mandamos el justificante a<input type="email" id="desCo" autocomplete="email" maxlength="200" required value="${esc(x.correo)}"></label>
+    <p class="sus-nota">El acceso se corta al confirmar. Si todavía tienes derecho a desistir, te devolvemos el dinero en 14 días como mucho. <a href="condiciones.html">Condiciones</a></p>
+    <button type="submit" class="sus-va rojo" id="desVa">Confirmar desistimiento</button><button type="button" class="sus-fil" id="desNo">Volver</button></form>`;
+  el.querySelector('h3').focus();el.querySelector('#desNo').onclick=vuelve;
+  el.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=el.querySelector('#desVa'),co=el.querySelector('#desCo'),no=el.querySelector('#desNo');b.disabled=co.disabled=no.disabled=true;b.textContent='Enviando…';
+    let r;try{r=await pagoApi('/desistir',{...opo,correo:co.value.trim()})}catch(e){aviso(e.message);b.disabled=co.disabled=no.disabled=false;b.textContent='Confirmar desistimiento';return}
+    olvidaAcceso();el.innerHTML=`<h3 class="pf-rot" tabindex="-1">Desistimiento confirmado</h3><div class="sus-ficha"><p class="sus-nota" role="status">${r.enviado?`Te hemos mandado el justificante a <b>${esc(co.value.trim())}</b>. Si no lo ves, mira en el correo no deseado.`:'No hemos podido mandarte el correo. Descarga aquí el justificante y guárdalo.'}</p>
+      <button type="button" class="sus-va" id="desBa">Descargar justificante</button><button type="button" class="sus-fil" id="desNo">Volver</button></div>`;
+    el.querySelector('h3').focus();el.querySelector('#desNo').onclick=vuelve;
+    el.querySelector('#desBa').onclick=()=>{const u=URL.createObjectURL(new Blob([r.texto],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='Justificante de desistimiento.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)}}}
 // Fila de la lista del Perfil: nombre a la izquierda y, a la derecha, cómo está.
 const fila=(id,n,v)=>`<button type="button" class="pf-f" id="${id}">${n}<span><span class="pf-v">${v}</span><span aria-hidden="true">›</span></span></button>`;
 const frecNombre=(v=lsGet('push-frec')||'h')=>FRECS.find(f=>f[0]===v)?.[1]||'';

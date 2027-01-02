@@ -98,6 +98,24 @@ async function cierraAnteriores(env, db, pid, ahora) {
   return cliente;
 }
 
+const HOLA = 'hola@mefollolaviga.es', NOMBRE = { mazos: 'Tarjetas', test: 'Test', ambos: 'Las dos (Tarjetas y Test)' };
+// El acuse que pide la ley: qué se ha desistido, quién y el día y la hora en que se presentó.
+export function justificante(nombre, correo, subs, t) {
+  const f = new Date(t).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'long', timeStyle: 'medium' });
+  return `Hemos recibido tu desistimiento.
+
+Presentado: ${f} (hora de Madrid)${nombre ? `\nNombre: ${nombre}` : ''}${correo ? `\nCorreo: ${correo}` : ''}
+${subs.map(s => `Contrato: suscripción a ${NOMBRE[String(s.metadata?.producto).replace('bcm-', '')] || 'En plaza'}${esBcm(s.metadata?.producto) ? ', Comunidad de Madrid' : ''}\nReferencia: ${s.id}`).join('\n')}
+Declaración: desisto de este contrato.
+
+La suscripción ya está cortada y no se te vuelve a cobrar. Si todavía tienes derecho a desistir, te devolvemos el dinero en 14 días como mucho, por el mismo medio de pago.
+
+Guarda este mensaje como justificante. Si tienes alguna duda, escribe a ${HOLA}.
+
+En plaza · https://mefollolaviga.es
+`;
+}
+
 export async function atenderPago(req, env, { ahora, responder, origenes }) {
   const db = env.DB, ruta = new URL(req.url).pathname.slice('/pago'.length);
   try {
@@ -175,15 +193,26 @@ export async function atenderPago(req, env, { ahora, responder, origenes }) {
       await db.batch(PRODUCTOS[nuevo].map(p => db.prepare(LICENCIA).bind(y.pid, p, hastaDe(r, ahora), r.id)));   // sin esperar al aviso: la web vuelve a mirar el acceso justo después
       return responder({ ok: true });
     }
+    // Desistir, en dos pasos (RDL 44/2026, desde el 25/1/2027): primero se ve de qué se desiste y a qué correo va el justificante; «Confirmar desistimiento» lo hace.
+    if (ruta === '/desistir-datos') return responder({ correo: (await stripe(env, 'customers/' + c, null, 'GET')).email || '' });
     if (ruta === '/desistir') {
+      if (b.correo !== undefined && !(typeof b.correo === 'string' && b.correo.length <= 200 && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(b.correo))) throw new Fallo(400, 'Revisa el correo.');
       // Corta ya las suscripciones de esa oposición (la otra, si la tiene, sigue); si procede devolver el dinero, Pedro lo hace en Stripe (queda apuntado en `desistimientos`).
       const subs = (await stripe(env, 'subscriptions', { customer: c }, 'GET')).data.filter(s => s.status !== 'incomplete_expired' && esBcm(s.metadata?.producto) === (b.opo === 'bcm'));   // sin «status»: todas las no canceladas, también las que deben un cobro (Stripe seguiría intentando cobrarlas)
+      if (!subs.length) throw new Fallo(404, 'No tienes ninguna suscripción.');
       for (const s of subs) await stripe(env, 'subscriptions/' + s.id, null, 'DELETE');
       // Sin esperar al aviso de Stripe: la web vuelve a mirar el acceso justo después.
       await db.prepare(`UPDATE licencias SET hasta = ?2 WHERE pid = ?1 AND hasta > ?2 AND producto ${b.opo === 'bcm' ? '' : 'NOT '}GLOB 'bcm-*'`).bind(y.pid, ahora).run();
       for (const s of subs) await db.batch([db.prepare('DELETE FROM impagos WHERE pid = ?1 AND ref = ?2').bind(y.pid, s.id), db.prepare(VISTO).bind(s.id, y.pid, Math.floor(ahora / 1000), 1)]);   // un aviso atrasado no la vuelve a abrir
       await db.prepare('INSERT INTO desistimientos (pid, t, subs) VALUES (?1, ?2, ?3)').bind(y.pid, ahora, JSON.stringify(subs.map(s => s.id))).run();
-      return responder({ ok: true, canceladas: subs.length });
+      // Ya está hecho: si el correo falla, no se deshace nada y la web ofrece descargar el mismo justificante. Copia a hola@, que es quien mira si hay que devolver el dinero.
+      let texto = '', enviado = false;
+      try {
+        const cl = await stripe(env, 'customers/' + c, null, 'GET'), correo = b.correo || cl.email, nombre = cl.name || (await db.prepare('SELECT nombre FROM com_gente WHERE uid = ?1').bind(y.uid).first())?.nombre || '';
+        texto = justificante(nombre, correo, subs, ahora);
+        await env.CORREO.send({ to: correo, bcc: HOLA, from: { email: HOLA, name: 'En plaza' }, replyTo: HOLA, subject: 'Justificante de tu desistimiento', text: texto }); enviado = true;
+      } catch (e) { console.error('Justificante de desistimiento sin enviar', e?.code || e?.message); }
+      return responder({ ok: true, canceladas: subs.length, enviado, texto: texto || justificante('', '', subs, ahora) });
     }
     throw new Fallo(404, 'no encontrado');
   } catch (e) {
