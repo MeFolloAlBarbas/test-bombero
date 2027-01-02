@@ -2,6 +2,7 @@
 // siguiente se pregunta otra cosa del mismo apartado del temario. Qué toca lo dice el servidor (servidor/src/duelo.js). Sale en la portada de Hoy y en
 // Test, y se abre en su propia dirección (#duelo). Usa las piezas de test-pantalla.css; las suyas son .du-*.
 import {crearCola} from './cola.js?v=1';
+import {entreVentanas} from './ventanas.js?v=1';
 const L='ABCD',svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,X=svg('<path d="M6 6l12 12M18 6 6 18"/>'),IZ=svg('<path d="m15 6-6 6 6 6"/>'),AB=svg('<path d="m6 9 6 6 6-6"/>');
 const BARRA='<svg class="du-l" viewBox="0 0 70 150" aria-hidden="true"><path pathLength="1" d="M68 2 2 148"/></svg>',limpio=t=>t.trim().replace(/\.$/,'');
 // Lo que marcó y lo correcto. Si la dejó en blanco (m: -1), una de las falsas: en la portada solo se pregunta cuál de las dos es.
@@ -14,7 +15,7 @@ const talla=(T,w,al,s,min)=>{const n=Math.max(...T.map(t=>t.length)),p=Math.max(
 export function crear(h){
   const {app,esc}=h,$=s=>app.querySelector(s),aqui=()=>location.hash===h.ruta||!!DU?.fin;let DU=null,pidiendo=null,otra=null,extras=null;   // otra: ha cambiado algo mientras se pedía
   // M: dia, preguntas y parejas, lo de hoy · n: cuántas al día (1, quien no paga) · t: cuándo se pidió · cola: lo que falta por enviar
-  const M=h.leer(),guarda=()=>h.guardar(M),dia=()=>Math.round(Date.parse(h.hoy()+'T00:00:00Z')/864e5);
+  const M=h.leer(),guarda=entreVentanas({M,crudo:h.crudo,escribe:h.guardar,listas:['cola','preguntas','parejas'],cambia:()=>{if(!DU)h.cambia()}}),dia=()=>Math.round(Date.parse(h.hoy()+'T00:00:00Z')/864e5);
   // Se pide una vez al día, al cambiar algo (ya) o pasados diez minutos, por si se ha hecho en otro dispositivo.
   function trae(ya){if(pidiendo){otra||=ya;return pidiendo}if(DU||!ya&&!M.cola?.length&&M.dia===h.hoy()&&Date.now()-M.t<6e5)return Promise.resolve();return pidiendo=pide()}
   async function pide(){

@@ -39,6 +39,7 @@ Glosario de los conceptos de la web y del módulo de código que manda en cada u
 - **Soluciones**: la respuesta buena y la explicación de una pregunta del día. No están en el dispositivo hasta responderla; hasta entonces la hora sale como «respondida», ni acierto ni fallo. Cuáles faltan, cuándo se piden y qué se corrige al llegar: `soluciones.js` (`Soluciones.crear`).
 
 - **Cola de envíos**: lo que se acaba en Test (tandas y Rápidas) o en el duelo y aún no ha llegado al servidor. Sale en orden, de uno en uno; se reintenta al volver la red, al volver a la web y al conectar, sin tener que abrir Test (`mandaTest`). Solo se olvida lo que el servidor rechaza de verdad (400, 404, 409, 413). `cola.js` (`crearCola`), pruebas en `tests/cola.test.js`. Las Notas (`notas.js`) comparan con el servidor en vez de hacer cola.
+- **Dos ventanas**: Test y el duelo guardan en el navegador un solo texto. Antes de escribir se junta con lo que haya guardado otra ventana (`ventanas.js`): las respuestas se suman y lo acabado o descartado en una no vuelve.
 - **Texto**: cómo se mete un texto en el HTML. `Texto.esc` (escapar + número y unidad sin separar, «0,5 m») para todo lo que pinta la web, Monkey y Territorio; `Texto.escapar` (solo escapar) para el contenido de las tarjetas, que no cambia de aspecto. `texto.js`; nadie más define su propio `esc`.
 
 ## Progreso y nube

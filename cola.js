@@ -14,7 +14,7 @@ export function crearCola({ ver, guarda, envia, hecho = () => {} }) {
     while (ver().length) {
       const x = ver()[0]; let r, no = false;
       try { r = await envia(x); } catch (e) { if (!esNo(e)) return; no = true; }
-      ver().splice(ver().indexOf(x), 1); guarda();
+      const i = ver().indexOf(x); if (i >= 0) ver().splice(i, 1); guarda();   // otra ventana puede haberlo quitado ya (ventanas.js)
       if (!no) hecho(x, r);
     }
   })().finally(() => { va = null; });

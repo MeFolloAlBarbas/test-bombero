@@ -2,6 +2,7 @@
 // (servidor/src/test.js) con las reglas de test-reglas.js; aquí se elige, se responde y se repasa.
 // La tanda abierta vive en este navegador y se guarda en cada respuesta; si al acabar no hay conexión, queda en cola y se envía después.
 import {crearCola} from './cola.js?v=1';
+import {entreVentanas} from './ventanas.js?v=1';
 import * as Tanda from './tanda.js?v=1';
 import {EXAMENES,CUANTAS,CUANTAS_RAP,CUANTAS_DEMO,corregir,flojos} from './test-reglas.js?v=1';
 
@@ -47,7 +48,10 @@ export function crear(h){
   const SEL=new Set();let MO=0,VE=null,ELI=false;   // ELI: ya ha tocado Empezar en Por temas y elige cómo hacerlo
   // Simulacros empezados cuando el reloj podía seguir corriendo al salir (17/12/2026): les queda el tiempo que les quede ahora.
   if(M.sim?.reloj==='examen')M.sim={...M.sim,s:Math.max(0,(M.sim.fin-Date.now())/1000),reloj:'pausa'};
-  const guarda=()=>h.guardar(M),aqui=()=>location.hash===RUTA;
+  let vio='';const firma=()=>JSON.stringify([M.aj,M.que,...[M.sim,M.tema].map(t=>t&&[t.id,t.i,t.a,t.dud])]);   // lo que se ve; sin el reloj, que cambia solo
+  const aqui=()=>location.hash===RUTA,guarda=entreVentanas({M,crudo:h.crudo,escribe:h.guardar,listas:['envios'],cambia(){
+    if(vista==='resp'&&!R.demo&&M[R.tipo]!==R){crono.para();deja();if(aqui()){portada();h.aviso('Este test se ha acabado o descartado en otra ventana')}return}
+    if(!aqui()||ocup||document.querySelector('dialog[open]')||vio===(vio=firma()))return;const y=scrollY;if(vista==='resp')pregunta(true);else if(vista==='portada'){portada();scrollTo(0,y)}}});
 
   // ----- Reloj: solo cuenta con el simulacro abierto, a la vista y sin pausar.
   const queda=crono.queda,para=()=>{if(crono.para())guarda()},anda=()=>{if(!pausada&&vista==='resp'&&!document.hidden)crono.anda(R)};
