@@ -1,0 +1,26 @@
+name: Prueba de correo (de usar y tirar)
+on: { push: { branches: [prueba-correo] } }
+permissions: { contents: read }
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    env: { WRANGLER_SEND_METRICS: 'false', CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+    defaults: { run: { working-directory: prueba-correo } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g wrangler@4.173.1
+      - name: Mandar uno
+        run: |
+          para=$(git log --format=%ae | grep '^pedro\.' | head -1); test -n "$para"; echo "::add-mask::$para"
+          llave=$(openssl rand -hex 24); echo "::add-mask::$llave"
+          wrangler deploy
+          printf %s "$llave" | wrangler secret put LLAVE
+          for i in 1 2 3 4 5 6 7 8; do sleep 8
+            c=$(curl -s -o r.txt -w '%{http_code}' -X POST -H "x-llave: $llave" --data-raw "$para" https://prueba-correo.pedro-ireneo.workers.dev/ || true); echo "$c"; if [ "$c" = 200 ] || [ "$c" = 500 ]; then cat r.txt; break; fi; done
+          test "$c" = 200
+      - name: Borrarlo
+        if: always()
+        run: wrangler delete --name prueba-correo --force
