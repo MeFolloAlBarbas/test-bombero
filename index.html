@@ -1333,7 +1333,7 @@ async function entraEnSuyo(f){const inv=nuevoAqui(),mio=S;if(inv)S=VACIO();entra
 // Los navegadores de dentro de otras aplicaciones: Google no deja entrar desde ellos.
 const EN_APP=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
 // Quien entra desde el Open, un equipo o una racha vuelve ahí.
-const vuelveA=()=>['#open','#equipo','#racha'].includes(location.hash)?location.hash.slice(1):'';
+const vuelveA=()=>['#open','#bcm/open','#equipo','#racha'].includes(location.hash)?location.hash.slice(1):'';
 function salDeApp(){const c=location.hash==='#equipo'&&eqLee('eq-c')?.c,rc=location.hash==='#racha'&&eqLee('rd-c')?.c,q=[c&&'c='+c,rc&&'r='+rc,canalD()&&'de='+canalD().de].filter(Boolean).join('&'),url=location.origin+'/'+(q&&'?'+q)+(vuelveA()&&'#'+vuelveA());
   hoja('Abrir en el navegador',el=>{el.innerHTML=`<h3 class="inv-t">Ábrelo en tu navegador para entrar</h3><p class="inv-p">Google no deja entrar desde dentro de otra aplicación. En el menú de arriba, elige «Abrir en el navegador».</p><p class="inv-p">Si no te sale, copia el enlace y pégalo en Chrome o Safari.</p><button type="button" class="sus-va">Copiar enlace</button>`;
     const b=el.querySelector('.sus-va');b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Enlace copiado'}catch(e){b.textContent=url}}})}
@@ -1844,7 +1844,7 @@ new MutationObserver(M=>{const t=performance.now();for(const m of M)for(const n 
 }).observe(app,{childList:true});
 function paintTabs(){
   const h=location.hash||'#inicio';let cur='#inicio';
-  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>(/^#bcm\/(psico|duelo)$/.test(h)?'#bcm/test':h in PAGT||/^#bcm\/(repaso|desempate)$/.test(h)?'#bcm/hoy':h)===x)||'';
+  if(OPOID!=='madrid')cur=oposicion().nav.map(x=>x[0]).find(x=>(/^#bcm\/(psico|duelo)$/.test(h)?'#bcm/test':h in PAGT||/^#bcm\/(repaso|desempate|open)$/.test(h)?'#bcm/hoy':h)===x)||'';
   else cur=h.startsWith('#tarjetas')?'#tarjetas':h.startsWith('#ranking')?'#ranking':h.startsWith('#admin')||h==='#hacienda'?'#perfil':h==='#perfil'||h==='#comunidad'||h==='#test'?h:'#inicio';
   const marca=document.querySelector('#tabs a[aria-current]'),antes=paintTabs.de||marca;paintTabs.de=null;/* de: de dónde sale el dedo que viaja por la barra, con la marca ya en su sitio */
   document.querySelectorAll('#tabs a,header a[href="#perfil"]').forEach(a=>a.getAttribute('href')===cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const ahora=document.querySelector('#tabs a[aria-current]');
@@ -2041,7 +2041,7 @@ function render(){
   if(h==='equipo'){equipoPantalla();return}
   if(h==='racha'){rachaPantalla();return}
   if(h==='viga'){vigaPantalla();paintTabs();return}
-  if(h==='open'){openPantalla();return}   // el Open se ve sin haber entrado: quien llega desde el cartel aún no tiene cuenta
+  if(h==='open'||h==='bcm/open'){openPantalla();return}   // el Open se ve sin haber entrado: quien llega desde el cartel aún no tiene cuenta
   if(!NAME||!lsGet('key')){if(!invitado()||!LIBRE.test(h)){const a=asomado(h);if(a&&!a.listo){homeBtn.hidden=true;app.innerHTML=esq('Cargando…',h==='ranking'?'rk':'com');if(!a.va)traeAsoma(h);return}askName(false);return}
     if(enInicio()&&sinElegir()){portadaOpo();paintTabs();return}
     if(OPOID==='bcm'){bcmRender(h);paintTabs();return}
@@ -2798,9 +2798,9 @@ async function test(){const bcm=OPOID==='bcm',psi=bcm&&location.hash==='#bcm/psi
   if(!TEST&&!(TEST=await abrePantalla(()=>creaTest(clave,{bcm,psi,op,aqui}),()=>location.hash===aqui,'Abriendo Test…','No se ha podido abrir Test.',test)))return;
   if(location.hash!==aqui)return;const otra=!!TT_DE&&TT_DE!==clave,k=TT_AP;TT_DE=clave;TT_AP='';TEST.abrir(otra);if(k&&k!=='psi'&&!psi)TEST.apartado(k);if(!psi)ponDuelo()}
 // ===== Open (18/12): examen gratis el último sábado de cada mes. Pantalla en open-pantalla.js, con los estilos de Test; servidor en servidor/src/open.js. =====
-let OPEN=null;
+const OPEN={};   // por oposición: la Comunidad tiene el suyo, en #bcm/open
 const traeOpen=unaVez(()=>Promise.all([import('./open-pantalla.js?v='+APPV),cssTest()]).then(x=>x[0]));
-addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#open"]'))traeOpen().catch(()=>{})},{passive:true});   // al pasar por el enlace ya se va trayendo la pantalla
+addEventListener('pointerover',e=>{if(e.target.closest?.('a[href="#open"],a[href="#bcm/open"]'))traeOpen().catch(()=>{})},{passive:true});   // al pasar por el enlace ya se va trayendo la pantalla
 // Temario (Pedro, 23/12): una tarjeta en Hoy con los manuales y lo que cambia; dentro se elige. Se abre dentro de la web, como el Open. El texto está
 // en un solo sitio, manuales.html y cambios-temario.html, que siguen valiendo como páginas sueltas para quien tenga el enlace.
 // ===== La viga (Pedro, 31/12): técnica, entreno y examen de la prueba de la maza. Pantalla en viga-pantalla.js. =====
@@ -2833,13 +2833,13 @@ async function paginaTemario(){run=null;homeBtn.hidden=true;const k=location.has
   if(!app.querySelector('.cam')){app.innerHTML=`<section class="cam">${cab}</section>`;scrollTo(0,0)}
   try{h=await traePagina(k)}catch(e){if(location.hash===k){app.innerHTML=`<section class="cam">${cab}<p class="empty" role="alert">No se ha podido abrir. Comprueba la conexión.</p><button type="button" class="go" id="camOtra">Volver a intentarlo</button></section>`;document.getElementById('camOtra').onclick=paginaTemario}return}
   if(location.hash!==k)return;app.innerHTML=`<section class="cam">${cab}${h}</section>`;if(foco){app.querySelector('.cam nav [aria-current]').focus({preventScroll:true});for(const x of app.querySelectorAll('.cam>nav~*'))entra(x,pags.indexOf(k)?28:-28)}llegaViaje(app,app.querySelectorAll('.cam>:not(h2)'))}
-async function openPantalla(){run=null;homeBtn.hidden=true;const sesion=()=>!!(NAME&&lsGet('key'));
-  if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!=='#open')return}   // recién entrado, se espera a la conexión
-  if(!OPEN&&!(OPEN=await abrePantalla(async()=>(await traeOpen()).crear({app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:()=>'https://mefollolaviga.es/open',equipo:()=>eqDato()?(eqDato().n===2?'Mi dúo':'Mi trío'):modDato()?.n===1?'Vas en Solo · Cambiar':'Elegir Solo, Dúos o Tríos',reglas:reglasOpen,entregado:()=>traeCartas(),aparato,fuera:FUERA,cuenta:()=>PID,
-      api:(r,d)=>servidorApi('/open'+r,d,'El Open no responde ahora.'),
-      publico:async()=>{let r;try{r=await apiFetch('/open',{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'El Open no responde ahora.');return j},
-      leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')}),()=>location.hash==='#open','Abriendo el Open…','No se ha podido abrir el Open.',openPantalla)))return;
-  if(location.hash==='#open')OPEN.abrir()}
+async function openPantalla(){run=null;homeBtn.hidden=true;const aqui=location.hash,bcm=aqui==='#bcm/open',sesion=()=>!!(NAME&&lsGet('key'));
+  if(sesion()&&!(FS&&FS.bound)){app.innerHTML=esq('Abriendo el Open…');const t0=Date.now();while(!(FS&&FS.bound)&&Date.now()-t0<2e4)await new Promise(ok=>setTimeout(ok,250));if(location.hash!==aqui)return}   // recién entrado, se espera a la conexión
+  if(!OPEN[aqui]&&!(OPEN[aqui]=await abrePantalla(async()=>(await traeOpen()).crear({bcm,app,esc,expl,admin:esAdmin,img:qimg,aviso,sesion,entrar:()=>askName(false),inicio:()=>go(oposicion().inicio.slice(1)),enlace:()=>'https://mefollolaviga.es/'+(bcm?'#bcm/open':'open'),equipo:()=>bcm?'':eqDato()?(eqDato().n===2?'Mi dúo':'Mi trío'):modDato()?.n===1?'Vas en Solo · Cambiar':'Elegir Solo, Dúos o Tríos',reglas:reglasOpen,entregado:()=>bcm||traeCartas(),aparato,fuera:FUERA,cuenta:()=>PID,
+      api:(r,d)=>servidorApi('/open'+r+(bcm&&!d?(r.includes('?')?'&':'?')+'opo=bcm':''),bcm&&d?{...d,opo:'bcm'}:d,'El Open no responde ahora.'),
+      publico:async()=>{let r;try{r=await apiFetch('/open'+(bcm?'?opo=bcm':''),{cache:'no-store'})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'El Open no responde ahora.');return j},
+      leer:k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},guardar:(k,x)=>lsSet(k,x?JSON.stringify(x):'')}),()=>location.hash===aqui,'Abriendo el Open…','No se ha podido abrir el Open.',openPantalla)))return;
+  if(location.hash===aqui)OPEN[aqui].abrir()}
 // ===== Cómo juega cada uno el Open (Pedro, 25/12): solo, en dúo o en trío. Pantalla en equipo-pantalla.js; servidor en servidor/src/equipos.js. =====
 let EQ=null;const eqLee=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}},eqDato=()=>{const d=eqLee('eq');return d&&d.pid===PIDT()?{...d,n:d.n||3}:null};
 const traeEq=unaVez(()=>import('./equipo-pantalla.js?v='+APPV));
@@ -2948,13 +2948,13 @@ async function miraRacha(){const d=rdDato();if(OPOID!=='madrid'||Date.now()-rdT<
 // La mascota de las tarjetas de Hoy: dos posturas, como en las puertas de Monkey (24/12).
 const escena=n=>`<span class="ic" aria-hidden="true">${['a','b'].map(p=>`<img class="${p}" src="img/hoy-${n}-${p}.webp?v=1" alt="" width="742" height="343" decoding="async">`).join('')}</span>`;
 // En Hoy, siempre: el próximo Open (Pedro, 18/12: «debería empezar a verse desde ya»); el mismo día, que está abierto; la semana después, sus resultados.
-function openLinea(k){const f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function openLinea(k){const bcm=OPOID==='bcm',f=Dia.proximoOpen(k),a=Dia.sabadoOpen(k),d=(Dia.parse(f)-Dia.parse(k))/864e5,MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const OG='<span data-viaja="o1">Open</span> <span data-viaja="o2">gratis</span>',hr=madrid().hour,t=!d?hr>20?['Resultados del Open','Tu puesto y tus fallos']:['Hoy es el '+OG,hr>19?'Ranking a las 21:00':'De 10:00 a 20:00']:Dia.esOpen(a)&&a<k&&Dia.parse(k)-Dia.parse(a)<=7*864e5?['Resultados del Open','Tu puesto y tus fallos']:[OG,'<span data-viaja="o3">Sábado '+(+f.slice(8))+' de '+MES[f.slice(5,7)-1]+'</span>'];
   if(d===1)t[1]='<span data-viaja="o3">Mañana, de 10:00 a 20:00</span>';
   // Apuntado, según lo último que se vio del Open en este dispositivo.
-  let ap=false;try{const D=JSON.parse(lsGet('opnD'));ap=d>0&&t[0]===OG&&D.apuntado&&D.fecha===f}catch(e){}
+  let ap=false;try{const D=JSON.parse(lsGet(bcm?'opnD-bcm':'opnD'));ap=d>0&&t[0]===OG&&D.apuntado&&D.fecha===f}catch(e){}
   if(ap)t[1]='<span class="si">Apuntado</span><br>'+t[1].replace('Sábado ','');
-  return `<a class="cambios" href="#open"><b>${t[0]}</b><small>${t[1]}</small>${escena('open')}</a>`}
+  return `<a class="cambios" href="${bcm?'#bcm/open':'#open'}"><b>${t[0]}</b><small>${t[1]}</small>${escena('open')}</a>`}
 // Víspera y día del Open (Pedro, 30/12): Hoy no tiene preguntas; en su sitio, cuánto falta y apuntarse, o entrar en él.
 const openDato=()=>{try{const D=JSON.parse(lsGet('opnD'));return D.ses&&D.fecha===Dia.proximoOpen(madrid().key)?D:null}catch(e){return null}};
 // Título, línea de encima de la cuenta, a qué hora llega a cero (desde las 0:00 de hoy) y lo de debajo: con lo último que se sabe del Open.
@@ -3119,7 +3119,7 @@ const CROWN='<svg class="cr" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.
 const HB={d:null,pid:0,hora:0,q:false,el:null,ok:false,t:0,f:'',vista:null},enBcmHoy=()=>location.hash==='#bcm/hoy'&&HB.pid===PIDT();
 const RKB={d:null,pid:'',t:0,el:null,pinta:null};
 let BCMP=null;
-const traeBcm=unaVez(()=>import('./hoy-bcm.js?v='+APPV).then(m=>BCMP=m.crear({madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,plazoHtml,protVentana,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos,conTope,sinRed,aLaCola,get FS(){return FS},get PID(){return PID},get OPOID(){return OPOID},get RK(){return RK},get syncNote(){return syncNote},get run(){return run},set run(v){run=v},get CDF(){return CDF},set CDF(v){CDF=v}})));
+const traeBcm=unaVez(()=>import('./hoy-bcm.js?v='+APPV).then(m=>BCMP=m.crear({madrid,dow,HOURS,PIDT,invitado,lsSet,lsGet,quitaAviso,diaApi,cbPon,bcmPon,homeBtn,HB,enBcmHoy,app,esq,avisoUnico,plazoHtml,protVentana,bcmTirada,noAbre,apiFetch,canal,DUELOS,dueloClave,pideCuenta,GARANTIA,testCarta,pulsaGoogle,aviso,ponDuelo,SUGERIR,bindPush,parse,proxMs,madridMs,fmtCuenta,notaHtml,escena,cuentaTick,encajarHome,sugerir,hoja,esc,opsVistas,explCorta,pintaVotos,pintaPreg,barajaFija,chu,comIcons,bindIcons,pintaResp,RKB,testApi,RANKING,go,abrePantalla,BMSVG,FLE,caraFallo,tuError,rpBien,notaBtn,monday,tablaRk,cbDatos,fotos,conTope,sinRed,aLaCola,openLinea,get FS(){return FS},get PID(){return PID},get OPOID(){return OPOID},get RK(){return RK},get syncNote(){return syncNote},get run(){return run},set run(v){run=v},get CDF(){return CDF},set CDF(v){CDF=v}})));
 if(OPOID==='bcm')setTimeout(()=>traeBcm().catch(()=>{}));   // detrás de esta página, que aún no ha acabado de definirlo todo
 // Abre una de sus pantallas (hoy, ranking, desempate o repaso). k: la silueta mientras se baja.
 async function abreBcm(cual,k){if(BCMP)return BCMP[cual]();const donde=location.hash;if(!app.querySelector('.esq'))app.innerHTML=esq('Cargando…',k);
@@ -3512,7 +3512,7 @@ const FUERA=(()=>{let q='';const lee=()=>{try{return JSON.parse(lsGet('fuera'))|
   const sale=fijo=>{if(!q)return;const x=lee();if(!x.q)pon({...x,q,t:Date.now(),...(fijo&&{fijo:1})});else if(fijo)pon({...x,fijo:1})};   // fijo: sigue en la web, pero en otra pantalla; no se acaba al tocar
   const vuelve=ya=>{const x=lee();if(!x.q||!ya&&(x.fijo||document.hidden||!document.hasFocus()))return;const s=Math.round((Date.now()-x.t)/1e3),d=x.d||{};if(s>=5){const [n,m]=d[x.q]||[0,0];d[x.q]=[n+1,m+s]}pon({d})};
   document.addEventListener('visibilitychange',()=>document.hidden?sale():vuelve());addEventListener('blur',()=>sale());addEventListener('focus',()=>vuelve());
-  addEventListener('hashchange',()=>setTimeout(()=>{if(q&&!run&&location.hash!=='#open')sale(1)}));
+  addEventListener('hashchange',()=>setTimeout(()=>{if(q&&!run&&!/open$/.test(location.hash))sale(1)}));
   return {sale,mira(n){vuelve(true);q=n;const d=lee().d;if(n&&d){const hoy='|'+madrid().key+'|';for(const k in d)if(!k.includes(hoy))delete d[k];pon({d})}},de:n=>lee().d?.[n],
     todas:p=>Object.fromEntries(Object.entries(lee().d||{}).filter(([k])=>k.startsWith(p)).map(([k,v])=>[k.slice(p.length),v]))}})();
 // Un número al azar de este navegador: dice si dos cuentas responden desde el mismo sitio. No sale de ningún dato del aparato.
@@ -3594,7 +3594,7 @@ function askName(change){   // change: false = entrar · true = cambiar PIN · '
   const avisoG=!change&&lsGet('aviso-google'),h=location.hash,gu=gn&&FS?.auth?.currentUser,correo=gu?.email||'';
   // Se propone el nombre con la inicial del apellido, no entero: es el que ven los demás.
   const [n1='',a1='']=gu?(gu.displayName||gu.providerData?.[0]?.displayName||'').trim().split(/\s+/):[],propone=n1&&(n1+(a1?' '+a1[0].toUpperCase()+'.':'')).slice(0,30);
-  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra y mide tu puesto','#comunidad':'Entra, responde y publica la tuya','#open':'Entra para apuntarte al Open','#equipo':'Entra para tener equipo','#racha':'Entra para tener una racha','#bcm/ranking':'Entra para competir en el ranking','#bcm/comunidad':'Entra para participar en la Comunidad'}[nuevoAqui()?h:'']||'Entrar';
+  const titulo=gn?'¿Qué nombre quieres usar?':cn?'Cambiar nombre':change?'Cambiar PIN':{'#ranking':'Entra y mide tu puesto','#comunidad':'Entra, responde y publica la tuya','#open':'Entra para apuntarte al Open','#bcm/open':'Entra para apuntarte al Open','#equipo':'Entra para tener equipo','#racha':'Entra para tener una racha','#bcm/ranking':'Entra para competir en el ranking','#bcm/comunidad':'Entra para participar en la Comunidad'}[nuevoAqui()?h:'']||'Entrar';
   const cNombre=`<label class="${gn?'iv-e':'sr'}" for="nm">${gn?'Es el que sale en el ranking. Puede ser un apodo.':cn?'Nombre nuevo':'Nombre'}</label><input id="nm" maxlength="30" autocomplete="${gn?'nickname':'name'}" placeholder="${gn?'Nombre o apodo':cn?'Nombre nuevo':'Nombre'}" style="${st}">`;
   const cPin=`<label class="sr" for="pn">${cn?'PIN actual':'PIN de 4 dígitos'}</label>
   <input id="pn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="ne" placeholder="${cn?'Tu PIN actual':gn?'Tu PIN':'PIN de 4 dígitos'}" style="${st};letter-spacing:6px;font-family:monospace">

@@ -123,15 +123,16 @@ export const puntua = (v, dia) => !v || !v[2] || dia - v[2] >= DESCANSO;
 
 // Open (18/12/2026): 90 preguntas y 5 de reserva (las 91-95) en 95 minutos. Las de reserva solo cuentan si se anula alguna de las 90:
 // ocupan su sitio en orden. a y c van en el orden del examen (95 cada una); anuladas: posiciones (0-89).
-export const OPEN_MIN = 95, RESERVA = 5;
+// El de la Comunidad de Madrid, como su examen: 140 y 6 de reserva en 146 minutos, con 4 opciones.
+export const OPENS = { madrid: { P: PREGUNTAS, R: 5, min: 95, o: 3 }, bcm: { P: 140, R: 6, min: 146, o: 4 } };
 // Las posiciones que puntúan.
-export function cuentanOpen(anuladas = []) {
-  const van = [...Array(PREGUNTAS).keys()].filter(i => !anuladas.includes(i)), res = [...Array(RESERVA).keys()].map(k => PREGUNTAS + k);
-  while (van.length < PREGUNTAS && res.length) van.push(res.shift());
+export function cuentanOpen(anuladas = [], { P, R } = OPENS.madrid) {
+  const van = [...Array(P).keys()].filter(i => !anuladas.includes(i)), res = [...Array(R).keys()].map(k => P + k);
+  while (van.length < P && res.length) van.push(res.shift());
   return van;
 }
-export function corregirOpen(a, c, anuladas) {
-  const van = cuentanOpen(anuladas);
+export function corregirOpen(a, c, anuladas, X) {
+  const van = cuentanOpen(anuladas, X);
   return corregir(van.map(i => a[i] ?? null), van.map(i => c[i]));
 }
 // El examen de un dúo o de un trío (Pedro, 25/12/2026): con dos aciertos, acierto; con dos fallos, fallo, aunque marquen opciones distintas (-1); si no, en blanco.
