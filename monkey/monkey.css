@@ -528,7 +528,6 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 .monkey-app .mk-pausa .mk-puerta strong{animation:mkLlega .42s .3s cubic-bezier(.2,1.2,.35,1) backwards}.monkey-app .mk-pausa.mk-regresa .mk-puerta strong{animation-name:mkVuelve;animation-delay:.08s}.monkey-app .mk-pausa.mk-correse .mk-puerta:nth-child(2) strong{animation-delay:.36s}.monkey-app .mk-pausa.mk-regresa .mk-puerta:nth-child(2) strong{animation-delay:.13s}.monkey-app .mk-pausa.mk-correse .mk-puerta:nth-child(3) strong{animation-delay:.42s}.monkey-app .mk-pausa.mk-regresa .mk-puerta:nth-child(3) strong{animation-delay:.18s}}
 .monkey-app .mk-b-total.libre>b{flex-basis:100%;font-size:44px;line-height:1}.monkey-app .mk-b-total.libre .hoy{flex-basis:100%;margin-top:8px;line-height:1.35}.monkey-app .mk-b-total.libre .hoy:empty{display:none}.monkey-app .mk-b-si{flex-basis:100%;min-height:54px;margin-top:10px;border-radius:14px}
 .monkey-app .mk-puertas{display:grid;gap:12px}
-.monkey-app .mk-puertas.lisas{gap:10px}.monkey-app .mk-puertas.lisas .mk-puerta{min-height:78px}@media(min-width:640px){.monkey-app .mk-puertas.lisas{grid-template-columns:1fr 1fr}}   /* sin dibujo: los de la Comunidad de Madrid */
 /* Demo (18/12): el aviso de terminada, debajo de los contadores */
 .monkey-app .mk-demo p{flex-basis:100%;margin:14px 0 0;color:var(--mut);font-size:15px;line-height:1.35}
 .monkey-app .mk-demo h3{flex-basis:100%;margin:4px 0 0;font:600 27px/1.1 var(--bc);letter-spacing:0;text-transform:none;color:var(--ink);text-wrap:balance}.monkey-app .mk-demo p.mk-b-n{display:block;margin-top:6px;font:400 17px/1.4 var(--bt)}
@@ -555,6 +554,10 @@ html.mk-fs-lock,html.mk-fs-lock body{overflow:hidden}
 @media(max-width:639px){.monkey-app .mk-puerta{gap:10px}}@media(max-width:385px){.monkey-app .mk-puerta .ic{width:88px;height:61px;margin-right:-6px}.monkey-app .p1 .ic{width:98px}}
 @media(prefers-reduced-motion:reduce){.monkey-app .mk-puerta .ic img{transition:none}}
 @media(min-width:640px){.monkey-app .mk-puerta{min-height:120px}.monkey-app .mk-puerta .ic{position:absolute;right:106px;bottom:0;margin:0;height:calc(100% - 4px);width:auto;aspect-ratio:742/280}.monkey-app .p1 .ic{width:auto}.monkey-app .p3 .ic{-webkit-mask:linear-gradient(90deg,transparent,#000 45%);mask:linear-gradient(90deg,transparent,#000 45%)}}
+/* Las cuatro de la Comunidad de Madrid (2/1/2027): más bajas, para que quepan; camión, fachada y coche se desvanecen por la izquierda */
+.monkey-app .comu{gap:10px}.monkey-app .comu .mk-puerta{min-height:88px}.monkey-app .comu .ic{width:104px}.monkey-app .comu .p1 img{--x:88%}.monkey-app .comu .p2 .ic{--x:96%}.monkey-app .comu .p3 .ic{--x:82%}.monkey-app .comu .p4 .ic{--x:86%}
+@media(max-width:639px){.monkey-app .comu .mk-puerta{padding-block:9px}.monkey-app .comu .ic{margin-bottom:-9px}.monkey-app .comu .tx{gap:5px}.monkey-app .comu .tx>b{font-size:23px}}@media(max-width:385px){.monkey-app .comu .ic{width:88px}}
+@media(min-width:640px){.monkey-app .comu .mk-puerta{min-height:108px}.monkey-app .comu .ic{width:auto}.monkey-app .comu .mk-puerta:not(.p1) .ic{-webkit-mask:linear-gradient(90deg,transparent,#000 30%);mask:linear-gradient(90deg,transparent,#000 30%)}}
 .monkey-app .mk-puerta .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
 .monkey-app .mk-puerta .tx>b{font:600 27px/1 var(--bc)}
 .monkey-app .mk-puerta small{font:400 14px var(--bt);color:var(--mut)}
