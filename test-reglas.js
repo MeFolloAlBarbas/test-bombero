@@ -149,11 +149,13 @@ export const leidas = (D, hoy) => Object.values(D).filter(e => e[3] === hoy && !
 export function duelo(D, hoy, peso = () => 0, n = DUELO) {
   const E = Object.keys(D), hechas = leidas(D, hoy);
   return { preg: E.filter(k => toca(D[k], hoy)).sort((a, b) => (D[a][4] || 0) - (D[b][4] || 0) || D[a][3] - D[b][3]).slice(0, n),
-    leer: E.filter(k => !D[k][3] && D[k][2] <= hoy).sort((a, b) => D[b][1] - D[a][1] || peso(b) - peso(a) || D[a][2] - D[b][2]).slice(0, Math.max(0, n - hechas)) };
+    leer: E.filter(k => !D[k][3] && D[k][2] <= hoy).sort((a, b) => blanco(D[a]) - blanco(D[b]) || D[b][1] - D[a][1] || peso(b) - peso(a) || D[a][2] - D[b][2]).slice(0, Math.max(0, n - hechas)) };
 }
+// Lo dejado en blanco, detrás de lo fallado (Pedro, 2/1/2027).
+const blanco = e => (e[0] < 0 ? 1 : 0);
 // Las dos de más al acabar un test (Pedro, 2/1/2027): fallos de otros días, leídos o no; con mismo (la demo), también los de hoy. Primero los de los temas del test (cerca) y los más repetidos.
 export function duExtra(D, hoy, peso = () => 0, cerca = () => true, mismo = false) {
-  return Object.keys(D).filter(k => toca(D[k], hoy) || !D[k][3] && D[k][2] < hoy + (mismo ? 1 : 0)).sort((a, b) => cerca(b) - cerca(a) || D[b][1] - D[a][1] || peso(b) - peso(a) || D[a][2] - D[b][2]);
+  return Object.keys(D).filter(k => toca(D[k], hoy) || !D[k][3] && D[k][2] < hoy + (mismo ? 1 : 0)).sort((a, b) => cerca(b) - cerca(a) || blanco(D[a]) - blanco(D[b]) || D[b][1] - D[a][1] || peso(b) - peso(a) || D[a][2] - D[b][2]);
 }
 // Las dos devuelven solo lo que cambia: {id: nuevo valor, o null si se quita}. Fallar otra vez lo devuelve a la lista desde mañana. extra: vale aunque no se haya leído.
 export function duResponde(D, k, id, o, bien, hoy, extra) {
@@ -163,10 +165,11 @@ export function duResponde(D, k, id, o, bien, hoy, extra) {
 // apartado(id): el mismo valor para las preguntas del mismo apartado. Si en la tanda se falla y se acierta el mismo, cuenta el fallo.
 export function duTanda(D, ids, a, c, hoy, apartado) {
   const G = new Map(), P = {}, cerrados = [];   // por apartado: la última que ha fallado, o null si solo ha acertado
-  ids.forEach((id, i) => { if (a[i] == null) return; const g = apartado(id); if (a[i] !== c[i]) G.set(g, i); else if (!G.has(g)) G.set(g, null); });
+  ids.forEach((id, i) => { if (a[i] == null) return; const g = apartado(id); if (a[i] === c[i]) { if (!(a[G.get(g)] >= 0)) G.set(g, null); } else if (a[i] >= 0 || !G.has(g)) G.set(g, i); });   // un blanco (-1) no tapa ni un fallo ni un acierto
   for (const [g, i] of G) {
     const antes = Object.keys(D).filter(k => apartado(k) === g);
     if (i === null) { for (const k of antes) { const e = acierto(D[k], hoy); if (e !== D[k]) P[k] = e; if (!e) cerrados.push(k); } continue; }
+    if (a[i] < 0 && antes.some(k => D[k][0] >= 0)) continue;   // ya hay un fallo de verdad: se queda lo que marcó
     for (const k of antes) P[k] = null;
     P[ids[i]] = [a[i], Math.max(0, ...antes.map(k => D[k][1])) + 1, hoy, 0];
   }

@@ -16,8 +16,11 @@ export function crear(h){
   // M: dia, preguntas y parejas, lo de hoy · n: cuántas al día (1, quien no paga) · t: cuándo se pidió · cola: lo que falta por enviar
   const M=h.leer(),guarda=()=>h.guardar(M),dia=()=>Math.round(Date.parse(h.hoy()+'T00:00:00Z')/864e5);
   // Se pide una vez al día, al cambiar algo (ya) o pasados diez minutos, por si se ha hecho en otro dispositivo.
-  async function trae(ya){if(pidiendo){otra||=ya;return}if(DU||!ya&&!M.cola?.length&&M.dia===h.hoy()&&Date.now()-M.t<6e5)return;pidiendo=1;
+  function trae(ya){if(pidiendo){otra||=ya;return pidiendo}if(DU||!ya&&!M.cola?.length&&M.dia===h.hoy()&&Date.now()-M.t<6e5)return Promise.resolve();return pidiendo=pide()}
+  async function pide(){
     try{await cola.vacia();if(!M.cola?.length){const antes=JSON.stringify([M.preguntas,M.parejas]),r=await h.api('/duelo',M.dia?{}:{fallos:h.fallos()});if(!DU){Object.assign(M,r,{t:Date.now()});guarda();if(JSON.stringify([M.preguntas,M.parejas])!==antes)h.cambia()}}}catch(e){}pidiendo=null;if(otra){otra=null;return trae(true)}}
+  // Los fallos que cerró la semana pasada, para el resumen del lunes.
+  const semana=async()=>{await trae();return M.dia===h.hoy()&&M.cerrados||0};
   // Lo leído y lo respondido se guarda aquí y se envía; sin conexión, sale al volver.
   const cola=crearCola({ver:()=>M.cola||=[],guarda,envia:x=>h.api(...x),hecho:(x,r)=>{if(x[0]==='/duelo/demo')extras=r.extra}}),manda=(ruta,datos)=>cola.mete([ruta,datos]);
   function tarjeta(){if(M.dia!==h.hoy())return '';const pr=M.preguntas,L=pr.length?pr:M.parejas,n=L.length;if(!n)return '';
@@ -52,6 +55,6 @@ export function crear(h){
   document.addEventListener('keydown',e=>{if(!aqui()||!DU||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;const b=/^[1-4]$/.test(e.key)?app.querySelectorAll('#duOp .op:not([disabled])')[e.key-1]:e.key==='ArrowRight'?$('#duSi'):e.key==='ArrowLeft'?$('#duAn'):null;if(b){e.preventDefault();b.click()}});
   addEventListener('hashchange',()=>{if(DU&&(DU.fin||!aqui())){DU=null;document.body.classList.remove('tt-r');trae(true)}},true);   // antes que render(), para que la portada se mida sin la clase
   // render() puede repetirse con el duelo abierto: no se repinta.
-  return {trae,tarjeta,pendientes:()=>M.dia===h.hoy()?M.preguntas.length+M.parejas.length:0,gratis:()=>M.n===1,abrir:()=>{if(!DU||!$('.du'))pinta()},demo:(ids,a)=>{extras=null;return manda('/duelo/demo',{ids,a}).then(()=>({extra:extras,al:trae(true)}))},
+  return {trae,semana,tarjeta,pendientes:()=>M.dia===h.hoy()?M.preguntas.length+M.parejas.length:0,gratis:()=>M.n===1,abrir:()=>{if(!DU||!$('.du'))pinta()},demo:(ids,a)=>{extras=null;return manda('/duelo/demo',{ids,a}).then(()=>({extra:extras,al:trae(true)}))},
     // Las dos de más al acabar un test: se responden aquí mismo, sin cambiar de dirección. fin(cerrados, al): sigue el resultado; al: cuando ya se sabe lo que queda.
     extra:(L,fin)=>{DU={preg:L,leer:[],i:0,ya:null,v:{},paso:'preg',fin};pinta()}}}

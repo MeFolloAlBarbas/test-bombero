@@ -5,7 +5,7 @@ import { Fallo, quien, quienDemo } from './persona.js';
 import { acceso, darAcceso, impago, apuntaDemo, bcmAbierta } from './acceso.js';
 import { TEMAS, EXAMENES, DUELO, DUELO_GRATIS, CUANTAS, temaDe, reservada, CUANTAS_RAP, CUANTAS_DEMO, EXTRAS, elegir, corregir, puntua } from '../../test-reglas.js';
 import { TEMA, RAP, TEMA_BCM, TEMA_PSI, BIENVENIDA, BIENVENIDA_BCM, GANCHO } from './demo.js';
-import { duExtras, duAcaba, atenderDuelo } from './duelo.js';
+import { duExtras, apuntaCerrados, duAcaba, atenderDuelo } from './duelo.js';
 import { lunes } from './comunidad.js';
 import { sumaTest } from './nivel.js';
 import { enOpen } from './open.js';
@@ -200,6 +200,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       if (f.ok != null) return responder({ dia: f.fin, puntuan: f.puntuan, respondidas: f.ok + f.ko });   // ya llegó antes: no cuenta dos veces
       const ids = JSON.parse(f.ids), a = b.a;
       if (!Array.isArray(a) || a.length !== ids.length || !a.every(x => x === null || Number.isInteger(x) && x >= 0 && x < (EXAMENES[f.tipo.slice(0, 3)] || EXAMENES.madrid).opciones)) throw new Fallo(400, 'Datos no válidos.');
+      const bl = new Set(Array.isArray(b.bl) ? b.bl : []);   // las que ha visto y ha dejado en blanco: también son fallos por aclarar (Pedro, 2/1/2027). Las que no llegó a ver, no
       const [r, v] = await Promise.all([db.prepare("SELECT id, json_extract(j, '$.c') AS c FROM preguntas WHERE id IN (SELECT value FROM json_each(?1))").bind(f.ids).all(), vistas()]);
       const de = new Map(r.results.map(x => [x.id, x.c])), c = ids.map(id => de.get(id)), { ok, ko } = corregir(a, c), hoy = dias(fecha), nuevas = {}; let puntuan = 0;
       ids.forEach((id, i) => { if (a[i] === null) return; const bien = a[i] === c[i]; if (bien && puntua(v[id], hoy)) puntuan++; nuevas[id] = [bien ? 1 : 0, hoy, bien ? hoy : v[id]?.[2] || 0]; }); let du = {};
@@ -207,7 +208,7 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
       // Para los porcentajes cuenta solo la primera vez que cada uno responde cada pregunta. Sin saber quién.
       const primeras = ids.flatMap((id, i) => a[i] === null || v[id] ? [] : [[id, a[i]]]);
       if (g && primeras.length) await db.prepare("INSERT INTO test_conteo (id, o0, o1, o2, o3) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') = 0, json_extract(value, '$[1]') = 1, json_extract(value, '$[1]') = 2, json_extract(value, '$[1]') = 3 FROM json_each(?1) WHERE 1 ON CONFLICT (id) DO UPDATE SET o0 = o0 + excluded.o0, o1 = o1 + excluded.o1, o2 = o2 + excluded.o2, o3 = o3 + excluded.o3").bind(JSON.stringify(primeras)).run();
-      if (g) [, du] = await Promise.all([db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run(), f.tipo.startsWith('psi-') ? {} : duAcaba(db, y, f.tipo.startsWith('bcm-') ? 'bcm' : 'madrid', fecha, (await porTemaDe(env, fecha, ahora)).ap, ids, a, c)]);   // el psicotécnico no tiene temario que leer
+      if (g) [, du] = await Promise.all([db.prepare('INSERT INTO test_vistas (pid, j) VALUES (?1, ?2) ON CONFLICT (pid) DO UPDATE SET j = json_patch(test_vistas.j, excluded.j)').bind(y.pid, JSON.stringify(nuevas)).run(), f.tipo.startsWith('psi-') ? {} : duAcaba(db, y, f.tipo.startsWith('bcm-') ? 'bcm' : 'madrid', fecha, (await porTemaDe(env, fecha, ahora)).ap, ids, a.map((x, i) => x ?? (bl.has(i) ? -1 : null)), c)]);   // el psicotécnico no tiene temario que leer
       return responder({ dia: fecha, puntuan, respondidas: ok + ko, ...du, ...(g && f.tipo.startsWith('bcm-') && { x: await sumaTest(db, y.pid, fecha, f.id, puntuan, ok + ko) }) });
     }
     // Rápidas: primero las nuevas, después las falladas y al final las acertadas; con peor («Lo que peor llevas»), las falladas delante. Las guardadas para Hoy son del desempate hasta que se juega su semana.
@@ -235,6 +236,8 @@ export async function atenderTest(req, env, { fecha, ahora, responder }) {
     if (ruta === '/rapidas/vistas') {
       const v = b.v && typeof b.v === 'object' && !Array.isArray(b.v) ? Object.entries(b.v) : [];
       if (!v.length || v.length > 500 || !v.every(([id, x]) => /^\d{1,6}$/.test(id) && (x === 0 || x === 1))) throw new Fallo(400, 'Datos no válidos.');
+      const bien = JSON.stringify(v.filter(x => x[1]).map(x => x[0])), ce = await db.prepare("SELECT COUNT(*) AS n FROM rap_vistas, json_each(rap_vistas.j) e WHERE pid = ?1 AND e.value = 0 AND e.key IN (SELECT value FROM json_each(?2))").bind(y.pid, bien).first();   // las que tenía falladas
+      await apuntaCerrados(db, y.pid, 'madrid', fecha, ce.n);
       await db.prepare("INSERT INTO rap_vistas (pid, j, dia, n) VALUES (?1, ?2, ?3, 0) ON CONFLICT (pid) DO UPDATE SET j = json_patch(rap_vistas.j, excluded.j)").bind(y.pid, JSON.stringify(Object.fromEntries(v)), fecha).run();
       return responder({ ok: true });
     }
