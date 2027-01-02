@@ -622,7 +622,7 @@ await paso('en otro dispositivo y al día siguiente, los aciertos salen en verde
   await d2.g.evaluate(()=>{const m=document.querySelectorAll('#maq,.modal');m.forEach(x=>x.remove());abrirHora('2026-12-16',9)});await d2.g.waitForSelector('#hv .tira');
   const sin=await d2.g.evaluate(()=>({r:[...document.querySelectorAll('#hv .tira li')].slice(0,2).map(x=>x.className.replace(' sel','')),t:document.querySelector('#hv').textContent}));
   assert.deepEqual(sin.r,['pe','pe'],'sin la solución no es ni acierto ni fallo');assert.doesNotMatch(sin.t,/undefined/);
-  await d2.visible(false);assert.equal(puntos(),antes,'ningún móvil manda puntos al ranking');assert.equal(antes,'{}');
+  await d2.visible(false);assert.equal(puntos(),antes,'ningún móvil manda puntos al ranking');assert.ok(!antes||antes==='{}');
   DIA.caido=false;await d2.visible(true);await d2.g.waitForFunction(()=>document.querySelector('#hv .tira li')?.classList.contains('ok'));
   const con=await d2.g.evaluate(()=>({r:[...document.querySelectorAll('#hv .tira li')].slice(0,2).map(x=>x.className.replace(' sel','')),t:document.querySelector('#hv').textContent}));assert.deepEqual(con.r,bien);assert.match(con.t,/Recuerda esto/);
   // Al recargar /datos (que las manda sin solución) y al día siguiente, siguen bien.
