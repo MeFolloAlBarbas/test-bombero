@@ -233,7 +233,7 @@ test('servidor, el duelo: los fallos de una tanda se leen, se preguntan al día 
   const S=M+8*DIA,s=await e(S),antes=Object.keys(D()).length;assert.equal(s.extra.length,2);assert.equal(s.preguntas.length,10);for(const x of s.extra){assert.ok(!ids(s).includes(x.q.id));assert.ok(x.k in D());assert.equal(typeof x.q.c,'number')}
   sq.prepare("UPDATE test_duelo SET j=json_set(j,'$.\"'||?||'\"[1]',99) WHERE pid='p2' AND opo='madrid'").run(String(u.k));const s2=await e(S),z=s2.extra[0];assert.equal(z.k,u.k,'el más repetido, primero');assert.equal(z.ult,1);
   await pide(2,'/duelo/responde',{k:z.k,id:z.q.id,o:z.q.c,extra:true},S);assert.ok(!(z.k in D()));assert.equal(Object.keys(D()).length,antes-1);assert.equal((await pide(2,'/duelo',{},S)).cerrados,0);assert.equal((await pide(2,'/duelo',{},S+7*DIA)).cerrados,1,'en el resumen del lunes siguiente');
-  const w=await e(S),a=w.preguntas.map(()=>null);sq.exec('DELETE FROM apartados');const [i,j]=w.preguntas.map((q,i)=>i).filter(i=>!(w.preguntas[i].id in D()));await pide(2,'/acabar',{id:w.id,a,bl:[i]},S);assert.equal(D()[w.preguntas[i].id][0],-1,'vista y en blanco: entra');assert.ok(!(w.preguntas[j].id in D()),'sin ver, no');
+  const w=await e(S,20),a=w.preguntas.map(()=>null);const [i,j]=w.preguntas.map((q,i)=>i).filter(i=>!(w.preguntas[i].id in D())&&!G.flat().includes(w.preguntas[i].id));await pide(2,'/acabar',{id:w.id,a,bl:[i]},S);assert.equal(D()[w.preguntas[i].id][0],-1,'vista y en blanco: entra');assert.ok(!(w.preguntas[j].id in D()),'sin ver, no');
   assert.equal((await pide(2,'/empezar',{tipo:'sim'},S)).extra,undefined,'el simulacro no lleva');
 });
 test('servidor, el duelo de quien no paga: uno al día, con los fallos de Hoy y los de la demo',async()=>{
