@@ -60,10 +60,13 @@ test('reparto de carga: gana el más reciente aunque otros ajustes remotos ganen
 
 test('quién gana una tarjeta: como Anki, el cambio más reciente; lo estudiado no baja',()=>{
   const {gana}=globalThis.Gana,est={phase:'review',lastAnsweredAt:1e6,totalResponses:5,updatedAt:10};
-  // Solo cambió el otro dispositivo: gana lo suyo, también si vuelve atrás («Volver a como estaba», deshacer).
+  // Solo cambió el otro dispositivo: gana lo suyo. Más antiguo, solo si lo deshizo (2/1/2027): si no lo dice, es que no conocía la respuesta de aquí.
   assert.equal(gana(est,{...est,nominalInterval:9},{cambiada:false}),true);
-  assert.equal(gana(est,{phase:'learning',lastAnsweredAt:5e5,totalResponses:4},{cambiada:false}),true);
-  assert.equal(gana(est,{phase:'new'},{cambiada:false}),true,'deshacer la primera respuesta deja la tarjeta nueva');
+  assert.equal(gana(est,{phase:'learning',lastAnsweredAt:5e5,totalResponses:4},{cambiada:false}),false);
+  assert.equal(gana(est,{phase:'learning',lastAnsweredAt:5e5,totalResponses:4,deshechaEn:1e6}),true,'deshecha allí');
+  assert.equal(gana({phase:'learning',lastAnsweredAt:5e5,deshechaEn:1e6},est),false,'deshecha aquí: no vuelve');
+  assert.equal(gana(est,{phase:'learning',lastAnsweredAt:5e5,totalResponses:4},{manda:true}),true,'«Bajar lo de la nube»');
+  assert.equal(gana(est,{phase:'new',deshechaEn:1e6},{cambiada:false}),true,'deshacer la primera respuesta deja la tarjeta nueva');
   // Cambiaron los dos: gana la respuesta más reciente y, si es la misma, la última modificación.
   assert.equal(gana(est,{...est,lastAnsweredAt:2e6,totalResponses:6}),true);
   assert.equal(gana({...est,lastAnsweredAt:3e6},{...est,lastAnsweredAt:2e6,totalResponses:6}),false);
@@ -76,12 +79,11 @@ test('quién gana una tarjeta: como Anki, el cambio más reciente; lo estudiado 
   // Lo estudiado es un orden total: de dos versiones con la misma respuesta, solo una gana (si no, se reenviarían para siempre).
   const A={phase:'new',totalResponses:5,lastAnsweredAt:1e6},B={phase:'learning',totalResponses:3,lastAnsweredAt:1e6};
   assert.notEqual(gana(A,B,{cambiada:false}),gana(B,A,{cambiada:false}));
-  // Deshacer en el otro mientras aquí hay un cambio sin enviar (p. ej. el reparto): si la respuesta de aquí ya se había sincronizado,
-  // gana lo más reciente (deshacer); si no se había enviado, aquí hay una respuesta que el otro no conoce y se queda.
+  // Deshacer en el otro mientras aquí hay un cambio sin enviar (p. ej. el reparto): gana deshacer, salvo que aquí haya una respuesta posterior a lo deshecho.
   const aqui={...est,dueDay:'2026-12-30',updatedAt:50};
-  assert.equal(gana(aqui,{phase:'new',updatedAt:60},{sincronizada:2e6}),true,'deshacer la primera respuesta');
-  assert.equal(gana(aqui,{...est,lastAnsweredAt:5e5,updatedAt:60},{sincronizada:2e6}),true,'«Volver a como estaba»');
-  assert.equal(gana(aqui,{...est,lastAnsweredAt:5e5,updatedAt:60},{sincronizada:5e5}),false,'la respuesta de aquí aún no había salido');
+  assert.equal(gana(aqui,{phase:'new',updatedAt:1,deshechaEn:1e6}),true,'deshacer la primera respuesta');
+  assert.equal(gana(aqui,{...est,lastAnsweredAt:5e5,updatedAt:60,deshechaEn:2e6}),true,'«Volver a como estaba»');
+  assert.equal(gana(aqui,{...est,lastAnsweredAt:5e5,updatedAt:60,deshechaEn:7e5}),false,'la respuesta de aquí es posterior a lo deshecho');
 });
 
 test('se respondió en los dos dispositivos: el historial reciente guarda las dos respuestas',()=>{

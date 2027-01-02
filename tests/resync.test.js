@@ -132,7 +132,7 @@ test('tras recoger los envíos en la foto, un dispositivo atrasado se pone al d�
 test('deshacer en otro dispositivo gana aunque aquí haya una fecha recolocada sin enviar (18/12)',async t=>{const {srv,A}=await conFotoAntigua(t);
   await A.estudia('a',T+3*864e5,6);await A.envia();A.sync.pause();await recoloca(A,'a','2026-12-28');
   const a=await getOne(A.db,'cards','a');await putOne(A.db,'cards',{...a,updatedAt:Date.now()-1000});await A.carga();
-  await manda(srv,{p:'review',ni:5,la:(T+864e5).toString(36),h:'g0'});await A.sync.start();await espera();
+  await manda(srv,{p:'review',ni:5,la:(T+864e5).toString(36),dh:(T+3*864e5).toString(36),h:'g0'});await A.sync.start();await espera();
   assert.equal(A.tarjeta('a').nominalInterval,5,'vuelve a como estaba: la respuesta de aquí ya se había enviado');});
 test('con la misma respuesta gana el cambio hecho más tarde, no el enviado más tarde (como el «mod» de Anki)',async t=>{const {srv,A}=await conFotoAntigua(t);A.sync.pause();
   await recoloca(A,'a','2026-12-28');const a=await getOne(A.db,'cards','a'),la=a.lastAnsweredAt.toString(36);await putOne(A.db,'cards',{...a,updatedAt:Date.now()});await A.carga();

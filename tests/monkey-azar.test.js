@@ -21,7 +21,7 @@ globalThis.fetch=async u=>{u=String(u);if(u.includes('/jwk/'))return Response.js
 
 const INICIO=Date.UTC(2027,0,4,10);
 /** Juega los pasos y devuelve cómo acaba cada dispositivo. Paso: {q: qué, d: dispositivo, c: tarjeta, …, t: ms que pasan antes}. */
-async function juega(pasos,sinDeshacer=0){
+async function juega(pasos){
   const reloj=Date.now,avisa=console.warn;let ahora=INICIO;Date.now=()=>ahora;console.warn=()=>{};
   const {sq,DB}=d1(),D={},respuestas=[],cierra=[];
   const nube=d=>async(ruta,datos)=>{if(d.red==='no')throw new Error('sin red');
@@ -35,14 +35,15 @@ async function juega(pasos,sinDeshacer=0){
       for(const c of CARTAS)await putOne(d.db,'cards',{id:c,deckId:'d',noteId:'n',generation:'g',phase:'new'});await d.carga();await abre(d);}
     for(const p of pasos){ahora+=p.t;const d=D[p.d];d.red=p.red||'si';
       if(p.q==='responde'){const antes=await getOne(d.db,'cards',p.c),op='o'+respuestas.length;
-        await saveAnswerAtomic(d.db,{cardId:p.c,grade:p.nota,answeredAt:ahora,config:{maxInterval:16},deviceId:d.id,operationId:op});const r={c:p.c,t:ahora,nota:p.nota};respuestas.push(r);if(respuestas.length>sinDeshacer)d.hechas.push({antes,r});await d.carga();}
+        await saveAnswerAtomic(d.db,{cardId:p.c,grade:p.nota,answeredAt:ahora,config:{maxInterval:16},deviceId:d.id,operationId:op});const r={c:p.c,t:ahora,nota:p.nota};respuestas.push(r);d.hechas.push({antes,r});await d.carga();}
       else if(p.q==='deshace'){const u=d.hechas.pop();if(!u)continue;const hay=await getOne(d.db,'cards',u.antes.id);   // como deshacer() de monkey/sesion.js
-        if(hay.lastAnsweredAt>u.r.t)continue;await putOne(d.db,'cards',u.antes);u.r.deshecha=true;await d.carga();}
+        if(hay.lastAnsweredAt>u.r.t)continue;await putOne(d.db,'cards',{...u.antes,deshechaEn:Math.max(hay.deshechaEn||0,hay.lastAnsweredAt||0,u.r.t)});u.r.deshecha=true;await d.carga();}
       else if(p.q==='recoloca'){const c=await getOne(d.db,'cards',p.c);if(c.phase==='new')continue;await cambiarFila(d.db,'cards',c,{dueDay:localDayKey(ahora+p.dias*DAY_MS),updatedAt:ahora});await d.carga();}
-      else if(p.q==='falta'){if(d.red==='si')await trae(d);d.cache.cards=d.cache.cards.filter(c=>c.id!==p.c);await d.sync.flushNow();await d.carga();}   // mientras se reimporta su mazo
-      else if(p.q==='envia'){if(d.red==='si'&&!p.sinMirar)await trae(d);await d.sync.flushNow();}
+      else if(p.q==='falta'){d.cache.cards=d.cache.cards.filter(c=>c.id!==p.c);await d.sync.flushNow();await d.carga();}   // mientras se reimporta su mazo
+      else if(p.q==='envia')await d.sync.flushNow();
       else if(p.q==='trae')await trae(d);
       else if(p.q==='ahora')await d.sync.resync().catch(()=>{});
+      else if(p.q==='subir'||p.q==='bajar')await d.sync.completa(p.q).catch(()=>{});
       else if(p.q==='recarga')await abre(d);}
     for(const id of DISP)D[id].red='si';
     for(let i=0;i<4;i++)for(const id of DISP){ahora+=1000;await trae(D[id]);await D[id].sync.flushNow();}   // todos con red y un par de vueltas
@@ -52,30 +53,28 @@ async function juega(pasos,sinDeshacer=0){
 
 // Lo que se compara entre dispositivos: todo lo que viaja menos la lista de las 10 últimas y la hora del cambio.
 const estado=c=>{const {h,ut,...s}=cardState(c);return s;};
-async function comprueba(pasos,{todosIgual=false,sinDeshacer=0}={}){const {respuestas,fin}=await juega(pasos,sinDeshacer);
+async function comprueba(pasos,{todosIgual=false}={}){const {respuestas,fin}=await juega(pasos);
   for(const c of CARTAS){const A=fin.A[c],suyas=respuestas.filter(r=>r.c===c),valen=suyas.filter(r=>!r.deshecha);
     for(const id of DISP.slice(1))assert.deepEqual(estado(fin[id][c]),estado(A),`«${c}» no es igual en A y en ${id}`);
     if(todosIgual)continue;const la=A.lastAnsweredAt||0;
     assert.equal(la,valen.at(-1)?.t||0,`«${c}» no se queda con la última respuesta`);}}
 
-// Los casos al azar evitan lo que ya se sabe que falla (abajo, en «pendiente»): enviar sin mirar antes, que se corte la red al volver la respuesta
-// y deshacer la primera respuesta de una tarjeta. Al arreglar uno, se quita su «todo» y se abre aquí.
-const TIEMPOS=[1000,6e4,36e5,DAY_MS,3*DAY_MS];
-const inventa=(quitar,tiempos)=>g=>Array.from({length:8+g.n(18)},()=>{const q=g.de(['responde','responde','responde','envia','envia','trae','trae','recoloca','falta','ahora','recarga','deshace','deshace'].filter(q=>!quitar.includes(q)));
-  return {q,d:g.de(DISP),t:g.de(tiempos),...(['responde','recoloca','falta'].includes(q)?{c:g.de(CARTAS)}:{}),...(q==='responde'?{nota:g.de(['again','hard','good','good'])}:{}),...(q==='recoloca'?{dias:g.n(9)}:{}),
-    ...(['envia','trae','falta','ahora','recarga'].includes(q)&&g.r()<.25?{red:'no'}:{})};});
-test('sincronizar al azar: todos acaban igual y con la última respuesta',()=>alAzar(60,inventa(['deshace'],TIEMPOS),p=>comprueba(p)));
-// Aquí solo se pide que acaben iguales: si dos responden la misma y uno deshace, manda lo último que se hizo y puede irse también la del otro (gana.js).
-const H=36e5,M=6e4,YA=[...CARTAS.map(c=>({q:'responde',d:'A',t:M,c,nota:'good'})),{q:'envia',d:'A',t:1000},{q:'trae',d:'B',t:1000},{q:'trae',d:'C',t:1000}];   // todas estudiadas y en los tres
-test('sincronizar al azar, deshaciendo: todos acaban igual',()=>alAzar(60,inventa([],TIEMPOS),p=>comprueba([...YA,...p],{todosIgual:true,sinDeshacer:CARTAS.length})));
+const H=36e5,M=6e4,TIEMPOS=[1000,M,H,DAY_MS,3*DAY_MS];
+const inventa=(mas=[])=>g=>Array.from({length:8+g.n(18)},()=>{const q=g.de(['responde','responde','responde','envia','envia','trae','trae','recoloca','falta','ahora','recarga',...mas]);
+  return {q,d:g.de(DISP),t:g.de(TIEMPOS),...(['responde','recoloca','falta'].includes(q)?{c:g.de(CARTAS)}:{}),...(q==='responde'?{nota:g.de(['again','hard','good','good'])}:{}),...(q==='recoloca'?{dias:g.n(9)}:{}),
+    ...(['envia','trae','falta','ahora','recarga'].includes(q)&&g.r()<.25?{red:g.de(['no','corte'])}:{})};});
+test('sincronizar al azar: todos acaban igual y con la última respuesta',()=>alAzar(60,inventa(),p=>comprueba(p)));
+// Aquí solo se pide que acaben iguales: si dos responden la misma y uno deshace, puede irse también la del otro si era anterior (gana.js).
+test('sincronizar al azar, deshaciendo: todos acaban igual',()=>alAzar(60,inventa(['deshace','deshace']),p=>comprueba(p,{todosIgual:true})));
+test('sincronizar al azar, con «Subir» y «Bajar» a mano: todos acaban igual',()=>alAzar(60,inventa(['deshace','subir','bajar']),p=>comprueba(p,{todosIgual:true})));
 
-// Fallos encontrados por estas pruebas el 2/1/2027, ya reducidos. Con «todo» se ven en el resultado sin parar la publicación.
-const pendiente=(nombre,pasos,op)=>test('pendiente: '+nombre,{todo:true},()=>comprueba(pasos,op));
-pendiente('C envía sin mirar antes una respuesta más antigua y borra la más reciente de B',[{q:'responde',d:'C',t:H,c:'a',nota:'good'},{q:'responde',d:'B',t:M,c:'a',nota:'good'},{q:'envia',d:'B',t:1000},{q:'envia',d:'C',t:1000,sinMirar:true}]);
-pendiente('deshacer la primera respuesta no llega a B si tarda más de 2 días en abrirse',[{q:'responde',d:'A',t:H,c:'b',nota:'hard'},{q:'envia',d:'A',t:1000},{q:'trae',d:'B',t:1000},{q:'deshace',d:'A',t:M},{q:'envia',d:'A',t:1000},{q:'recarga',d:'A',t:3*DAY_MS}],{todosIgual:true});
-pendiente('deshacer la primera respuesta no llega a los demás si la red se cortó justo al enviarla',[{q:'responde',d:'A',t:H,c:'b',nota:'hard'},{q:'envia',d:'A',t:1000,red:'corte'},{q:'deshace',d:'A',t:1000}],{todosIgual:true});
-pendiente('C deshace su primera respuesta tras recibir otra de A: a C le sale nueva y a los demás no',[{q:'responde',d:'A',t:1000,c:'a',nota:'good'},{q:'responde',d:'C',t:M,c:'a',nota:'again'},{q:'envia',d:'A',t:M},{q:'recarga',d:'C',t:6e5},{q:'deshace',d:'C',t:M}],{todosIgual:true});
-pendiente('una fecha recolocada no llega a todos si la red se corta al enviarla',[{q:'responde',d:'C',t:6e5,c:'a',nota:'good'},{q:'responde',d:'B',t:H,c:'a',nota:'good'},{q:'envia',d:'C',t:6e5},{q:'trae',d:'A',t:6e5},{q:'recoloca',d:'A',t:H,c:'a',dias:8},{q:'ahora',d:'B',t:1000},{q:'envia',d:'A',t:1000,red:'corte'}]);
+// Fallos que encontraron estas pruebas el 2/1/2027, reducidos.
+const caso=(nombre,pasos,op)=>test(nombre,()=>comprueba(pasos,op));
+caso('enviar una respuesta más antigua sin mirar antes la nube no borra la más reciente de otro',[{q:'responde',d:'C',t:H,c:'a',nota:'good'},{q:'responde',d:'B',t:M,c:'a',nota:'good'},{q:'envia',d:'B',t:1000},{q:'envia',d:'C',t:1000}]);
+caso('deshacer la primera respuesta llega a quien tarda más de 2 días en abrirse',[{q:'responde',d:'A',t:H,c:'b',nota:'hard'},{q:'envia',d:'A',t:1000},{q:'trae',d:'B',t:1000},{q:'deshace',d:'A',t:M},{q:'envia',d:'A',t:1000},{q:'recarga',d:'A',t:3*DAY_MS}],{todosIgual:true});
+caso('deshacer la primera respuesta llega aunque la red se cortara al enviarla',[{q:'responde',d:'A',t:H,c:'b',nota:'hard'},{q:'envia',d:'A',t:1000,red:'corte'},{q:'deshace',d:'A',t:1000}],{todosIgual:true});
+caso('deshacer la primera respuesta tras recibir otra de otro dispositivo: todos igual',[{q:'responde',d:'A',t:1000,c:'a',nota:'good'},{q:'responde',d:'C',t:M,c:'a',nota:'again'},{q:'envia',d:'A',t:M},{q:'recarga',d:'C',t:6e5},{q:'deshace',d:'C',t:M}],{todosIgual:true});
+caso('una fecha recolocada no devuelve una respuesta más antigua aunque se corte la red',[{q:'responde',d:'C',t:6e5,c:'a',nota:'good'},{q:'responde',d:'B',t:H,c:'a',nota:'good'},{q:'envia',d:'C',t:6e5},{q:'trae',d:'A',t:6e5},{q:'recoloca',d:'A',t:H,c:'a',dias:8},{q:'ahora',d:'B',t:1000},{q:'envia',d:'A',t:1000,red:'corte'}]);
 
 test('intervalos al azar: fechas en días de estudio, sin pasar del tope y «Otra vez» < «Difícil» < «Bien»',()=>alAzar(400,g=>{
   const week=Object.fromEntries([0,1,2,3,4,5,6].map(d=>[d,g.r()<.25?0:1]));week[g.n(7)]=1;const config={week,maxInterval:g.de([2,5,16,30,60]),dueLoad:g.r()<.5?null:{[localDayKey(INICIO+g.n(9)*DAY_MS)]:g.n(300)}};

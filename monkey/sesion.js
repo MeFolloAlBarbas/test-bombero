@@ -304,10 +304,11 @@ export function crearSesion({ cache, base, reglas }) {
   // u: lo que devolvió responder(). Vuelve la tarjeta como estaba (con el texto vigente), su tarea y el resumen del día; devuelve la tarjeta.
   // Si después se contestó en otro dispositivo, no toca nada y devuelve null: se perdería esa respuesta.
   async function deshacer(u) {
-    const db = base(), carta = reglas.vigente(u.card), tx = db.transaction(['cards', 'reviews', 'daily', 'tasks', 'operations'], 'readwrite'), os = n => tx.objectStore(n);
+    const db = base(), carta = { ...reglas.vigente(u.card) }, tx = db.transaction(['cards', 'reviews', 'daily', 'tasks', 'operations'], 'readwrite'), os = n => tx.objectStore(n);
     const fin = new Promise((si, no) => { tx.oncomplete = () => si(); tx.onerror = tx.onabort = () => no(tx.error || new Error('No se ha podido deshacer')); });
     const hay = await new Promise((si, no) => { const q = os('cards').get(carta.id); q.onsuccess = () => si(q.result); q.onerror = () => no(q.error); });
     if (hay?.lastAnsweredAt > u.respondidaEn) { await fin; return null; }
+    carta.deshechaEn = Math.max(...[hay?.deshechaEn, hay?.lastAnsweredAt, u.respondidaEn].map(x => Number(x) || 0));   // hasta qué respuesta se ha deshecho: así los demás dispositivos también la quitan (gana.js)
     os('cards').put(carta); os('reviews').delete(u.opId); os('operations').delete(u.opId);
     if (u.waitingId !== u.task.id) os('tasks').delete(u.waitingId);
     os('tasks').put(u.task);

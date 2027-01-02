@@ -70,7 +70,7 @@ test('deshacer devuelve la tarjeta, su tarea, el resumen del día y quita el rep
   assert.equal((await tareas()).length, 3, 'la que vuelve dentro de un rato');
   const vuelta = await s.deshacer(r.deshacer);
   assert.equal(vuelta.id, c.id);
-  assert.deepEqual(await carta(c.id), antes.carta);
+  assert.deepEqual(await carta(c.id), { ...antes.carta, deshechaEn: r.guardado.card.lastAnsweredAt }, 'como estaba, y con hasta dónde se ha deshecho');
   assert.deepEqual(await tareas(), antes.tareas);
   assert.deepEqual(await st.getAll(db, 'daily'), antes.dia);
   assert.equal(cache.reviews.length, 0);

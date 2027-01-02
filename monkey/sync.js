@@ -24,7 +24,7 @@ import {getAll,getOne,putOne,softDeleteMany,undoDeleteMany} from './storage.js?v
 import {localDayKey} from './core.js?v=1';
 import {} from './gana.js?v=1';   // deja globalThis.Gana (también es un script normal para la mudanza)
 import {planTrasSincronizar} from './plan.js?v=1';
-const {gana}=globalThis.Gana;
+const {gana,sabeMas}=globalThis.Gana;
 
 // Nombres cortos para que cada tarjeta ocupe poco (~150–250 bytes estudiada; las nuevas sin tocar no se suben).
 const SHORT={movedDeckId:'mv',phase:'p',stepIndex:'si',nominalInterval:'ni',frozenInterval:'fi',dueAt:'da',dueDay:'dd',dueKind:'dk',dueGap:'dg',suspended:'su',introducedDay:'iy',introducedAt:'ia',
@@ -121,10 +121,9 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // Si algo falla (sin conexión, reglas aún no publicadas…), se reintenta solo: 20 s, 1 min, 3 min, 10 min.
   function retryLater(){if(stopped||retry)return;const ms=[20_000,60_000,180_000,600_000][Math.min(fails++,3)];retry=setTimeout(()=>{retry=null;start().catch(()=>{});},ms);}
   const db=()=>getDb();
-  async function loadMeta(){meta=(await getOne(db(),'settings','syncMeta'))?.value||{lastT:0,seen:[],h:{},m:{}};meta.h=meta.h||{};meta.m=meta.m||{};meta.la=meta.la||{};meta.seen=meta.seen||[];return meta;}
-  // Lo último que se ha intercambiado de cada cosa: su huella (h) y, de las tarjetas, su última respuesta (la), para saber si una
-  // respuesta de aquí ya la conocen los demás (gana.js: si otro deshace, no se le devuelve lo deshecho).
-  function sincronizado(k,st){meta.h[k]=hash(JSON.stringify(st));if(k.startsWith('c:')){if(st?.la)meta.la[k]=st.la;else delete meta.la[k];}}
+  async function loadMeta(){meta=(await getOne(db(),'settings','syncMeta'))?.value||{lastT:0,seen:[],h:{},m:{}};meta.h=meta.h||{};meta.m=meta.m||{};delete meta.la;meta.seen=meta.seen||[];return meta;}
+  // La huella (h) de lo último que se ha intercambiado de cada cosa.
+  function sincronizado(k,st){meta.h[k]=hash(JSON.stringify(st));}
   const saveMeta=()=>putOne(db(),'settings',{key:'syncMeta',value:meta});
 
   // Sin bloqueo entre dispositivos (19/12, como Anki): se puede estudiar en dos a la vez; al juntar, gana la respuesta más reciente y lo
@@ -188,21 +187,24 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
     timer=setTimeout(()=>flush(true,true),ms??Math.max(5_000,THROTTLE_MS-(Date.now()-lastFlush)));}
 
   // Aplicar estados remotos con la regla de «gana lo más reciente».
-  async function applyEntries(entries){const cache=getCache(),current=localStates(),cardsById=new Map(cache.cards.map(c=>[c.id,c]));
+  async function applyEntries(entries,manda=false){const cache=getCache(),current=localStates(),cardsById=new Map(cache.cards.map(c=>[c.id,c]));
     const putCards=[],putDecks=[],putNotes=[],del=[],undel=[],files={},historial={},reenviarClaves=[],pending=(await getOne(db(),'settings','syncPending'))?.value||{};let settings=null,daily={},touched=new Set(),reenviar=false;const applied={},d=db();
     for(const [k,r] of Object.entries(entries)){const localChanged=current[k]&&hash(JSON.stringify(current[k]))!==meta.h[k];const [type,...rest]=k.split(':'),id=rest.join(':');
       // Mazos y notas, como en Anki: si los dos lo han cambiado, gana el cambio hecho más tarde. Si es el de aquí, se vuelve a enviar.
       // Como en Anki, borrar gana a editar: un borrado que llega se aplica y uno de aquí se queda.
       const masReciente=local=>{const borraAlli=!!r.s?.deletedAt,borraAqui=!!local?.deletedAt;if(borraAlli&&!borraAqui)return false;
         if(!localChanged||!((borraAqui&&!borraAlli)||(Number(local?.updatedAt)||0)>(Number(r.s?.updatedAt)||r.m||0)))return false;meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;return true;};
-      if(type==='c'){const local=cardsById.get(id);if((r.m||0)<(meta.m[k]||0))continue;   // aquí ya llegó algo más nuevo
+      if(type==='c'){const local=cardsById.get(id),antigua=(r.m||0)<(meta.m[k]||0);
+        // Enviada antes que lo último de aquí: no hace falta, salvo que traiga una respuesta que aquí no se conocía (2/1: se envió sin mirar
+        // antes la nube). Entonces se toma y se vuelve a enviar, para que también quede en la nube.
+        if(antigua&&!(local&&r.s&&sabeMas(local,applyCardState(local,r.s,id))>0))continue;if(antigua)reenviarClaves.push(k);
         // Vacía, de una versión anterior: puede ser una tarjeta que allí faltaba, no un reinicio. No borra lo estudiado: lo de aquí se reenvía.
         if(local?.lastAnsweredAt&&!Object.keys(r.s||{}).length){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;continue;}
         const next=applyCardState(local,r.s,id);
         if(!next){if(!pending[id]||(pending[id].m||0)<=(r.m||0))pending[id]=r;continue;}
         // Gana lo de aquí: se vuelve a enviar con una marca mayor para que los demás dispositivos queden igual (18/12).
         if(!r.s.ut)next.updatedAt=r.m;   // de versiones anteriores, sin su hora de cambio: la del envío
-        if(local&&!gana(local,next,{cambiada:!!localChanged,sincronizada:parseInt(meta.la[k]||'0',36)})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;continue;}
+        if(local&&!gana(local,next,{cambiada:!!localChanged,manda})){meta.m[k]=Math.max(meta.m[k]||0,r.m||0);delete meta.h[k];reenviar=true;continue;}
         if(localChanged)next.recentHistory=mergeRecentHistories(local?.recentHistory,next.recentHistory);   // se respondió en los dos: el historial guarda las dos
         next.conflict=false;if(local&&!!local.deletedAt!==!!r.s.del)(r.s.del?del:undel).push({entityType:'card',id});putCards.push(next);touched.add(id);}
       else if(type==='d'){const local=cache.decks.find(d=>d.id===id);if(!remoteWins({localChanged,remote:r,storedM:meta.m[k]}))continue;if(masReciente(local))continue;if(local&&!!local.deletedAt!==!!r.s.deletedAt)(r.s.deletedAt?del:undel).push({entityType:'deck',id});const nd={...(local||{}),...r.s,id,localContentOverride:true,revision:(local?.revision||0)+1};if('extOn' in r.s)nd.extOn=!!r.s.extOn;
@@ -217,7 +219,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
       else if(type==='k'){}   // recuentos por dispositivo de versiones antiguas: ya no se usan (Google Drive trae el mazo)
       else if(type==='y'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)daily[`${day}|${dev}`]=r.s;}
       else if(type==='r'){const day=rest[0],dev=rest.slice(1).join(':');if(dev!==deviceId)historial[`${day}|${dev}`]=r.s;}
-      applied[k]=r;meta.m[k]=r.m||0;}
+      applied[k]=r;meta.m[k]=Math.max(meta.m[k]||0,r.m||0);}
     if(del.length)await softDeleteMany(d,del,deviceId);if(undel.length)await undoDeleteMany(d,undel,deviceId);
     if(putCards.length||putDecks.length||putNotes.length){const tx=d.transaction(['cards','decks','notes'],'readwrite');for(const c of putCards)tx.objectStore('cards').put(c);for(const x of putDecks)tx.objectStore('decks').put(x);for(const n of putNotes)tx.objectStore('notes').put(n);await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});}
     if(settings){const cur=(await getOne(d,'settings','config'))?.value||{};await putOne(d,'settings',{key:'config',value:{...cur,...Object.fromEntries(SETTINGS_KEYS.filter(k=>!KEEP_IF_MISSING.has(k)||settings[k]!=null).map(k=>[k,settings[k]??null])),week:settings.week||cur.week}});}
@@ -230,7 +232,7 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // Tras aplicar y recargar, lo que hay ahora aquí cuenta como ya sincronizado (evita devolver el mismo cambio en bucle).
   // 18/12 (Pedro, tras la mudanza): si un mazo se instaló mientras llegaban los envíos, sus tarjetas podían quedarse con el estado de la
   // foto (más viejo) y lo más nuevo, guardado aparte como pendiente, no se aplicaba nunca. Tras cada aplicación se repasan los pendientes.
-  async function applyAndReload(entries,repasar=true){const r=await applyEntries(entries);if(r.cards||r.decks||r.notes||r.settings||r.files)await onRemote(r);const now=localStates();
+  async function applyAndReload(entries,repasar=true,manda=false){const r=await applyEntries(entries,manda);if(r.cards||r.decks||r.notes||r.settings||r.files)await onRemote(r);const now=localStates();
     for(const [k,v] of Object.entries(r.applied))sincronizado(k,now[k]??v.s);for(const k of r.reenviarClaves||[])delete meta.h[k];if(r.reenviarClaves?.length)schedule(1000);await saveMeta();if(repasar)await applyPending();return r;}
 
   // Estados que llegaron para tarjetas que este dispositivo aún no tenía (p. ej., antes de importar el mazo): se aplican al importarlo.
@@ -326,13 +328,18 @@ export function createSync({getDb,ctx,deviceId,getCache,reload,onRemote,onStatus
   // está estudiado y aquí es nuevo, vuelve a nueva). «bajar»: lo de la nube sustituye a lo de aquí. En los dos casos se mantiene la regla de
   // que lo estudiado no baja con la misma última respuesta (gana.js): eso no se pierde nunca.
   async function completa(sentido){const sinRed=()=>new Error('Sin conexión: no se ha podido sincronizar. Inténtalo de nuevo en un momento.');
-    await flushing;const all=await todoLoDeAlli(sinRed),L=localStates(),hay=new Set(getCache().cards.filter(c=>!deDemo(c)).map(c=>'c:'+c.id));
-    if(sentido==='subir'){for(const k of Object.keys(L))delete meta.h[k];for(const k of Object.keys(all))if(k.startsWith('c:')&&!(k in L)&&hay.has(k))meta.h[k]='subir';
+    await flushing;const all=await todoLoDeAlli(sinRed),L=localStates();
+    if(sentido==='subir'){for(const k of Object.keys(L))delete meta.h[k];
+      // Lo que la nube tiene más adelantado se marca como deshecho hasta ahora: si no, los demás se quedarían con lo suyo (gana.js).
+      const now=Date.now(),d=db(),tx=d.transaction('cards','readwrite');
+      for(const c of getCache().cards){const v=all['c:'+c.id];if(!deDemo(c)&&v?.s&&sabeMas(c,applyCardState(c,v.s,c.id))>0)tx.objectStore('cards').put({...c,deshechaEn:now,updatedAt:now});}
+      await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});await reload();
+     
       await flush(true);if(Object.keys(changedStates()).length)throw new Error('No se ha podido enviar lo de este dispositivo. Inténtalo de nuevo en un momento.');return;}
     const now=Date.now(),entries={};for(const [k,st] of Object.entries(L)){sincronizado(k,st);delete meta.m[k];}
     for(const [k,v] of Object.entries(all)){delete meta.m[k];entries[k]=v;}
     for(const k of Object.keys(L))if(k.startsWith('c:')&&!(k in all))entries[k]={s:NUEVA,m:now};
-    await applyAndReload(entries);await saveMeta();}
+    await applyAndReload(entries,true,true);await saveMeta();}
   async function repasar(sinRed){
     const all=await todoLoDeAlli(sinRed);
     const aplica=async vale=>{const c=getCache(),aqui=new Set([...c.cards.map(x=>'c:'+x.id),...c.decks.map(x=>'d:'+x.id),...c.notes.map(x=>'n:'+x.id)]);
